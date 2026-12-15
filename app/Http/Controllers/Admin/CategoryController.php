@@ -10,17 +10,17 @@ use Illuminate\Validation\Rule;
 class CategoryController extends Controller
 {
     // نمایش دسته‌بندی‌ها
-    public function index()
-    {
-        $categories = Category::parents()
-            ->with('children')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+  public function index()
+{
+    $categories = Category::parents()
+        ->with(['children' => function ($query) {
+            $query->orderBy('id', 'asc');
+        }])
+        ->orderBy('id', 'asc')
+        ->paginate(15);
 
-        return view('admin.categories.index', compact('categories'));
-    }
-
+    return view('admin.categories.index', compact('categories'));
+}
     // فرم ایجاد دسته‌بندی
     public function create()
     {
@@ -129,6 +129,6 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', "دسته «{$categoryName}» با موفقیت حذف شد.");
+            ->with('deleted', "دسته «{$categoryName}» با موفقیت حذف شد.");
     }
 }

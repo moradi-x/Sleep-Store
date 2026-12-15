@@ -19,11 +19,13 @@ return [
     'email' => 'فرمت :attribute معتبر نیست.',
     'boolean' => 'مقدار :attribute معتبر نیست.',
 
+    
     'attributes' => [
         'name' => 'نام دسته‌بندی',
         'sort_order' => 'ترتیب نمایش',
         'parent_id' => 'دسته‌بندی والد',
         'is_active' => 'وضعیت دسته‌بندی',
     ],
+
 
 ];

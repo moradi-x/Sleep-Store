@@ -9,6 +9,7 @@
     <title>@yield('title', 'پنل مدیریت فروشگاه')</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/admin/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/components/pagination.css') }}">
     <script src="{{ asset('assets/js/admin/app.js') }}" defer></script>
 
     @stack('styles')

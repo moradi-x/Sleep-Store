@@ -1,0 +1,99 @@
+
+/* ==============================
+   Admin Pagination - Forest Theme
+================================ */
+
+.admin-pagination {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    border-top: 1px solid #EDF0EB;
+}
+
+.admin-pagination nav {
+    display: flex;
+    justify-content: center;
+}
+
+.admin-pagination .pagination {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.admin-pagination .page-item {
+    display: inline-flex !important;
+}
+
+.admin-pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #E1E4D9;
+    border-radius: 8px !important;
+    background: #FFFFFF;
+    color: #293A30;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+.admin-pagination .page-item.active .page-link {
+    background: #526C58;
+    border-color: #526C58;
+    color: #FFFFFF;
+}
+
+.admin-pagination .page-item.disabled .page-link {
+    background: #F2F1E9;
+    color: #A0A69C;
+    border-color: #E1E4D9;
+}
+
+.admin-pagination .page-link:hover:not(.disabled .page-link) {
+    background: #E8EDE6;
+    color: #3F5846;
+    border-color: #526C58;
+}
+
+.admin-pagination svg {
+    width: 18px;
+    height: 18px;
+}
+
+.admin-pagination-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.admin-pagination-info {
+    color: #788276;
+    font-size: 13px;
+    text-align: center;
+}
+
+.admin-pagination-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.admin-pagination-info {
+    color: #788276;
+    font-size: 13px;
+    text-align: center;
+}

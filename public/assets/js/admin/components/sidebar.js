@@ -9,15 +9,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const submenuButtons = sidebar.querySelectorAll('[data-submenu-toggle]');
 
-    // All submenus start closed
+    // تشخیص زیرمنوی مربوط به صفحه فعلی
     submenuButtons.forEach((button) => {
         const group = button.closest('.sidebar-group');
+        const hasActiveLink = group?.querySelector('a.active');
 
-        group?.classList.remove('open');
-        button.setAttribute('aria-expanded', 'false');
+        if (window.innerWidth > 991 && hasActiveLink) {
+            group.classList.add('open');
+            button.setAttribute('aria-expanded', 'true');
+        } else {
+            group?.classList.remove('open');
+            button.setAttribute('aria-expanded', 'false');
+        }
     });
 
-    // Open mobile sidebar
     function openSidebar() {
         sidebar.classList.add('mobile-open');
         overlay?.classList.add('show');
@@ -25,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
         openButton?.setAttribute('aria-expanded', 'true');
     }
 
-    // Close mobile sidebar
     function closeSidebar() {
         sidebar.classList.remove('mobile-open');
         overlay?.classList.remove('show');
@@ -45,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     closeButton?.addEventListener('click', closeSidebar);
     overlay?.addEventListener('click', closeSidebar);
 
-    // Submenu toggle
+    // باز و بسته کردن زیرمنو
     submenuButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const group = button.closest('.sidebar-group');
@@ -53,19 +57,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!group) return;
 
             const isOpen = group.classList.toggle('open');
-
             button.setAttribute('aria-expanded', String(isOpen));
         });
     });
 
-    // Escape key
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeSidebar();
         }
     });
 
-    // Close after navigating on mobile
+    // بستن سایدبار پس از انتخاب لینک در موبایل
     sidebar.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => {
             if (window.innerWidth <= 991) {
@@ -74,7 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Reset mobile state on desktop
     window.addEventListener('resize', () => {
         if (window.innerWidth > 991) {
             closeSidebar();
