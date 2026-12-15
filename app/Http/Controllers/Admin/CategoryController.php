@@ -46,11 +46,11 @@ class CategoryController extends Controller
             'sort_order' => ['required', 'integer', 'min:0'],
         ]);
 
-        Category::create($validated);
+        $category =  Category::create($validated);
 
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', 'دسته‌بندی با موفقیت ایجاد شد.');
+            ->with('success', "دسته «{$category->name}» با موفقیت ایجاد شد.");
     }
 
     // فرم ویرایش دسته‌بندی
@@ -110,7 +110,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', 'دسته‌بندی با موفقیت ویرایش شد.');
+            ->with('success', "دسته «{$category->name}» با موفقیت ویرایش شد.");
     }
 
     // حذف دسته‌بندی
@@ -123,10 +123,12 @@ class CategoryController extends Controller
             );
         }
 
+        $categoryName = $category->name;
+
         $category->delete();
 
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', 'دسته‌بندی با موفقیت حذف شد.');
+            ->with('success', "دسته «{$categoryName}» با موفقیت حذف شد.");
     }
 }

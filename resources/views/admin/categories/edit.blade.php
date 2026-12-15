@@ -4,7 +4,7 @@
 @section('title', 'ویرایش دسته‌بندی')
 
 @push('styles')
-    @vite('resources/css/admin/pages/categories.css')
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/categories.css') }}">
 @endpush
 
 @section('content')
@@ -40,4 +40,7 @@
     </div>
 
 </div>
+@push('scripts')
+    <script src="{{ asset('assets/js/admin/pages/categories.js') }}"></script>
+@endpush
 @endsection

@@ -5,7 +5,8 @@
 
 <form action="{{ $isEdit ? route('admin.categories.update', $category) : route('admin.categories.store') }}"
       method="POST"
-      class="category-form">
+      class="category-form"
+      @if($isEdit) id="category-edit-form" @endif>
 
     @csrf
 
@@ -21,7 +22,7 @@
             name="name"
             value="{{ old('name', $category->name ?? '') }}"
             placeholder="مثلاً کالای خواب"
-            required
+            
             maxlength="255"
         >
         @error('name')
@@ -60,7 +61,6 @@
                 name="sort_order"
                 min="0"
                 value="{{ old('sort_order', $category->sort_order ?? 0) }}"
-                required
             >
             @error('sort_order')
                 <small class="category-field-error">{{ $message }}</small>

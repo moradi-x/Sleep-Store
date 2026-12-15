@@ -4,8 +4,7 @@
 @section('title', 'افزودن دسته‌بندی')
 
 @push('styles')
-    @vite('resources/css/admin/pages/categories.css')
-@endpush
+<link rel="stylesheet" href="{{ asset('assets/css/admin/pages/categories.css') }}">@endpush
 
 @section('content')
 <div class="category-page" dir="rtl">

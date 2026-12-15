@@ -4,7 +4,7 @@
 @section('title', 'مدیریت دسته‌بندی‌ها')
 
 @push('styles')
-    @vite('resources/css/admin/pages/categories.css')
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/categories.css') }}">
 @endpush
 
 @section('content')
@@ -113,7 +113,7 @@
 
                                         <form action="{{ route('admin.categories.destroy', $category) }}"
                                               method="POST"
-                                              onsubmit="return confirm('از حذف این دسته‌بندی مطمئن هستید؟')">
+                                              class="category-delete-form">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="category-icon-btn category-delete-btn" title="حذف">
@@ -152,7 +152,7 @@
 
                                             <form action="{{ route('admin.categories.destroy', $child) }}"
                                                   method="POST"
-                                                  onsubmit="return confirm('از حذف این زیر‌دسته مطمئن هستید؟')">
+                                                  class="category-delete-form">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="category-icon-btn category-delete-btn" title="حذف">
@@ -170,4 +170,7 @@
         @endif
     </div>
 </div>
+@push('scripts')
+    <script src="{{ asset('assets/js/admin/pages/categories.js') }}"></script>
+@endpush
 @endsection

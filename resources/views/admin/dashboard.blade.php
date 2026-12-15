@@ -8,7 +8,7 @@
 @section('content')
 
 @push('styles')
-    @vite('resources/css/admin/pages/dashboard.css')
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/dashboard.css') }}">
 @endpush
 
 <div class="dashboard-page">
@@ -327,5 +327,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/admin/pages/dashboard.js')
+    <script src="{{ asset('assets/js/admin/pages/dashboard.js') }}" defer></script>
 @endpush

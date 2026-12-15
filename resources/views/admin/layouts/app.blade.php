@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,15 +8,12 @@
 
     <title>@yield('title', 'پنل مدیریت فروشگاه')</title>
 
-    @vite([
-        'resources/css/admin/app.css',
-        'resources/js/admin/app.js'
-    ])
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/app.css') }}">
+    <script src="{{ asset('assets/js/admin/app.js') }}" defer></script>
 
     @stack('styles')
-    <link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-      
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 </head>
 
 <body class="admin-body">
@@ -39,9 +36,14 @@
 
     </div>
 
-    @include('admin.sections.scripts')
+    <script src="{{ asset('assets/js/vendor/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/admin/components/sidebar.js') }}"></script>
+    <script src="{{ asset('assets/js/admin/components/header.js') }}"></script>
+    <script src="{{ asset('assets/js/vendor/sweetalert2.all.min.js') }}"></script>
 
+    @include('admin.sections.scripts')
     @stack('scripts')
 
 </body>
+
 </html>

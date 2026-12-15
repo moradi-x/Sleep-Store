@@ -10,7 +10,6 @@ export default defineConfig({
                 'resources/js/admin/app.js',
                 'resources/css/admin/pages/dashboard.css',
                 'resources/js/admin/pages/dashboard.js',
-
                 'resources/css/home/app.css',
                 'resources/js/home/app.js',
             ],
@@ -23,17 +22,18 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
 
-        // اجازه دریافت فایل‌ها از آدرس پنل مدیریت
-      cors: {
-    origin: [
-        'http://localhost:8000',
-        'http://127.0.0.1:8000',
-        'http://192.168.1.5:8000',
-    ],
-},
+        origin: 'http://10.221.104.81:5173',
+
+        cors: {
+            origin: [
+                'http://localhost:8000',
+                'http://127.0.0.1:8000',
+                'http://10.221.104.81:8000',
+            ],
+        },
 
         hmr: {
-            host: '192.168.1.5',
+            host: '10.221.104.81',
         },
 
         watch: {
