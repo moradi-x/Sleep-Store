@@ -97,7 +97,17 @@
                                             <span class="category-folder-icon">
                                                 <i class="bi bi-folder-fill"></i>
                                             </span>
-                                            <strong>{{ $category->name }}</strong>
+                                            <div class="category-name-info">
+                                                <strong>{{ $category->name }}</strong>
+
+                                                @if ($category->features->isNotEmpty())
+                                                    <div class="category-feature-tags">
+                                                        @foreach ($category->features as $feature)
+                                                            <span>{{ $feature->name }}</span>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
+                                            </div>
                                         </div>
                                     </td>
                                     <td><span class="category-type">والد</span></td>
@@ -136,7 +146,17 @@
                                             <div class="category-name category-child-name">
                                                 <span class="category-tree-line"></span>
                                                 <i class="bi bi-folder2 category-child-icon"></i>
-                                                <span>{{ $child->name }}</span>
+                                                <div class="category-name-info">
+                                                    <span>{{ $child->name }}</span>
+
+                                                    @if ($child->features->isNotEmpty())
+                                                        <div class="category-feature-tags">
+                                                            @foreach ($child->features as $feature)
+                                                                <span>{{ $feature->name }}</span>
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </td>
                                         <td><span class="category-type category-type-child">زیر‌دسته</span></td>

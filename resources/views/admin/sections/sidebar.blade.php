@@ -55,6 +55,13 @@
                     class="sidebar-sublink {{ request()->is('admin/features*') ? 'active' : '' }}">
                     ویژگی‌ها
                 </a>
+
+                <a href="{{ url('/admin/colors') }}"
+                    class="sidebar-sublink {{ request()->is('admin/colors*') ? 'active' : '' }}">
+                    رنگ‌ها
+                </a>
+
+
             </div>
         </div>
 

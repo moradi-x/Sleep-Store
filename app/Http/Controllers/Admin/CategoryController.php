@@ -4,23 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Feature;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
     // نمایش دسته‌بندی‌ها
-  public function index()
-{
-    $categories = Category::parents()
-        ->with(['children' => function ($query) {
-            $query->orderBy('id', 'asc');
-        }])
-        ->orderBy('id', 'asc')
-        ->paginate(15);
+    public function index()
+    {
+        $categories = Category::parents()
+            ->with([
+                'features:id,name',
+                'children' => function ($query) {
+                    $query->with('features:id,name')
+                        ->orderBy('id', 'asc');
+                },
+            ])
+            ->orderBy('id', 'asc')
+            ->paginate(15);
 
-    return view('admin.categories.index', compact('categories'));
-}
+        return view('admin.categories.index', compact('categories'));
+    }
+
     // فرم ایجاد دسته‌بندی
     public function create()
     {
@@ -28,7 +34,9 @@ class CategoryController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.categories.create', compact('parents'));
+        $features = Feature::orderBy('name')->get();
+
+        return view('admin.categories.create', compact('parents', 'features'));
     }
 
     // ذخیره دسته‌بندی جدید
@@ -39,14 +47,24 @@ class CategoryController extends Controller
             'parent_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('categories', 'id')
-                    ->whereNull('parent_id'),
+                Rule::exists('categories', 'id')->whereNull('parent_id'),
             ],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
+            'features' => ['nullable', 'array'],
+            'features.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('features', 'id'),
+            ],
         ]);
 
-        $category =  Category::create($validated);
+        $featureIds = $validated['features'] ?? [];
+        unset($validated['features']);
+
+        $category = Category::create($validated);
+        $category->features()->sync($featureIds);
 
         return redirect()
             ->route('admin.categories.index')
@@ -61,9 +79,13 @@ class CategoryController extends Controller
             ->orderBy('name')
             ->get();
 
+        $features = Feature::orderBy('name')->get();
+
+        $category->load('features');
+
         return view(
             'admin.categories.edit',
-            compact('category', 'parents')
+            compact('category', 'parents', 'features')
         );
     }
 
@@ -75,11 +97,17 @@ class CategoryController extends Controller
             'parent_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('categories', 'id')
-                    ->whereNull('parent_id'),
+                Rule::exists('categories', 'id')->whereNull('parent_id'),
             ],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
+            'features' => ['nullable', 'array'],
+            'features.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('features', 'id'),
+            ],
         ]);
 
         // دسته دارای زیر‌دسته نمی‌تواند زیر‌دسته شود
@@ -106,7 +134,11 @@ class CategoryController extends Controller
                 ]);
         }
 
+        $featureIds = $validated['features'] ?? [];
+        unset($validated['features']);
+
         $category->update($validated);
+        $category->features()->sync($featureIds);
 
         return redirect()
             ->route('admin.categories.index')
