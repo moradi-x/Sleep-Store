@@ -62,6 +62,50 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /* =====================================
+   جداکننده سه‌رقمی قیمت واریشن
+===================================== */
+
+    function formatPrice(value) {
+        const digits = String(value).replace(/[^\d]/g, '');
+
+        if (!digits) return '';
+
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // فرمت قیمت‌های قبلی هنگام بارگذاری صفحه
+    document.querySelectorAll('.variant-price-field').forEach(function (input) {
+        input.value = formatPrice(input.value);
+    });
+
+    // فرمت خودکار هنگام تایپ
+    document.addEventListener('input', function (event) {
+        if (!event.target.matches('.variant-price-field')) return;
+
+        const input = event.target;
+        const oldPosition = input.selectionStart;
+        const oldValue = input.value;
+
+        const digitsBeforeCursor = oldValue
+            .slice(0, oldPosition)
+            .replace(/[^\d]/g, '').length;
+
+        input.value = formatPrice(oldValue);
+
+        let newPosition = 0;
+        let digitCount = 0;
+
+        while (newPosition < input.value.length && digitCount < digitsBeforeCursor) {
+            if (/\d/.test(input.value[newPosition])) {
+                digitCount++;
+            }
+            newPosition++;
+        }
+
+        input.setSelectionRange(newPosition, newPosition);
+    });
+
+    /* =====================================
        پیش‌نمایش تصویر اصلی
     ===================================== */
 
@@ -99,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /* =====================================
-       پیش‌نمایش تصاویر گالری
+       پیش‌نمایش و حذف تصاویر انتخاب‌شده گالری
     ===================================== */
 
     const galleryInput = document.getElementById('gallery_images');
@@ -107,86 +151,231 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (galleryInput && galleryPreview) {
 
-        galleryInput.addEventListener('change', function () {
+        let selectedGalleryFiles = [];
+
+        function renderGalleryPreview() {
 
             galleryPreview.innerHTML = '';
+
+            selectedGalleryFiles.forEach(function (file, index) {
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'product-gallery-item';
+
+                const image = document.createElement('img');
+                image.className = 'product-gallery-thumbnail';
+                image.alt = 'پیش‌نمایش تصویر گالری';
+
+                const imageUrl = URL.createObjectURL(file);
+                image.src = imageUrl;
+
+                image.onload = function () {
+                    URL.revokeObjectURL(imageUrl);
+                };
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'product-gallery-delete-btn';
+                removeButton.dataset.removePreview = index;
+                removeButton.title = 'حذف تصویر';
+                removeButton.innerHTML = '<i class="bi bi-trash"></i>';
+
+                wrapper.appendChild(image);
+                wrapper.appendChild(removeButton);
+
+                galleryPreview.appendChild(wrapper);
+            });
+        }
+
+        galleryInput.addEventListener('change', function () {
 
             const files = Array.from(this.files);
 
             if (files.length > 20) {
                 showMessage('حداکثر می‌توانی ۲۰ تصویر در هر بار انتخاب کنی.');
                 this.value = '';
+                selectedGalleryFiles = [];
+                renderGalleryPreview();
                 return;
             }
 
-            files.forEach(function (file) {
+            if (files.some(file => !file.type.startsWith('image/'))) {
+                showMessage('همه فایل‌های انتخاب‌شده باید تصویر باشند.');
+                this.value = '';
+                selectedGalleryFiles = [];
+                renderGalleryPreview();
+                return;
+            }
 
-                if (!file.type.startsWith('image/')) return;
+            selectedGalleryFiles = files;
+            renderGalleryPreview();
+        });
 
-                const image = document.createElement('img');
+        galleryPreview.addEventListener('click', function (event) {
 
-                image.src = URL.createObjectURL(file);
-                image.alt = 'پیش‌نمایش تصویر گالری';
+            const button = event.target.closest('[data-remove-preview]');
 
-                image.onload = function () {
-                    URL.revokeObjectURL(image.src);
-                };
+            if (!button) return;
 
-                galleryPreview.appendChild(image);
+            const index = Number(button.dataset.removePreview);
+
+            selectedGalleryFiles.splice(index, 1);
+
+            // به‌روزرسانی فایل‌های واقعی input
+            const dataTransfer = new DataTransfer();
+
+            selectedGalleryFiles.forEach(function (file) {
+                dataTransfer.items.add(file);
             });
+
+            galleryInput.files = dataTransfer.files;
+
+            renderGalleryPreview();
         });
     }
 
-/* =====================================
-   مدیریت ردیف‌های واریشن
-===================================== */
 
-const addVariantButton = document.getElementById('add-product-variant');
-const variantsContainer = document.getElementById('product-variants-container');
-const variantTemplate = document.getElementById('product-variant-template');
+    /* =====================================
+       حذف فوری تصاویر گالری ذخیره‌شده
+    ===================================== */
 
-if (addVariantButton && variantsContainer && variantTemplate) {
+    document.addEventListener('click', async function (event) {
 
-    let variantIndex = 0;
+        const button = event.target.closest('[data-delete-gallery]');
 
-    variantsContainer.querySelectorAll('.variant-form-row').forEach(function (row) {
-        const index = Number(row.dataset.index);
+        if (!button) return;
 
-        if (Number.isInteger(index) && index >= variantIndex) {
-            variantIndex = index + 1;
+        const imageCard = button.closest('[data-gallery-item]');
+
+        if (!imageCard) return;
+
+        let confirmed = true;
+
+        if (typeof Swal !== 'undefined') {
+
+            const result = await Swal.fire({
+                icon: 'warning',
+                title: 'حذف تصویر گالری',
+                text: 'آیا از حذف این تصویر مطمئن هستی؟',
+                showCancelButton: true,
+                confirmButtonText: 'بله، حذف شود',
+                cancelButtonText: 'انصراف',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d'
+            });
+
+            confirmed = result.isConfirmed;
+        } else {
+            confirmed = confirm('از حذف این تصویر مطمئن هستی؟');
         }
-    });
 
-    addVariantButton.addEventListener('click', function () {
+        if (!confirmed) return;
 
-        const html = variantTemplate.innerHTML.replace(
-            /__INDEX__/g,
-            variantIndex
+        const url = button.dataset.url;
+
+        const tokenInput = document.querySelector(
+            '.product-form-page form input[name="_token"]'
         );
 
-        variantsContainer.insertAdjacentHTML('beforeend', html);
+        const csrfToken = tokenInput ? tokenInput.value : '';
 
-        variantIndex++;
-    });
-
-    variantsContainer.addEventListener('click', function (event) {
-
-        const removeButton = event.target.closest('.product-remove-variant-btn');
-
-        if (!removeButton) return;
-
-        const row = removeButton.closest('.variant-form-row');
-
-        if (!row) return;
-
-        // فقط ردیف‌های تازه اضافه‌شده حذف می‌شوند.
-        if (row.querySelector('input[name*="[id]"]')) {
+        if (!csrfToken) {
+            showMessage('توکن امنیتی فرم پیدا نشد. صفحه را دوباره بارگذاری کن.');
             return;
         }
 
-        row.remove();
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+        try {
+
+            const response = await fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('حذف تصویر با خطا مواجه شد.');
+            }
+
+            // حذف کارت از صفحه بعد از موفقیت سرور
+            imageCard.remove();
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'حذف شد',
+                    text: 'تصویر گالری با موفقیت حذف شد.',
+                    confirmButtonColor: '#315f43',
+                    confirmButtonText: 'تأیید'
+                });
+            }
+
+        } catch (error) {
+
+            button.disabled = false;
+            button.innerHTML = '<i class="bi bi-trash"></i>';
+
+            showMessage(error.message || 'حذف تصویر انجام نشد.');
+        }
     });
-}
+
+
+    /* =====================================
+       مدیریت ردیف‌های واریشن
+    ===================================== */
+
+    const addVariantButton = document.getElementById('add-product-variant');
+    const variantsContainer = document.getElementById('product-variants-container');
+    const variantTemplate = document.getElementById('product-variant-template');
+
+    if (addVariantButton && variantsContainer && variantTemplate) {
+
+        let variantIndex = 0;
+
+        variantsContainer.querySelectorAll('.variant-form-row').forEach(function (row) {
+            const index = Number(row.dataset.index);
+
+            if (Number.isInteger(index) && index >= variantIndex) {
+                variantIndex = index + 1;
+            }
+        });
+
+        addVariantButton.addEventListener('click', function () {
+
+            const html = variantTemplate.innerHTML.replace(
+                /__INDEX__/g,
+                variantIndex
+            );
+
+            variantsContainer.insertAdjacentHTML('beforeend', html);
+
+            variantIndex++;
+        });
+
+        variantsContainer.addEventListener('click', function (event) {
+
+            const removeButton = event.target.closest('.product-remove-variant-btn');
+
+            if (!removeButton) return;
+
+            const row = removeButton.closest('.variant-form-row');
+
+            if (!row) return;
+
+            // فقط ردیف‌های تازه اضافه‌شده حذف می‌شوند.
+            if (row.querySelector('input[name*="[id]"]')) {
+                return;
+            }
+
+            row.remove();
+        });
+    }
     /* =====================================
        ارسال فرم محصول و سپس تصاویر
     ===================================== */
@@ -209,16 +398,80 @@ if (addVariantButton && variantsContainer && variantTemplate) {
 
         try {
 
+            // بررسی فیلدهای اجباری به ترتیب فرم
+            const frontErrors = {};
+
+            const nameInput = productForm.elements.namedItem('name');
+
+            if (!nameInput || !nameInput.value.trim()) {
+                frontErrors.name = ['وارد کردن نام محصول الزامی است.'];
+            }
+
+            if (!categorySelect || !categorySelect.value) {
+                frontErrors.category_id = ['انتخاب دسته‌بندی الزامی است.'];
+            }
+
+            if (
+                mainImageInput &&
+                mainImageInput.files.length === 0 &&
+                mainImageInput.dataset.hasMainImage !== '1'
+            ) {
+                frontErrors.main_image = ['انتخاب تصویر اصلی محصول الزامی است.'];
+            }
+
+            // بررسی قیمت و موجودی تمام واریشن‌ها
+            const variantRows = document.querySelectorAll(
+                '#product-variants-container .variant-form-row'
+            );
+
+            variantRows.forEach(function (row, position) {
+
+                const index = row.dataset.index ?? position;
+
+                const priceInput = row.querySelector(
+                    'input[name^="variants["][name$="[price]"]'
+                );
+
+                const stockInput = row.querySelector(
+                    'input[name^="variants["][name$="[stock]"]'
+                );
+
+                if (!priceInput || !priceInput.value.replace(/[^\d]/g, '')) {
+                    frontErrors[`variants.${index}.price`] = [
+                        'وارد کردن قیمت واریشن الزامی است.'
+                    ];
+                }
+
+                if (!stockInput || stockInput.value.trim() === '') {
+                    frontErrors[`variants.${index}.stock`] = [
+                        'وارد کردن موجودی واریشن الزامی است.'
+                    ];
+                }
+            });
+            // اگر خطایی وجود داشت، نمایش بده و ارسال را متوقف کن
+            if (Object.keys(frontErrors).length > 0) {
+                showValidationErrors(frontErrors);
+                throw new Error('validation-handled');
+            }
+
+            // ادامه ارسال فرم
             if (submitButton) {
                 submitButton.disabled = true;
                 submitButton.innerHTML = 'در حال ثبت اطلاعات...';
             }
-
             // مرحله اول: ارسال اطلاعات محصول بدون فایل‌ها
             const productData = new FormData(productForm);
 
             productData.delete('main_image');
             productData.delete('images[]');
+
+            // حذف کاما از قیمت واریشن‌ها قبل از ارسال به لاراول
+            productForm.querySelectorAll('.variant-price-field').forEach(function (input) {
+                productData.set(
+                    input.name,
+                    input.value.replace(/[^\d]/g, '')
+                );
+            });
 
             const productResponse = await fetch(productForm.action, {
                 method: 'POST',
@@ -233,7 +486,13 @@ if (addVariantButton && variantsContainer && variantTemplate) {
             const productResult = await productResponse.json();
 
             if (!productResponse.ok) {
-                throw new Error(getErrorMessage(productResult));
+
+                if (productResult.errors) {
+                    showValidationErrors(productResult.errors);
+                    throw new Error('validation-handled');
+                }
+
+                throw new Error(productResult.message || 'ثبت اطلاعات با خطا مواجه شد.');
             }
 
             const imageRoutes = productResult.image_routes;
@@ -276,22 +535,13 @@ if (addVariantButton && variantsContainer && variantTemplate) {
             }
 
             // پایان عملیات
-            if (typeof Swal !== 'undefined') {
-
-                await Swal.fire({
-                    icon: 'success',
-                    title: 'موفقیت',
-                    text: productResult.message || 'محصول با موفقیت ثبت شد.',
-                    confirmButtonText: 'تأیید',
-                    confirmButtonColor: '#315f43'
-                });
-            }
-
             window.location.href = productResult.redirect_url;
 
         } catch (error) {
 
-            showMessage(error.message || 'در انجام عملیات خطایی رخ داد.');
+            if (error.message !== 'validation-handled') {
+                showMessage(error.message || 'در انجام عملیات خطایی رخ داد.');
+            }
 
             if (submitButton) {
                 submitButton.disabled = false;
@@ -345,15 +595,132 @@ if (addVariantButton && variantsContainer && variantTemplate) {
        دریافت پیام خطاهای اعتبارسنجی
     ===================================== */
 
-    function getErrorMessage(result) {
 
-        if (result.errors) {
-            const messages = Object.values(result.errors).flat();
-            return messages.join('\n');
+    /* =====================================
+       نمایش خطاهای اعتبارسنجی زیر فیلدها
+    ===================================== */
+
+
+  
+function showValidationErrors(errors) {
+
+    clearValidationErrors();
+
+    const invalidFields = [];
+
+    Object.entries(errors).forEach(function ([key, messages]) {
+
+        let fieldName = key.replace(/\.(\d+)/g, '[$1]');
+        fieldName = fieldName.replace(/\.(\w+)/g, '[$1]');
+
+        let field = Array.from(productForm.elements).find(function (element) {
+            return element.name === fieldName;
+        });
+
+        if (!field && (key === 'images' || key.startsWith('images.'))) {
+            field = galleryInput;
         }
 
-        return result.message || 'اطلاعات ارسالی معتبر نیست.';
+        if (!field) {
+            console.log('فیلد خطادار پیدا نشد:', key, fieldName);
+            return;
+        }
+
+        // تعیین اولویت نمایش خطا
+        let priority = 2;
+
+        if (/^variants\.\d+\.(price|stock)$/.test(key)) {
+            priority = 1;
+        }
+
+        if (key === 'main_image') {
+            priority = 3;
+        }
+
+        invalidFields.push({
+            field: field,
+            message: Array.isArray(messages) ? messages[0] : messages,
+            priority: priority
+        });
+    });
+
+    // مرتب‌سازی بر اساس اولویت
+    invalidFields.sort(function (a, b) {
+        return a.priority - b.priority;
+    });
+
+    invalidFields.forEach(function (item) {
+
+        item.field.classList.add('is-invalid');
+
+        const error = document.createElement('div');
+        error.className = 'invalid-feedback js-validation-error d-block';
+        error.textContent = item.message;
+
+        item.field.insertAdjacentElement('afterend', error);
+    });
+
+    if (invalidFields.length > 0) {
+
+        const firstInvalidField = invalidFields[0].field;
+
+        setTimeout(function () {
+            firstInvalidField.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+            firstInvalidField.focus({
+                preventScroll: true
+            });
+        }, 150);
     }
+}
+
+
+    /* =====================================
+       پاک کردن خطا بعد از اصلاح فیلد
+    ===================================== */
+
+    function clearValidationErrors() {
+
+        productForm.querySelectorAll('.js-validation-error').forEach(function (error) {
+            error.remove();
+        });
+
+        productForm.querySelectorAll('.is-invalid').forEach(function (field) {
+            field.classList.remove('is-invalid');
+        });
+    }
+
+
+    // با تغییر مقدار فیلد، خطای همان فیلد پاک شود.
+    productForm.addEventListener('input', function (event) {
+
+        if (!event.target.matches('input, textarea, select')) return;
+
+        event.target.classList.remove('is-invalid');
+
+        const error = event.target.nextElementSibling;
+
+        if (error && error.classList.contains('js-validation-error')) {
+            error.remove();
+        }
+    });
+
+    productForm.addEventListener('change', function (event) {
+
+        if (!event.target.matches('input, textarea, select')) return;
+
+        event.target.classList.remove('is-invalid');
+
+        const error = event.target.nextElementSibling;
+
+        if (error && error.classList.contains('js-validation-error')) {
+            error.remove();
+        }
+    });
+
 
 
     /* =====================================
@@ -378,3 +745,5 @@ if (addVariantButton && variantsContainer && variantTemplate) {
     }
 
 });
+
+

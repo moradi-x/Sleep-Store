@@ -2,7 +2,7 @@
 
 @section('title', 'افزودن محصول جدید')
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/product-form.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/product/product-form.css') }}">
 @endpush
 @section('content')
     <div class="container-fluid product-form-page">
@@ -24,7 +24,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">اطلاعات محصول</h5>
+                    <h5 class="mb-0" style="color: #fff !important;">اطلاعات محصول</h5>
                 </div>
 
                 <div class="card-body">

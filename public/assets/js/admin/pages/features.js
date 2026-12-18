@@ -37,7 +37,7 @@ if (editForm) {
             showCancelButton: true,
             confirmButtonText: 'بله، ذخیره شود',
             cancelButtonText: 'انصراف',
-            confirmButtonColor: '#526C58',
+            confirmButtonColor: ' rgb(49, 95, 67) ',
             cancelButtonColor: '#788276',
             reverseButtons: true
         }).then(function (result) {

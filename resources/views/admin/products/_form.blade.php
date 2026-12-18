@@ -1,3 +1,4 @@
+
 @php
     $product = $product ?? null;
 
@@ -61,10 +62,7 @@
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
-
 </div>
-
-
 
 {{-- توضیحات و وضعیت محصول --}}
 <div class="product-description-row">
@@ -110,10 +108,7 @@
             <small class="category-field-error">{{ $message }}</small>
         @enderror
     </div>
-
-
 </div>
-
 
 {{-- ویژگی‌ها --}}
 <div class="card mb-4 product-features-card">
@@ -122,11 +117,8 @@
     </div>
 
     <div class="card-body">
-
         <div id="product-features-container" class="row g-3">
-            <div class="col-12">
-
-            </div>
+            <div class="col-12"></div>
         </div>
 
         @error('features')
@@ -140,7 +132,6 @@
         @endforeach
     </div>
 </div>
-
 
 @php
     $variantRows = old(
@@ -161,15 +152,15 @@
     );
 @endphp
 
-{{-- واریشن‌های محصول --}}
+{{-- تنوع رنگ‌های محصول --}}
 <div class="card mb-4 product-variants-card">
 
     <div class="card-header variant-card-header">
-        <h6 class="variant-card-title">واریشن‌های محصول</h6>
+        <h6 class="variant-card-title">تنوع رنگ‌های محصول</h6>
 
         <button type="button" class="product-add-variant-btn" id="add-product-variant">
             <i class="bi bi-plus-lg"></i>
-            افزودن واریشن
+            افزودن رنگ
         </button>
     </div>
 
@@ -177,7 +168,7 @@
 
         <div id="product-variants-container">
 
-            {{-- واریشن‌های ذخیره‌شده --}}
+            {{-- رنگ‌های ذخیره‌شده --}}
             @foreach ($variantRows as $index => $variant)
                 <div class="variant-form-row" data-index="{{ $index }}">
 
@@ -189,7 +180,7 @@
 
                         {{-- رنگ --}}
                         <div class="col-12 col-md-4">
-                            <label class="form-label">رنگ</label>
+                            <label class="form-label">رنگ محصول</label>
 
                             <select name="variants[{{ $index }}][color_id]" class="form-select">
                                 <option value="">بدون رنگ</option>
@@ -204,56 +195,57 @@
 
                         {{-- قیمت --}}
                         <div class="col-12 col-md-4">
-                            <label class="form-label">قیمت (تومان)</label>
+                            <label class="form-label">
+                                قیمت این رنگ (تومان) <span class="text-danger">*</span>
+                            </label>
 
-                            <input type="number" name="variants[{{ $index }}][price]" class="form-control"
-                                min="0" step="1" value="{{ $variant['price'] ?? '' }}" required>
+                            <input type="text" inputmode="numeric" name="variants[{{ $index }}][price]"
+                                class="form-control variant-price-field" value="{{ $variant['price'] ?? '' }}"
+                                placeholder="مثلاً 1,250,000" autocomplete="off">
                         </div>
 
                         {{-- موجودی --}}
                         <div class="col-12 col-md-4">
-                            <label class="form-label">موجودی</label>
+                            <label class="form-label">
+                                موجودی این رنگ <span class="text-danger">*</span>
+                            </label>
 
                             <input type="number" name="variants[{{ $index }}][stock]" class="form-control"
-                                min="0" step="1" value="{{ $variant['stock'] ?? 0 }}" required>
+                                min="0" step="1" value="{{ $variant['stock'] ?? '' }}"
+                                placeholder="تعداد موجودی">
                         </div>
-
                     </div>
 
-                    {{-- SKU در ردیف دوم --}}
+                    {{-- کد اختصاصی رنگ --}}
                     <div class="variant-sku-row">
-                        <label class="form-label">کد SKU</label>
+                        <label class="form-label">کد اختصاصی این رنگ</label>
 
                         <input type="text" class="form-control variant-sku-field"
                             value="{{ $variant['sku'] ?? 'پس از ثبت تولید می‌شود' }}" readonly>
                     </div>
-
                 </div>
             @endforeach
-
         </div>
 
         <div id="variant-form-error" class="text-danger small mt-2"></div>
 
         <p class="text-muted small mb-0">
             هر رنگ فقط یک‌بار برای هر محصول قابل ثبت است.
-            SKU به‌صورت خودکار تولید می‌شود و قابل ویرایش نیست.
-            برای ناموجود کردن واریشن، موجودی آن را صفر کن.
+            کد اختصاصی هر رنگ به‌صورت خودکار تولید می‌شود و قابل ویرایش نیست.
+            برای ناموجود کردن یک رنگ، موجودی آن را صفر کن.
         </p>
-
     </div>
 </div>
 
-{{-- قالب واریشن جدید --}}
+{{-- قالب رنگ جدید --}}
 <template id="product-variant-template">
 
     <div class="variant-form-row" data-new-variant="true" data-index="__INDEX__">
 
         <div class="variant-row-toolbar">
-            <button type="button" class="product-remove-variant-btn" title="حذف ردیف جدید">
-
+            <button type="button" class="product-remove-variant-btn" title="حذف رنگ">
                 <i class="bi bi-dash-lg"></i>
-                حذف ردیف
+                حذف رنگ
             </button>
         </div>
 
@@ -261,7 +253,7 @@
 
             {{-- رنگ --}}
             <div class="col-12 col-md-4">
-                <label class="form-label">رنگ</label>
+                <label class="form-label">رنگ محصول</label>
 
                 <select name="variants[__INDEX__][color_id]" class="form-select">
                     <option value="">بدون رنگ</option>
@@ -276,39 +268,35 @@
 
             {{-- قیمت --}}
             <div class="col-12 col-md-4">
-                <label class="form-label">قیمت (تومان)</label>
+                <label class="form-label">قیمت این رنگ (تومان) <span class="text-danger">*</span></label>
 
-                <input type="number" name="variants[__INDEX__][price]" class="form-control" min="0"
-                    step="1" required>
+                <input type="text" inputmode="numeric" name="variants[__INDEX__][price]"
+                    class="form-control variant-price-field" placeholder="مثلاً 1,250,000" autocomplete="off">
             </div>
 
             {{-- موجودی --}}
             <div class="col-12 col-md-4">
-                <label class="form-label">موجودی</label>
+                <label class="form-label">موجودی این رنگ <span class="text-danger">*</span></label>
 
                 <input type="number" name="variants[__INDEX__][stock]" class="form-control" min="0"
-                    step="1" value="0" required>
+                    step="1" placeholder="تعداد موجودی">
             </div>
-
         </div>
 
-        {{-- SKU --}}
+        {{-- کد اختصاصی رنگ --}}
         <div class="variant-sku-row">
-            <label class="form-label">کد SKU</label>
+            <label class="form-label">کد اختصاصی این رنگ</label>
 
             <input type="text" class="form-control variant-sku-field" value="پس از ثبت تولید می‌شود" readonly>
         </div>
-
     </div>
-
 </template>
 
 {{-- تصاویر محصول --}}
 <div class="card mb-4 product-images-card">
 
     <div class="card-header">
-        <h6 class="mb-0">تصاویر محصول</h6>
-    </div>
+<h6 class="mb-0" style="color: #fff !important;">تصاویر محصول</h6>    </div>
 
     <div class="card-body">
 
@@ -319,9 +307,14 @@
 
                 <label for="main_image" class="form-label">
                     تصویر اصلی محصول
+
+                    @if (!$product?->main_image)
+                        <span class="text-danger">*</span>
+                    @endif
                 </label>
 
                 <input type="file" name="main_image" id="main_image" accept=".jpg,.jpeg,.png,.webp"
+                    data-has-main-image="{{ $product?->main_image ? '1' : '0' }}"
                     class="form-control @error('main_image') is-invalid @enderror">
 
                 <small class="text-muted d-block mt-2">
@@ -332,7 +325,6 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
 
-                {{-- تصویر اصلی فعلی --}}
                 @if ($product?->main_image)
                     <div class="mt-3">
                         <p class="small text-muted mb-2">تصویر اصلی فعلی:</p>
@@ -342,9 +334,7 @@
                     </div>
                 @endif
 
-                {{-- پیش‌نمایش تصویر انتخاب‌شده --}}
                 <div id="main-image-preview" class="mt-3"></div>
-
             </div>
 
             {{-- تصاویر گالری --}}
@@ -370,29 +360,33 @@
                 @enderror
 
                 {{-- پیش‌نمایش تصاویر انتخاب‌شده --}}
-                <div id="gallery-images-preview" class="d-flex flex-wrap gap-2 mt-3"></div>
+                <div id="gallery-images-preview" class="product-gallery-grid mt-3"></div>
 
                 {{-- تصاویر گالری فعلی --}}
                 @if ($product && $product->images->isNotEmpty())
-                    <div class="mt-3">
+                    <div class="mt-4">
                         <p class="small text-muted mb-2">تصاویر گالری فعلی:</p>
 
-                        <div class="d-flex flex-wrap gap-2">
+                        <div id="current-gallery-images" class="product-gallery-grid">
                             @foreach ($product->images as $image)
-                                <img src="{{ asset('storage/' . $image->image) }}" alt="تصویر گالری محصول"
-                                    class="product-current-gallery-image">
+                                <div class="product-gallery-item" data-gallery-item>
+                                    <img src="{{ asset('storage/' . $image->image) }}" alt="تصویر گالری محصول"
+                                        class="product-gallery-thumbnail">
+
+                                    <button type="button" class="product-gallery-delete-btn" data-delete-gallery
+                                        data-url="{{ route('admin.products.images.gallery.destroy', [$product, $image]) }}"
+                                        title="حذف تصویر" aria-label="حذف تصویر">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
                             @endforeach
                         </div>
                     </div>
                 @endif
-
             </div>
-
         </div>
-
     </div>
 </div>
-
 
 {{-- اطلاعات ویژگی‌های دسته‌بندی‌ها --}}
 @php

@@ -40,7 +40,7 @@
             <input
                 type="color"
                 id="color-picker"
-                value="{{ old('hex_code', $color->hex_code ?? '#526C58') }}"
+                value="{{ old('hex_code', $color->hex_code ?? ' rgb(49, 95, 67) ') }}"
                 aria-label="انتخاب رنگ"
             >
 
@@ -48,7 +48,7 @@
                 type="text"
                 id="hex_code"
                 name="hex_code"
-                value="{{ old('hex_code', $color->hex_code ?? '#526C58') }}"
+                value="{{ old('hex_code', $color->hex_code ?? ' rgb(49, 95, 67) ') }}"
                 placeholder="#FFFFFF"
                 maxlength="7"
                 dir="ltr"

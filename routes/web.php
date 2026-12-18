@@ -40,21 +40,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class)
         ->except(['show']);
 
-        Route::resource('colors', ColorController::class)->except(['show']);
-        
-   // Product Image Management
-Route::get('products/{product}/images', [ProductImageController::class, 'index'])
-    ->name('products.images.index');
+    Route::resource('colors', ColorController::class)->except(['show']);
 
-Route::post('products/{product}/images/main', [ProductImageController::class, 'updateMainImage'])
-    ->name('products.images.main.update');
+    // Product Image Management
+    Route::get('products/{product}/images', [ProductImageController::class, 'index'])
+        ->name('products.images.index');
 
-Route::delete('products/{product}/images/main', [ProductImageController::class, 'destroyMainImage'])
-    ->name('products.images.main.destroy');
 
-Route::post('products/{product}/images/gallery', [ProductImageController::class, 'storeGallery'])
-    ->name('products.images.gallery.store');
+    Route::get('products/{product}', [ProductController::class, 'show'])
+        ->name('products.show');
 
-Route::delete('products/{product}/images/gallery/{image}', [ProductImageController::class, 'destroyGallery'])
-    ->name('products.images.gallery.destroy');
+    Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])
+        ->name('products.toggle-status');
+
+    Route::post('products/{product}/images/main', [ProductImageController::class, 'updateMainImage'])
+        ->name('products.images.main.update');
+
+    Route::delete('products/{product}/images/main', [ProductImageController::class, 'destroyMainImage'])
+        ->name('products.images.main.destroy');
+
+    Route::post('products/{product}/images/gallery', [ProductImageController::class, 'storeGallery'])
+        ->name('products.images.gallery.store');
+
+    Route::delete('products/{product}/images/gallery/{image}', [ProductImageController::class, 'destroyGallery'])
+        ->name('products.images.gallery.destroy');
 });

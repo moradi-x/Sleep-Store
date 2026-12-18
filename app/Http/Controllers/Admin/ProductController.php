@@ -19,40 +19,127 @@ class ProductController extends Controller
     // فهرست محصولات
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'brand'])
-            ->withCount('variants');
+        // دریافت فیلترها
+        $search = trim($request->input('search', ''));
+        $categoryId = $request->input('category_id');
+        $status = $request->input('status');
+        $sort = $request->input('sort', 'newest');
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        // اعتبارسنجی مقادیر فیلتر
+        if (!in_array($sort, ['newest', 'oldest'], true)) {
+            $sort = 'newest';
+        }
 
+        if (!in_array($status, ['', '0', '1'], true)) {
+            $status = '';
+        }
+
+        $query = Product::with([
+            'category',
+            'brand',
+            'variants.color',
+        ])->withCount('variants');
+
+        // جستجو فقط بر اساس نام محصول و SKU
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+                    ->orWhereHas('variants', function ($variantQuery) use ($search) {
+                        $variantQuery->where('sku', 'like', "%{$search}%");
+                    });
             });
         }
 
-        if (
-            $request->filled('status') &&
-            in_array($request->status, ['0', '1'], true)
-        ) {
-            $query->where('is_active', $request->status);
+        // فیلتر دسته‌بندی
+        if ($categoryId !== null && $categoryId !== '') {
+            $query->where('category_id', $categoryId);
         }
 
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+        // فیلتر وضعیت
+        if ($status !== '') {
+            $query->where('is_active', (bool) $status);
+        }
+        $inventory = $request->input('inventory', '');
+
+        // فیلتر محصولات نیازمند بررسی موجودی
+        if ($inventory === 'needs_review') {
+            $query->where(function ($q) {
+                $q->whereDoesntHave('variants')
+                    ->orWhereHas('variants', function ($variantQuery) {
+                        $variantQuery->where('stock', '<=', 0);
+                    });
+            });
         }
 
-        $products = $query->latest()
-            ->paginate(15)
-            ->withQueryString();
+        $inventory = $request->input('inventory', '');
+
+        if (!in_array($inventory, ['', 'needs_review'], true)) {
+            $inventory = '';
+        }
+
+
+        // فیلتر محصولات نیازمند بررسی موجودی
+        if ($inventory === 'needs_review') {
+            $query->where(function ($q) {
+                $q->whereDoesntHave('variants')
+                    ->orWhereHas('variants', function ($variantQuery) {
+                        $variantQuery->where('stock', '<=', 0);
+                    });
+            });
+        }
+
+        // مرتب‌سازی
+        $query->orderBy(
+            'created_at',
+            $sort === 'oldest' ? 'asc' : 'desc'
+        )->orderBy('id', $sort === 'oldest' ? 'asc' : 'desc');
+
+        // دریافت محصولات
+        $products = $query->paginate(15)->withQueryString();
+
+        // آمار محصولات
+        $totalProducts = Product::count();
+
+        $activeProducts = Product::where('is_active', true)->count();
+
+        $inactiveProducts = Product::where('is_active', false)->count();
+
+        $needsReviewProducts = Product::whereDoesntHave('variants')
+            ->orWhereHas('variants', function ($query) {
+                $query->where('stock', '<=', 0);
+            })
+            ->count();
+
+        $needsReviewProducts = Product::where(function ($query) {
+            $query->whereDoesntHave('variants')
+                ->orWhereHas('variants', function ($variantQuery) {
+                    $variantQuery->where('stock', '<=', 0);
+                });
+        })->count();
+
 
         $categories = Category::with('parent')
+            ->orderByRaw('COALESCE(parent_id, id)')
+            ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
             ->orderBy('name')
             ->get();
 
+
+
         return view('admin.products.index', compact(
             'products',
-            'categories'
+            'totalProducts',
+            'activeProducts',
+            'inactiveProducts',
+            'categories',
+            'inventory',
+            'needsReviewProducts',
+            'search',
+            'categoryId',
+            'status',
+            'sort',
+            'inventory',
+            'needsReviewProducts',
         ));
     }
 
@@ -72,6 +159,21 @@ class ProductController extends Controller
             'brands',
             'colors'
         ));
+    }
+
+
+    // مشاهده جزئیات محصول
+    public function show(Product $product)
+    {
+        $product->load([
+            'category',
+            'brand',
+            'features',
+            'variants.color',
+            'images',
+        ]);
+
+        return view('admin.products.show', compact('product'));
     }
 
     // ثبت محصول جدید
@@ -126,6 +228,12 @@ class ProductController extends Controller
         });
 
         if ($request->expectsJson()) {
+
+            session()->put(
+                'success',
+                "محصول «{$product->name}» با موفقیت ایجاد شد."
+            );
+
             return response()->json([
                 'success' => true,
                 'message' => 'محصول با موفقیت ثبت شد.',
@@ -154,7 +262,7 @@ class ProductController extends Controller
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'محصول با موفقیت ثبت شد.');
+            ->with('success', "محصول «{$product->name}» با موفقیت ایجاد شد.");
     }
 
     // صفحه ویرایش محصول
@@ -228,6 +336,12 @@ class ProductController extends Controller
         });
 
         if ($request->expectsJson()) {
+
+            session()->put(
+                'success',
+                "محصول «{$product->name}» با موفقیت ویرایش شد."
+            );
+
             return response()->json([
                 'success' => true,
                 'message' => 'اطلاعات محصول با موفقیت ویرایش شد.',
@@ -256,12 +370,15 @@ class ProductController extends Controller
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'اطلاعات محصول با موفقیت ویرایش شد.');
+            ->with('success', "محصول «{$product->name}» با موفقیت ویرایش شد.");
     }
 
     // حذف محصول
     public function destroy(Product $product)
     {
+        // ذخیره نام محصول قبل از حذف
+        $productName = $product->name;
+
         $mainImage = $product->main_image;
 
         $galleryImages = $product->images()
@@ -283,8 +400,23 @@ class ProductController extends Controller
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'محصول با موفقیت حذف شد.');
+            ->with('danger', "محصول «{$productName}» با موفقیت حذف شد.");
     }
+    // تغییر وضعیت فعال و غیرفعال محصول
+    public function toggleStatus(Product $product)
+    {
+        $product->is_active = !$product->is_active;
+        $product->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => $product->is_active
+                ? 'محصول با موفقیت فعال شد.'
+                : 'محصول با موفقیت غیرفعال شد.',
+            'is_active' => (bool) $product->is_active,
+        ]);
+    }
+
 
     // ثبت و ویرایش واریشن‌های محصول
     private function syncProductVariants(
@@ -304,47 +436,36 @@ class ProductController extends Controller
 
         $seenIds = [];
 
-       foreach ($variantRows as $row) {
+        // بررسی شناسه و رنگ واریشن‌ها
+        foreach ($variantRows as $index => $row) {
+            $variantId = $row['id'] ?? null;
+            $colorId = $row['color_id'] ?? null;
 
-    $variantId = $row['id'] ?? null;
+            if ($variantId) {
+                $variantId = (int) $variantId;
 
-    $data = [
-        'color_id' => !empty($row['color_id'])
-            ? (int) $row['color_id']
-            : null,
+                if (
+                    !$existingVariants->has($variantId) ||
+                    isset($seenIds[$variantId])
+                ) {
+                    throw ValidationException::withMessages([
+                        "variants.{$index}.id" =>
+                        'واریشن انتخاب‌شده معتبر نیست.',
+                    ]);
+                }
 
-        'price' => (int) $row['price'],
-        'stock' => (int) $row['stock'],
-    ];
+                $seenIds[$variantId] = true;
 
-    if ($variantId) {
+                $plannedColors[(string) $variantId] = $colorId ?: null;
+            } else {
+                $plannedColors['new_' . $index] = $colorId ?: null;
+            }
+        }
 
-        $variant = $existingVariants->get((int) $variantId);
-
-        $variant->update($data);
-
-    } else {
-
-    // تولید SKU جدید
-    $sku = $this->generateNextSku();
-
-    // ساخت واریشن بدون ذخیره در دیتابیس
-    $newVariant = $product->variants()->make($data);
-
-    // تعیین SKU قبل از ذخیره
-    $newVariant->sku = $sku;
-
-    // ذخیره واریشن همراه با SKU
-    $newVariant->save();
-}
-}
-
-// واریشن‌هایی که در فرم ارسال نشده‌اند حذف نمی‌شوند.
-        // جلوگیری از ثبت رنگ تکراری برای یک محصول
+        // جلوگیری از ثبت رنگ تکراری
         $usedColors = [];
 
         foreach ($plannedColors as $colorId) {
-
             if ($colorId === null || $colorId === '') {
                 continue;
             }
@@ -354,15 +475,15 @@ class ProductController extends Controller
             if (isset($usedColors[$colorId])) {
                 throw ValidationException::withMessages([
                     'variants' =>
-                        'هر رنگ فقط یک‌بار برای هر محصول قابل ثبت است.',
+                    'هر رنگ فقط یک‌بار برای هر محصول قابل ثبت است.',
                 ]);
             }
 
             $usedColors[$colorId] = true;
         }
 
+        // ثبت و ویرایش واریشن‌ها
         foreach ($variantRows as $row) {
-
             $variantId = $row['id'] ?? null;
 
             $data = [
@@ -375,24 +496,29 @@ class ProductController extends Controller
             ];
 
             if ($variantId) {
-
+                // ویرایش واریشن موجود
                 $variant = $existingVariants->get((int) $variantId);
 
                 $variant->update($data);
-
             } else {
-
+                // تولید SKU جدید
                 $sku = $this->generateNextSku();
 
-                $product->variants()->create(array_merge(
-                    $data,
-                    ['sku' => $sku]
-                ));
+                // ساخت واریشن بدون ذخیره فوری
+                $newVariant = $product->variants()->make($data);
+
+                // ثبت SKU قبل از ذخیره در دیتابیس
+                $newVariant->forceFill([
+                    'sku' => $sku,
+                ]);
+
+                $newVariant->save();
             }
         }
 
-        // واریشن‌هایی که در فرم ارسال نشده‌اند حذف نمی‌شوند.
+        // واریشن‌هایی که از فرم ارسال نشده‌اند حذف نمی‌شوند.
     }
+
 
     // تولید SKU یکتا و متوالی
     private function generateNextSku(): int
@@ -436,7 +562,7 @@ class ProductController extends Controller
         $allowedFeatureIds = Category::findOrFail($categoryId)
             ->features()
             ->pluck('features.id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->all();
 
         $syncData = [];
@@ -449,7 +575,7 @@ class ProductController extends Controller
             ) {
                 throw ValidationException::withMessages([
                     'features' =>
-                        'یکی از ویژگی‌های انتخاب‌شده متعلق به این دسته‌بندی نیست.',
+                    'یکی از ویژگی‌های انتخاب‌شده متعلق به این دسته‌بندی نیست.',
                 ]);
             }
 

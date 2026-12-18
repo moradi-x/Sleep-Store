@@ -17,6 +17,7 @@ class ProductVariant extends Model
     protected function casts(): array
     {
         return [
+            'sku' => 'integer',
             'price' => 'integer',
             'stock' => 'integer',
         ];

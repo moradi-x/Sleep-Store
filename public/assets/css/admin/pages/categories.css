@@ -4,7 +4,7 @@
 ========================================= */
 
 .category-page {
-    --cat-primary: #526C58;
+    --cat-primary:  rgb(49, 95, 67) ;
     --cat-primary-dark: #3F5846;
     --cat-primary-light: #E1EAE2;
 
@@ -71,14 +71,14 @@
 }
 
 .category-btn-primary {
-    background: #526C58;
-    border-color: #526C58;
+    background:  rgb(49, 95, 67) ;
+    border-color:  rgb(49, 95, 67) ;
     color: #FFFFFF;
 }
 
 .category-btn-primary:hover {
-    background: #3F5846;
-    border-color: #3F5846;
+    /* background: #3F5846; */
+    /* border-color: #3F5846; */
     color: #FFFFFF;
 }
 
@@ -184,7 +184,7 @@
 
 .category-table th {
     padding: 15px 18px;
-    background: #526C58;
+    background:  rgb(49, 95, 67) ;
     color: #FFFFFF;
     font-size: 12px;
     font-weight: 600;
@@ -564,12 +564,12 @@
 
 .category-feature-option:has(input:checked) {
     background: #E8EDE6;
-    border-color: #526C58;
+    border-color:  rgb(49, 95, 67) ;
     color: #3F5846;
 }
 
 .category-feature-option input {
-    accent-color: #526C58;
+    accent-color:  rgb(49, 95, 67) ;
     cursor: pointer;
 }
 
@@ -592,7 +592,7 @@
     padding: 3px 7px;
     border-radius: 5px;
     background: #E8EDE6;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 10px;
     font-weight: 500;
     line-height: 1.6;

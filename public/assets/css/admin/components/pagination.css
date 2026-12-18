@@ -48,8 +48,8 @@
 }
 
 .admin-pagination .page-item.active .page-link {
-    background: #526C58;
-    border-color: #526C58;
+    background:  rgb(49, 95, 67) ;
+    border-color:  rgb(49, 95, 67) ;
     color: #FFFFFF;
 }
 
@@ -62,7 +62,7 @@
 .admin-pagination .page-link:hover:not(.disabled .page-link) {
     background: #E8EDE6;
     color: #3F5846;
-    border-color: #526C58;
+    border-color:  rgb(49, 95, 67) ;
 }
 
 .admin-pagination svg {

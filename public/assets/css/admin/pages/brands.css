@@ -53,25 +53,25 @@
 }
 
 .brand-btn-primary {
-    background: #526C58;
+    background:  rgb(49, 95, 67) ;
     color: #fff;
 }
 
 .brand-btn-primary:hover {
-    background: #3F5846;
+    /* background: #3F5846; */
     color: #fff;
     transform: translateY(-1px);
 }
 
 .brand-btn-light {
     background: #fff;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     border-color: #DCE4DC;
 }
 
 .brand-btn-light:hover {
     background: #E8EDE6;
-    color: #3F5846;
+    /* color: #3F5846; */
 }
 
 /* Alerts */
@@ -120,7 +120,7 @@
     width: 48px;
     height: 48px;
     background: #E8EDE6;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     border-radius: 11px;
     font-size: 23px;
 }
@@ -181,7 +181,7 @@
 }
 
 .brand-table thead {
-    background: #526C58;
+    background:  rgb(49, 95, 67) ;
     color: #fff;
 }
 
@@ -282,7 +282,7 @@
     border: 1px solid #DDE6DC;
     border-radius: 8px;
     background: #F5F8F4;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 14px;
     text-decoration: none;
     cursor: pointer;
@@ -291,7 +291,7 @@
 
 .brand-icon-btn:hover {
     background: #E8EDE6;
-    color: #354D3C;
+    /* color: #354D3C; */
 }
 
 .brand-delete-btn {
@@ -321,7 +321,7 @@
     margin-bottom: 17px;
     border-radius: 50%;
     background: #E8EDE6;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 32px;
 }
 
@@ -449,7 +449,7 @@
 }
 
 .brand-upload-box > i {
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 30px;
 }
 
@@ -567,7 +567,7 @@
 }
 
 .brand-switch input:checked + .brand-switch-slider {
-    background: #526C58;
+    background:  rgb(49, 95, 67) ;
 }
 
 .brand-switch input:checked + .brand-switch-slider::before {

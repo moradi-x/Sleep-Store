@@ -4,7 +4,7 @@
 @section('title', 'ویرایش محصول')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/product-form.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/product/product-form.css') }}">
 @endpush
 
 @section('content')

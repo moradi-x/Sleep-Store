@@ -72,7 +72,7 @@ if (editForm) {
             showCancelButton: true,
             confirmButtonText: 'بله، ذخیره شود',
             cancelButtonText: 'انصراف',
-            confirmButtonColor: '#526C58',
+            confirmButtonColor: ' rgb(49, 95, 67) ',
             cancelButtonColor: '#A0A99D',
             reverseButtons: true
         }).then((result) => {
@@ -102,7 +102,7 @@ if (editForm) {
             showCancelButton: true,
             confirmButtonText: 'بله، حذف شود',
             cancelButtonText: 'انصراف',
-            confirmButtonColor: '#526C58',
+            confirmButtonColor: ' rgb(49, 95, 67) ',
             cancelButtonColor: '#A0A99D',
             reverseButtons: true
         }).then((result) => {

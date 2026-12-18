@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 cancelButtonText: 'انصراف',
                 reverseButtons: true,
                 confirmButtonColor: '#C45D51',
-                cancelButtonColor: '#526C58'
+                cancelButtonColor: ' rgb(49, 95, 67) '
             }).then(function (result) {
                 if (result.isConfirmed) {
                     HTMLFormElement.prototype.submit.call(form);

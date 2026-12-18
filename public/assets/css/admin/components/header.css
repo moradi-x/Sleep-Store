@@ -95,7 +95,7 @@
     border: 1px solid #E1E4D9;
     border-radius: 9px;
     background: #F8F8F3;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     text-decoration: none;
     font-family: inherit;
     font-size: 12px;
@@ -301,7 +301,7 @@
     border: 1px solid #E1E4D9;
     border-radius: 9px;
     background: #F8F8F3;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 21px;
     cursor: pointer;
     transition: .2s ease;
@@ -346,7 +346,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     text-decoration: none;
     transition: .2s ease;
 }
@@ -373,7 +373,7 @@
     direction: rtl;
     margin-right: auto;
     margin-left: 0;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 12px;
     white-space: nowrap;
 }

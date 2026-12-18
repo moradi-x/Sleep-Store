@@ -52,24 +52,24 @@
 }
 
 .feature-btn-primary {
-    background: #526C58;
+    background:  rgb(49, 95, 67) ;
     color: #fff;
 }
 
 .feature-btn-primary:hover {
-    background: #3F5846;
+    /* background: #3F5846; */
     color: #fff;
 }
 
 .feature-btn-secondary {
     background: #F2F1E9;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     border: 1px solid #E1E4D9;
 }
 
 .feature-btn-secondary:hover {
     background: #E8EDE6;
-    color: #3F5846;
+    /* color: #3F5846; */
 }
 
 /* Alerts */
@@ -135,7 +135,7 @@
     height: 45px;
     border-radius: 12px;
     background: #E8EDE6;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 22px;
 }
 
@@ -218,7 +218,7 @@
     padding: 0 8px;
     border-radius: 7px;
     background: #E8EDE6;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 12px;
     font-weight: 700;
 }
@@ -250,14 +250,14 @@
 }
 
 .feature-action-edit {
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     background: #E8EDE6;
     border: 1px solid #D9E3D8;
 }
 
 .feature-action-edit:hover {
     background: #DCE7DC;
-    color: #3F5846;
+    /* color: #3F5846; */
 }
 
 .feature-action-delete {
@@ -317,7 +317,7 @@
 }
 
 .feature-form-group input:focus {
-    border-color: #526C58;
+    border-color:  rgb(49, 95, 67) ;
     box-shadow: 0 0 0 3px rgba(82, 108, 88, .10);
 }
 
@@ -435,7 +435,7 @@
     border: 1px solid #DDE6DC;
     border-radius: 8px;
     background: #F5F8F4;
-    color: #526C58;
+    color:  rgb(49, 95, 67) ;
     font-size: 14px;
     text-decoration: none;
     cursor: pointer;
@@ -444,7 +444,7 @@
 
 .feature-icon-btn:hover {
     background: #E8EDE6;
-    color: #354D3C;
+    /* color: #354D3C; */
 }
 
 .feature-delete-btn {
@@ -456,4 +456,11 @@
 .feature-delete-btn:hover {
     background: #FCE7E3;
     color: #A53D33;
+}
+
+/* رنگ سربرگ جدول ویژگی‌ها */
+.feature-table thead th {
+    background: #315f43 !important;
+    color: #fff !important;
+    border-color: #315f43 !important;
 }
