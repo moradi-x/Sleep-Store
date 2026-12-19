@@ -1,0 +1,419 @@
+
+.store-product-show-page {
+    padding-bottom: 30px;
+}
+
+/* سربرگ */
+.store-product-show-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 22px 25px;
+    margin-bottom: 24px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #245c43, #347b59);
+    box-shadow: 0 5px 16px rgba(36, 92, 67, 0.13);
+}
+
+.store-product-show-header h4 {
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.store-product-show-header p {
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* دکمه بازگشت */
+.store-product-show-back-btn,
+.store-product-show-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.store-product-show-header .store-product-show-back-btn,
+.store-product-show-footer .store-product-show-back-btn {
+    color: #286447;
+    background: #fff;
+    border: 1px solid #e3e9e5;
+}
+
+.store-product-show-back-btn:hover {
+    background: #edf6f0;
+    color: #194b32;
+}
+
+.store-product-show-edit-btn {
+    color: #fff;
+    background: #347b59;
+    border: 1px solid #347b59;
+}
+
+.store-product-show-edit-btn:hover {
+    background: #245c43;
+    color: #fff;
+}
+
+/* کارت‌ها */
+.store-product-show-card {
+    background: #fff;
+    border: 1px solid #e9eeeb;
+    border-radius: 13px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+
+.store-product-show-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #245c43, #347b59);
+}
+
+.store-product-show-card-header i {
+    color: #fff;
+    font-size: 19px;
+}
+
+.store-product-show-card-header h6 {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.store-product-show-card-body {
+    padding: 23px;
+}
+
+.store-product-show-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.store-product-show-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 16px;
+    background: #f8faf9;
+    border: 1px solid #edf1ee;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.store-product-show-item > span,
+.store-product-show-description > span {
+    color: #7b8980;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.store-product-show-item > strong {
+    color: #263c30;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.store-product-show-item .product-code {
+    direction: ltr;
+    text-align: right;
+    color: #347b59;
+}
+
+/* وضعیت */
+.store-product-show-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    font-size: 13px !important;
+}
+
+.store-product-show-status.active,
+.store-product-show-status.available {
+    color: #26804d !important;
+}
+
+.store-product-show-status.inactive,
+.store-product-show-status.unavailable {
+    color: #c44747 !important;
+}
+
+/* توضیحات */
+.store-product-show-description {
+    margin-top: 18px;
+    padding: 17px;
+    background: #f8faf9;
+    border: 1px solid #edf1ee;
+    border-radius: 10px;
+}
+
+.store-product-show-description p {
+    color: #45554a;
+    font-size: 13px;
+    line-height: 2.2;
+    margin: 10px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.store-product-show-empty {
+    padding: 17px;
+    text-align: center;
+    color: #8a9690;
+    background: #f8faf9;
+    border: 1px dashed #dce5df;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* قیمت‌ها */
+.store-product-show-price-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.store-product-show-price-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e9eeeb;
+    background: #f8faf9;
+}
+
+.store-product-show-price-item .price-icon,
+.store-product-show-stock-box .stock-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.store-product-show-price-item.purchase .price-icon {
+    color: #3970a3;
+    background: #eaf2fa;
+}
+
+.store-product-show-price-item.selling .price-icon {
+    color: #27804d;
+    background: #e9f6ed;
+}
+
+.store-product-show-price-item > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.store-product-show-price-item span {
+    flex-basis: 100%;
+    color: #77847b;
+    font-size: 12px;
+}
+
+.store-product-show-price-item strong {
+    color: #263c30;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.store-product-show-price-item small {
+    color: #77847b;
+    font-size: 11px;
+}
+
+/* موجودی */
+.store-product-show-stock-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #f8faf9;
+    border: 1px solid #e9eeeb;
+    border-radius: 12px;
+}
+
+.store-product-show-stock-box .stock-icon {
+    color: #347b59;
+    background: #e9f4ed;
+}
+
+.store-product-show-stock-box .stock-info {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.store-product-show-stock-box .stock-info span {
+    flex-basis: 100%;
+    color: #77847b;
+    font-size: 12px;
+}
+
+.store-product-show-stock-box .stock-info strong {
+    color: #245c43;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.store-product-show-stock-box .stock-info small {
+    color: #77847b;
+    font-size: 12px;
+}
+
+.store-product-show-stock-box .stock-status {
+    margin-right: auto;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.store-product-show-stock-box .stock-status.available {
+    color: #237b48;
+    background: #e6f5eb;
+}
+
+.store-product-show-stock-box .stock-status.unavailable {
+    color: #b83e3e;
+    background: #fdecec;
+}
+
+/* پایین صفحه */
+.store-product-show-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* واکنش‌گرا */
+@media (max-width: 768px) {
+    .store-product-show-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .store-product-show-price-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .store-product-show-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .store-product-show-footer a {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .store-product-show-header {
+        padding: 18px;
+    }
+
+    .store-product-show-card-body {
+        padding: 15px;
+    }
+
+    .store-product-show-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .store-product-show-stock-box {
+        flex-wrap: wrap;
+    }
+
+    .store-product-show-stock-box .stock-status {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .store-product-show-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .store-product-show-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .store-product-show-price-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .store-product-show-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .store-product-show-footer a {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .store-product-show-header {
+        padding: 18px;
+    }
+
+    .store-product-show-card-body {
+        padding: 15px;
+    }
+
+    .store-product-show-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .store-product-show-stock-box {
+        flex-wrap: wrap;
+    }
+
+    .store-product-show-stock-box .stock-status {
+        margin-right: 0;
+    }
+}
+
+/* بازگشت سربرگ اصلی به رنگ قبلی */
+.store-product-show-header {
+    background: #fff;
+    border: 1px solid #e9eeeb;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.store-product-show-header h4 {
+    color: #263c30;
+}
+
+.store-product-show-header p {
+    color: #7b8980;
+}

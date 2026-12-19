@@ -19,12 +19,15 @@ return [
     'email' => 'فرمت :attribute معتبر نیست.',
     'boolean' => 'مقدار :attribute معتبر نیست.',
 
-    
+
+
     'attributes' => [
         'name' => 'نام دسته‌بندی',
         'sort_order' => 'ترتیب نمایش',
         'parent_id' => 'دسته‌بندی والد',
         'is_active' => 'وضعیت دسته‌بندی',
+        'purchase_price' => 'قیمت خرید',
+        'selling_price' => 'قیمت فروش',
     ],
 
 

@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'مدیریت محصولات حضوری')
@@ -68,7 +67,7 @@
                 </div>
                 <div>
                     <span>محصولات فعال</span>
-                    <strong>{{ number_format($activeProducts) }}</strong>
+                    <strong id="active-products-count">{{ number_format($activeProducts) }}</strong>
                 </div>
             </div>
 
@@ -78,11 +77,11 @@
                 </div>
                 <div>
                     <span>محصولات غیرفعال</span>
-                    <strong>{{ number_format($inactiveProducts) }}</strong>
+                    <strong id="inactive-products-count">{{ number_format($inactiveProducts) }}</strong>
                 </div>
             </div>
 
-            <a href="{{ route('admin.store-products.index', array_merge(request()->query(), ['inventory' => 'empty', 'page' => 1])) }}"
+            <a href="{{ route('admin.store-products.index', ['inventory' => 'empty']) }}"
                 class="store-products-stat store-products-review">
                 <div class="store-products-stat-icon review">
                     <i class="bi bi-clipboard2-pulse"></i>
@@ -90,7 +89,7 @@
                 <div>
                     <span>نیازمند بررسی موجودی</span>
                     <strong>{{ number_format($emptyProducts) }}</strong>
-                    <small>مشاهده محصولات با موجودی صفر ←</small>
+                    <small>کلیک کن</small>
                 </div>
             </a>
 
@@ -101,8 +100,23 @@
 
             <div class="store-products-search">
                 <i class="bi bi-search"></i>
-                <input type="text" name="search" value="{{ $search }}"
-                    placeholder="جستجوی نام یا کد محصول..." autocomplete="off">
+                <input type="text" name="search" value="{{ $search }}" placeholder="جستجوی نام یا کد محصول..."
+                    autocomplete="off">
+            </div>
+
+            <div class="store-products-select">
+                <select name="category_id">
+                    <option value="">همه دسته‌بندی‌ها</option>
+
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected($categoryId == $category->id)>
+
+                            {{ $category->parent ? $category->parent->name . ' / ' : '' }}{{ $category->name }}
+
+                        </option>
+                    @endforeach
+                </select>
+                <i class="bi bi-chevron-down"></i>
             </div>
 
             <div class="store-products-select">
@@ -114,17 +128,8 @@
                 <i class="bi bi-chevron-down"></i>
             </div>
 
-            <div class="store-products-select">
-                <select name="inventory">
-                    <option value="">همه موجودی‌ها</option>
-                    <option value="available" @selected($inventory === 'available')>دارای موجودی</option>
-                    <option value="empty" @selected($inventory === 'empty')>موجودی صفر</option>
-                </select>
-                <i class="bi bi-chevron-down"></i>
-            </div>
-
             <input type="hidden" name="sort" value="{{ $sort }}">
-
+            <input type="hidden" name="inventory" value="{{ $inventory }}">
             <button type="submit" class="store-products-filter-btn">
                 <i class="bi bi-funnel"></i>
                 اعمال فیلتر
@@ -146,12 +151,11 @@
                     <span>{{ number_format($products->total()) }} محصول ثبت شده</span>
                 </div>
 
-                <form action="{{ route('admin.store-products.index') }}" method="GET"
-                    class="store-products-sort">
+                <form action="{{ route('admin.store-products.index') }}" method="GET" class="store-products-sort">
 
                     <input type="hidden" name="search" value="{{ $search }}">
                     <input type="hidden" name="status" value="{{ $status }}">
-                    <input type="hidden" name="inventory" value="{{ $inventory }}">
+                    <input type="hidden" name="category_id" value="{{ $categoryId }}">
 
                     <label for="store-product-sort">مرتب‌سازی:</label>
 
@@ -160,14 +164,17 @@
                         <option value="oldest" @selected($sort === 'oldest')>قدیمی‌ترین</option>
                         <option value="name" @selected($sort === 'name')>نام محصول</option>
                     </select>
+                    <input type="hidden" name="inventory" value="{{ $inventory }}">
+
                 </form>
             </div>
 
             <div class="table-responsive store-products-table-responsive">
-                <table class="table store-products-table">
+                <table class="table store-products-table text-center">
                     <thead>
                         <tr>
                             <th>نام محصول</th>
+                            <th>دسته‌بندی</th>
                             <th>کد محصول</th>
                             <th>قیمت خرید</th>
                             <th>قیمت فروش</th>
@@ -182,6 +189,17 @@
                             <tr>
                                 <td>
                                     <strong class="store-product-name">{{ $product->name }}</strong>
+                                </td>
+                                <td>
+                                    @if ($product->category)
+                                        <span class="store-product-category">
+                                            {{ $product->category->parent
+                                                ? $product->category->parent->name . ' / ' . $product->category->name
+                                                : $product->category->name }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted">بدون دسته‌بندی</span>
+                                    @endif
                                 </td>
 
                                 <td>
@@ -203,48 +221,70 @@
                                     </span>
                                 </td>
 
-                                <td>
-                                    <span class="store-product-status {{ $product->is_active ? 'active' : 'inactive' }}">
-                                        {{ $product->is_active ? 'فعال' : 'غیرفعال' }}
-                                    </span>
+                                <td data-label="وضعیت">
+                                    <label class="category-switch product-status-switch">
+                                        <input type="checkbox" class="product-status-toggle"
+                                            data-url="{{ route('admin.store-products.toggle-status', $product) }}"
+                                            data-csrf="{{ csrf_token() }}"
+                                            data-status="{{ $product->is_active ? 1 : 0 }}"
+                                            data-product-name="{{ $product->name }}"
+                                            {{ $product->is_active ? 'checked' : '' }}>
+
+                                        <span class="category-switch-slider"></span>
+                                        <span class="category-switch-label">فعال باشد</span>
+                                    </label>
                                 </td>
 
                                 <td>
-                                    <div class="store-product-actions">
+                                    <div class="dropdown store-product-actions-dropdown">
 
-                                        <a href="{{ route('admin.store-products.edit', $product) }}"
-                                            class="store-product-action edit" title="ویرایش">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-
-                                        <button type="button" class="store-product-action stock"
-                                            title="افزایش موجودی"
-                                            data-stock-url="{{ route('admin.store-products.add-stock', $product) }}"
-                                            data-product-name="{{ $product->name }}"
-                                            data-current-stock="{{ $product->stock }}"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#addStockModal">
-                                            <i class="bi bi-plus-circle"></i>
+                                        <button type="button" class="store-product-more-btn" data-bs-toggle="dropdown"
+                                            aria-expanded="false" title="عملیات">
+                                            <i class="bi bi-three-dots-vertical"></i>
                                         </button>
 
-                                        <form action="{{ route('admin.store-products.toggle-status', $product) }}"
-                                            method="POST" class="store-product-status-form">
-                                            @csrf
-                                            @method('PATCH')
+                                        <ul class="dropdown-menu dropdown-menu-end store-product-actions-menu">
 
-                                            <button type="submit"
-                                                class="store-product-action {{ $product->is_active ? 'deactivate' : 'activate' }}"
-                                                title="{{ $product->is_active ? 'غیرفعال کردن' : 'فعال کردن' }}">
-                                                <i class="bi {{ $product->is_active ? 'bi-eye-slash' : 'bi-eye' }}"></i>
-                                            </button>
-                                        </form>
+                                            <li>
+                                                <a href="{{ route('admin.store-products.edit', $product) }}"
+                                                    class="dropdown-item">
+                                                    <i class="bi bi-pencil"></i>
+                                                    ویرایش محصول
+                                                </a>
+                                            </li>
 
+                                            <li>
+                                                <a href="{{ route('admin.store-products.show', $product) }}"
+                                                    class="dropdown-item store-product-show-action-btn">
+                                                    <i class="bi bi-eye"></i>
+                                                    نمایش
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+
+                                            <li>
+                                                <form action="{{ route('admin.store-products.destroy', $product) }}"
+                                                    method="POST" class="store-product-delete-form">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit" class="dropdown-item text-danger">
+                                                        <i class="bi bi-trash"></i>
+                                                        حذف محصول
+                                                    </button>
+                                                </form>
+                                            </li>
+
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="8">
                                     <div class="store-products-empty">
                                         <i class="bi bi-box-seam"></i>
                                         <strong>محصولی پیدا نشد</strong>
@@ -263,52 +303,6 @@
                 </div>
             @endif
 
-        </div>
-    </div>
-
-    {{-- پنجره افزایش موجودی --}}
-    <div class="modal fade" id="addStockModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content store-stock-modal" dir="rtl">
-
-                <form id="addStockForm" method="POST">
-                    @csrf
-
-                    <div class="modal-header">
-                        <h5 class="modal-title">افزایش موجودی محصول</h5>
-                        <button type="button" class="btn-close ms-0" data-bs-dismiss="modal"></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="store-stock-product-name" id="stockProductName"></div>
-
-                        <div class="mb-3">
-                            <label for="stockQuantity" class="form-label">تعداد ورودی جدید</label>
-                            <input type="number" name="quantity" id="stockQuantity"
-                                class="form-control" min="1" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="stockPurchasePrice" class="form-label">
-                                قیمت خرید جدید هر عدد (اختیاری)
-                            </label>
-                            <input type="number" name="purchase_price" id="stockPurchasePrice"
-                                class="form-control" min="0" step="0.01"
-                                placeholder="در صورت تغییر قیمت خرید وارد کن">
-                        </div>
-
-                        <small class="text-muted">
-                            موجودی فعلی: <strong id="stockCurrentValue">۰</strong>
-                        </small>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">انصراف</button>
-                        <button type="submit" class="btn btn-success">ثبت موجودی</button>
-                    </div>
-                </form>
-
-            </div>
         </div>
     </div>
 

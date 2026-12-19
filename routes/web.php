@@ -115,4 +115,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         StoreSaleController::class,
         'searchProducts'
     ])->name('store-sales.search-products');
+
+    Route::get('store-products/{storeProduct}', [
+    StoreProductController::class,
+    'show'
+])->name('store-products.show');
 });

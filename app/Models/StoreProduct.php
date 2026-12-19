@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StoreProduct extends Model
 {
     protected $fillable = [
+        'category_id',
         'name',
         'code',
         'purchase_price',
@@ -25,6 +27,11 @@ class StoreProduct extends Model
             'stock' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     public function saleItems(): HasMany

@@ -762,3 +762,686 @@
         font-size: 14px;
     }
 }
+
+
+/* =====================================
+   پیام‌های موفقیت و خطا
+===================================== */
+
+.store-products-alert {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 22px;
+    padding: 15px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.9;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.store-products-alert > i {
+    flex-shrink: 0;
+    font-size: 19px;
+}
+
+.store-products-alert.alert-success {
+    color: #236b43;
+    background: #edf8f1;
+    border-color: #ccebd7;
+}
+
+.store-products-alert.alert-success > i {
+    color: #269653;
+}
+
+.store-products-alert.alert-danger {
+    color: #a83232;
+    background: #fff1f0;
+    border-color: #f3d0cd;
+}
+
+.store-products-alert.alert-danger > i {
+    color: #d34b45;
+}
+
+.store-products-alert ul {
+    margin: 0;
+    padding-right: 18px;
+}
+
+.store-products-alert li {
+    padding: 2px 0;
+}
+
+@media (max-width: 576px) {
+    .store-products-alert {
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        font-size: 12px;
+    }
+
+    .store-products-alert > i {
+        font-size: 17px;
+    }
+}
+
+
+/* =====================================
+   جدول محصولات - چینش و سربرگ
+===================================== */
+
+.store-products-table {
+    width: 100%;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.store-products-table thead th {
+    background: #315f43;
+    color: #fff;
+    text-align: center !important;
+    vertical-align: middle;
+    padding: 15px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 0;
+}
+
+.store-products-table thead th:first-child {
+    border-radius: 0 9px 0 0;
+}
+
+.store-products-table thead th:last-child {
+    border-radius: 9px 0 0 0;
+}
+
+.store-products-table tbody td {
+    text-align: center !important;
+    vertical-align: middle;
+    padding: 14px 12px;
+    font-size: 13px;
+}
+
+.store-products-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.store-products-table tbody tr:hover {
+    background: #f5f9f6;
+}
+
+.store-product-name,
+.store-product-code,
+.store-product-selling-price,
+.store-product-stock,
+.store-product-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.store-product-code {
+    direction: ltr;
+}
+
+/* =====================================
+   منوی سه نقطه عملیات
+===================================== */
+
+.store-product-actions-dropdown {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.store-product-more-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+    background: #fff;
+    color: #315f43;
+    font-size: 21px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.store-product-more-btn:hover,
+.store-product-more-btn:focus,
+.store-product-more-btn[aria-expanded="true"] {
+    background: #315f43;
+    color: #fff;
+    border-color: #315f43;
+}
+
+.store-product-actions-menu {
+    min-width: 190px;
+    padding: 7px;
+    border: 1px solid #e4ebe6;
+    border-radius: 11px;
+    box-shadow: 0 8px 25px rgba(30, 60, 40, 0.13);
+    text-align: right;
+}
+
+.store-product-actions-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #34483a;
+    transition: background-color 0.2s ease;
+}
+
+.store-product-actions-menu .dropdown-item i {
+    width: 17px;
+    font-size: 15px;
+}
+
+.store-product-actions-menu .dropdown-item:hover {
+    background: #edf5ef;
+    color: #315f43;
+}
+
+.store-product-actions-menu .dropdown-item.text-danger {
+    color: #c03935 !important;
+}
+
+.store-product-actions-menu .dropdown-item.text-danger:hover {
+    background: #fff0ef;
+}
+
+.store-product-actions-menu .dropdown-item.text-success {
+    color: #26804b !important;
+}
+
+.store-product-actions-menu .dropdown-item.text-success:hover {
+    background: #edf8f1;
+}
+
+.store-product-actions-menu form {
+    margin: 0;
+}
+
+.store-product-actions-menu .dropdown-divider {
+    margin: 5px 0;
+    border-color: #edf0ed;
+}
+
+/* =====================================
+   پنجره افزایش موجودی
+===================================== */
+
+.store-stock-modal {
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(20, 45, 30, 0.18);
+    background: #fff;
+}
+
+.store-stock-modal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 19px 22px;
+    background: #315f43;
+    color: #fff;
+    border-bottom: 0;
+}
+
+.store-stock-modal .modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.store-stock-modal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+}
+
+.store-stock-modal .modal-body {
+    padding: 23px 22px;
+}
+
+.store-stock-product-name {
+    padding: 12px 14px;
+    margin-bottom: 21px;
+    border: 1px solid #dcebe0;
+    border-radius: 9px;
+    background: #f2f8f4;
+    color: #315f43;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.store-stock-modal .form-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #34483a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.store-stock-modal .form-control {
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #dce5df;
+    border-radius: 9px;
+    background: #fff;
+    color: #26392d;
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.store-stock-modal .form-control:focus {
+    border-color: #568568;
+    box-shadow: 0 0 0 3px rgba(49, 95, 67, 0.1);
+}
+
+.store-stock-modal .form-control::placeholder {
+    color: #a0aaa3;
+    font-size: 12px;
+}
+
+.store-stock-modal .text-muted {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #f5f7f5;
+    color: #66736a !important;
+    font-size: 12px;
+}
+
+.store-stock-modal .text-muted strong {
+    color: #315f43;
+    font-size: 14px;
+}
+
+.store-stock-modal .modal-footer {
+    display: flex;
+    gap: 9px;
+    padding: 15px 22px 20px;
+    border-top: 1px solid #edf1ed;
+}
+
+.store-stock-modal .modal-footer .btn {
+    min-height: 40px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.store-stock-modal .modal-footer .btn-light {
+    background: #f0f3f1;
+    color: #526057;
+    border: 1px solid #e1e7e2;
+}
+
+.store-stock-modal .modal-footer .btn-success {
+    background: #315f43;
+    border-color: #315f43;
+}
+
+.store-stock-modal .modal-footer .btn-success:hover {
+    background: #254c34;
+    border-color: #254c34;
+}
+
+/* =====================================
+   نمایش موبایل
+===================================== */
+
+@media (max-width: 767px) {
+    .store-products-table thead th,
+    .store-products-table tbody td {
+        padding: 11px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .store-stock-modal .modal-body {
+        padding: 18px 16px;
+    }
+
+    .store-stock-modal .modal-header,
+    .store-stock-modal .modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+/* منوی سه نقطه عملیات */
+.store-product-actions-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.store-product-more-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8e4;
+    border-radius: 9px;
+    background: #fff;
+    color: #315f43;
+    font-size: 21px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.store-product-more-btn:hover {
+    background: #edf5ef;
+    border-color: #315f43;
+}
+
+.store-product-actions-menu {
+    min-width: 175px;
+    padding: 7px;
+    border: 1px solid #e5eae6;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10);
+    z-index: 1055;
+}
+
+/* منو فقط هنگام کلیک باز شود */
+.store-product-actions-menu.dropdown-menu {
+    display: none;
+}
+
+.store-product-actions-menu.dropdown-menu.show {
+    display: block;
+}
+
+.store-product-actions-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    text-align: right;
+}
+
+.store-product-actions-menu .dropdown-item:hover {
+    background: #f1f6f2;
+}
+
+.store-product-actions-menu .dropdown-item i {
+    font-size: 15px;
+}
+
+
+/* ==============================
+   Product Actions Dropdown
+============================== */
+
+.store-product-actions-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.store-product-more-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    color: #315f43;
+
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+
+    font-size: 19px;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+}
+
+.store-product-more-btn:hover,
+.store-product-more-btn:focus {
+    background: #edf5ef;
+    border-color: #315f43;
+    color: #244b34;
+    outline: none;
+}
+
+.store-product-more-btn::after {
+    display: none !important;
+}
+
+/* منوی عملیات */
+
+.store-product-actions-menu {
+    min-width: 185px;
+    margin-top: 7px !important;
+    padding: 7px;
+
+    background: #ffffff;
+    border: 1px solid #e5ebe6;
+    border-radius: 11px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+
+    z-index: 1050;
+}
+
+/* آیتم‌های منو */
+
+.store-product-actions-menu .dropdown-item {
+    width: 100%;
+    padding: 10px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #405248;
+    background: transparent;
+
+    border: none;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+    text-align: right;
+
+    transition: background-color 0.2s ease;
+}
+
+.store-product-actions-menu .dropdown-item:hover {
+    background: #f0f6f1;
+    color: #315f43;
+}
+
+.store-product-actions-menu .dropdown-item i {
+    width: 17px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.store-product-actions-menu .dropdown-divider {
+    margin: 6px 0;
+    border-color: #edf0ed;
+}
+
+.store-product-actions-menu form {
+    margin: 0;
+}
+
+.store-product-actions-menu .text-danger:hover {
+    background: #fff1f0;
+    color: #c0392b;
+}
+
+.store-product-actions-menu .text-success:hover {
+    background: #edf8f1;
+    color: #21834a;
+}
+
+/* جلوگیری از بریده شدن منو در جدول */
+
+.store-products-table,
+.store-products-table tbody,
+.store-products-table tr,
+.store-products-table td {
+    overflow: visible;
+}
+
+
+/* کلید وضعیت محصول حضوری */
+.product-status-switch {
+    display: inline-flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    cursor: pointer;
+    direction: rtl;
+    user-select: none;
+}
+
+.product-status-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.product-status-switch .category-switch-slider {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 27px;
+    flex-shrink: 0;
+    background-color: #c8cdd1;
+    border-radius: 30px;
+    transition: background-color 0.25s ease;
+}
+
+.product-status-switch .category-switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    right: 3px;
+    top: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.product-status-switch input:checked + .category-switch-slider {
+    background-color: #356b50;
+}
+
+.product-status-switch input:checked + .category-switch-slider::before {
+    transform: translateX(-19px);
+}
+
+.product-status-switch .category-switch-label {
+    color: #356b50;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* دکمه نمایش محصول */
+.store-product-show-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px !important;
+    color: #286b48 !important;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+    transition: all .2s ease;
+}
+
+.store-product-show-action-btn i {
+    font-size: 16px;
+    color: #347b59;
+}
+
+.store-product-show-action-btn:hover {
+    background: #eaf5ee !important;
+    color: #194b32 !important;
+}
+
+.store-product-show-action-btn:hover i {
+    color: #194b32;
+}
+
+/* نمایش منوی عملیات روی جدول */
+.store-products-table-card {
+    position: relative;
+    overflow: visible !important;
+    z-index: 5;
+}
+
+.store-products-table-responsive {
+    overflow: visible !important;
+}
+
+.store-product-actions-dropdown {
+    position: static;
+}
+
+.store-product-actions-menu {
+    z-index: 1080 !important;
+}
+
+/* رنگ مشکی گزینه نمایش */
+.store-product-show-action-btn {
+    color: #212529 !important;
+}
+
+.store-product-show-action-btn i {
+    color: #212529 !important;
+}
+
+.store-product-show-action-btn:hover {
+    color: #000 !important;
+    background: #f1f3f5 !important;
+}
+
+.store-product-show-action-btn:hover i {
+    color: #000 !important;
+}
+
+.store-product-category {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 7px;
+    background: #f0f5f1;
+    color: #426b50;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}

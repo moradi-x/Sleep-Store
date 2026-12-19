@@ -389,3 +389,147 @@
         font-size: 9px;
     }
 }
+
+/* کلید وضعیت محصول حضوری */
+.product-status-switch {
+    display: inline-flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    cursor: pointer;
+    direction: rtl;
+    user-select: none;
+}
+
+.product-status-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.product-status-switch .category-switch-slider {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 27px;
+    flex-shrink: 0;
+    background-color: #c8cdd1;
+    border-radius: 30px;
+    transition: background-color 0.25s ease;
+}
+
+.product-status-switch .category-switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    right: 3px;
+    top: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.product-status-switch input:checked + .category-switch-slider {
+    background-color: #356b50;
+}
+
+.product-status-switch input:checked + .category-switch-slider::before {
+    transform: translateX(-19px);
+}
+
+.product-status-switch .category-switch-label {
+    color: #356b50;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* چیدمان فیلد وضعیت محصول */
+.product-status-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.product-status-field > label:first-child {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.product-status-field .product-status-switch {
+    display: inline-flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    margin: 0;
+}
+
+
+/* سربرگ اطلاعات محصول - تم سبز */
+.store-product-form-card-header {
+    background: linear-gradient(135deg, #245c43, #347b59);
+    border-bottom: none;
+    color: #fff;
+}
+
+.store-product-form-card-header > i {
+    color: #fff;
+}
+
+.store-product-form-card-header h5 {
+    color: #fff;
+}
+
+.store-product-form-card-header span {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* وضعیت محصول */
+.store-product-status-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-height: 85px;
+}
+
+.store-product-status-field > label:first-child {
+    margin-bottom: 12px;
+}
+
+.store-product-status-field .product-status-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    min-height: 38px;
+}
+
+.store-product-status-field .category-switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #27834b;
+    white-space: nowrap;
+}
+
+.store-product-status-field .category-switch-label i {
+    font-size: 15px;
+}
+
+.store-product-status-field .category-switch input:not(:checked) ~ .category-switch-label {
+    color: #dc3545;
+}
+
+.store-product-status-field .category-switch input:not(:checked) ~ .category-switch-label i {
+    color: #dc3545;
+}

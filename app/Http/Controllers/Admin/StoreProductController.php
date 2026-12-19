@@ -6,170 +6,212 @@ use App\Http\Controllers\Controller;
 use App\Models\StoreProduct;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\Category;
+use Illuminate\Support\Facades\DB;
 
 class StoreProductController extends Controller
 {
     // فهرست محصولات حضوری
-    public function index(Request $request)
-    {
-        $search = trim($request->input('search', ''));
-        $status = $request->input('status', '');
-        $inventory = $request->input('inventory', '');
-        $sort = $request->input('sort', 'newest');
+   
+public function index(Request $request)
+{
+    $search = trim($request->input('search', ''));
+    $status = $request->input('status', '');
+    $categoryId = $request->input('category_id', '');
+    $sort = $request->input('sort', 'newest');
+    $inventory = $request->input('inventory', '');
 
-        if (!in_array($status, ['', '0', '1'], true)) {
-            $status = '';
-        }
-
-        if (!in_array($inventory, ['', 'available', 'empty'], true)) {
-            $inventory = '';
-        }
-
-        if (!in_array($sort, ['newest', 'oldest', 'name'], true)) {
-            $sort = 'newest';
-        }
-
-        $query = StoreProduct::query();
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
-            });
-        }
-
-        if ($status !== '') {
-            $query->where('is_active', (bool) $status);
-        }
-
-        if ($inventory === 'available') {
-            $query->where('stock', '>', 0);
-        } elseif ($inventory === 'empty') {
-            $query->where('stock', '<=', 0);
-        }
-
-        if ($sort === 'name') {
-            $query->orderBy('name');
-        } else {
-            $query->orderBy(
-                'created_at',
-                $sort === 'oldest' ? 'asc' : 'desc'
-            )->orderBy('id', $sort === 'oldest' ? 'asc' : 'desc');
-        }
-
-        $products = $query->paginate(15)->withQueryString();
-
-        $totalProducts = StoreProduct::count();
-        $activeProducts = StoreProduct::where('is_active', true)->count();
-        $inactiveProducts = StoreProduct::where('is_active', false)->count();
-        $emptyProducts = StoreProduct::where('stock', '<=', 0)->count();
-
-        return view('admin.store-products.index', compact(
-            'products',
-            'totalProducts',
-            'activeProducts',
-            'inactiveProducts',
-            'emptyProducts',
-            'search',
-            'status',
-            'inventory',
-            'sort'
-        ));
+    if (!in_array($status, ['', '0', '1'], true)) {
+        $status = '';
     }
+
+    if (!in_array($sort, ['newest', 'oldest', 'name'], true)) {
+        $sort = 'newest';
+    }
+
+    if ($inventory !== 'empty') {
+        $inventory = '';
+    }
+
+    $query = StoreProduct::with('category.parent');
+
+    if ($search !== '') {
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%");
+        });
+    }
+
+    if ($status !== '') {
+        $query->where('is_active', (bool) $status);
+    }
+
+    if ($categoryId !== '' && ctype_digit((string) $categoryId)) {
+        $query->where('category_id', $categoryId);
+    } else {
+        $categoryId = '';
+    }
+
+    // نمایش محصولات با موجودی صفر
+    if ($inventory === 'empty') {
+        $query->where('stock', '<=', 0);
+    }
+
+    if ($sort === 'name') {
+        $query->orderBy('name');
+    } else {
+        $query->orderBy(
+            'created_at',
+            $sort === 'oldest' ? 'asc' : 'desc'
+        )->orderBy(
+            'id',
+            $sort === 'oldest' ? 'asc' : 'desc'
+        );
+    }
+
+    $products = $query->paginate(15)->withQueryString();
+
+    $categories = Category::with('parent')
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('name')
+        ->get();
+
+    $totalProducts = StoreProduct::count();
+    $activeProducts = StoreProduct::where('is_active', true)->count();
+    $inactiveProducts = StoreProduct::where('is_active', false)->count();
+    $emptyProducts = StoreProduct::where('stock', '<=', 0)->count();
+
+    return view('admin.store-products.index', compact(
+        'products',
+        'categories',
+        'totalProducts',
+        'activeProducts',
+        'inactiveProducts',
+        'emptyProducts',
+        'search',
+        'status',
+        'categoryId',
+        'sort',
+        'inventory'
+    ));
+}
+
 
     // صفحه افزودن محصول
     public function create()
     {
-        return view('admin.store-products.create');
+        $categories = Category::with('parent')
+            ->where('is_active', true)
+            ->orderByRaw('COALESCE(parent_id, id)')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.store-products.create', compact('categories'));
     }
-
     // ثبت محصول جدید
-   
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'purchase_price' => ['required', 'numeric', 'min:0'],
-        'selling_price' => ['required', 'numeric', 'min:0'],
-        'stock' => ['required', 'integer', 'min:0'],
-        'description' => ['nullable', 'string'],
-        'is_active' => ['required', 'boolean'],
-    ]);
 
-    $product = \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'purchase_price' => ['required', 'numeric', 'min:0'],
+            'selling_price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'description' => ['nullable', 'string'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'is_active' => ['required', 'boolean'],
+        ]);
 
-        $now = now();
+        $product = \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
 
-        \Illuminate\Support\Facades\DB::table('store_product_sequences')
-            ->insertOrIgnore([
-                'id' => 1,
-                'last_number' => 999,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+            $now = now();
 
-        $sequence = \Illuminate\Support\Facades\DB::table('store_product_sequences')
-            ->where('id', 1)
-            ->lockForUpdate()
-            ->first();
+            \Illuminate\Support\Facades\DB::table('store_product_sequences')
+                ->insertOrIgnore([
+                    'id' => 1,
+                    'last_number' => 999,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
 
-        $nextNumber = $sequence->last_number + 1;
+            $sequence = \Illuminate\Support\Facades\DB::table('store_product_sequences')
+                ->where('id', 1)
+                ->lockForUpdate()
+                ->first();
 
-        $code = 'E-' . $nextNumber;
+            $nextNumber = $sequence->last_number + 1;
 
-        // جلوگیری از تکرار کدهای قبلی
-        while (StoreProduct::where('code', $code)->exists()) {
-            $nextNumber++;
             $code = 'E-' . $nextNumber;
-        }
 
-        \Illuminate\Support\Facades\DB::table('store_product_sequences')
-            ->where('id', 1)
-            ->update([
-                'last_number' => $nextNumber,
-                'updated_at' => $now,
-            ]);
+            // جلوگیری از تکرار کدهای قبلی
+            while (StoreProduct::where('code', $code)->exists()) {
+                $nextNumber++;
+                $code = 'E-' . $nextNumber;
+            }
 
-        $validated['code'] = $code;
+            \Illuminate\Support\Facades\DB::table('store_product_sequences')
+                ->where('id', 1)
+                ->update([
+                    'last_number' => $nextNumber,
+                    'updated_at' => $now,
+                ]);
 
-        return StoreProduct::create($validated);
-    });
+            $validated['code'] = $code;
 
-    return redirect()
-        ->route('admin.store-products.index')
-        ->with('success', "محصول «{$product->name}» با کد {$product->code} با موفقیت ثبت شد.");
-}
+            return StoreProduct::create($validated);
+        });
+
+        return redirect()
+            ->route('admin.store-products.index')
+            ->with('success', "محصول «{$product->name}» با کد {$product->code} با موفقیت ثبت شد.");
+    }
 
 
     // صفحه ویرایش محصول
     public function edit(StoreProduct $storeProduct)
     {
-        return view('admin.store-products.edit', compact('storeProduct'));
+        $categories = Category::with('parent')
+            ->where('is_active', true)
+            ->orderByRaw('COALESCE(parent_id, id)')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.store-products.edit', compact(
+            'storeProduct',
+            'categories'
+        ));
     }
 
     // ویرایش محصول
-  public function update(Request $request, StoreProduct $storeProduct)
-{
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'code' => [
-            'required',
-            'string',
-            'max:100',
-            Rule::unique('store_products', 'code')->ignore($storeProduct->id),
-        ],
-        'purchase_price' => ['required', 'numeric', 'min:0'],
-        'selling_price' => ['required', 'numeric', 'min:0'],
-        'description' => ['nullable', 'string'],
-        'is_active' => ['required', 'boolean'],
-    ]);
 
-    $storeProduct->update($validated);
+    public function update(Request $request, StoreProduct $storeProduct)
+    {
+        $validated = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'purchase_price' => ['required', 'numeric', 'min:0'],
+            'selling_price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'description' => ['nullable', 'string'],
+            'is_active' => ['required', 'boolean'],
+        ]);
 
-    return redirect()
-        ->route('admin.store-products.index')
-        ->with('success', "محصول «{$storeProduct->name}» با موفقیت ویرایش شد.");
-}
+        $storeProduct->update($validated);
+
+        return redirect()
+            ->route('admin.store-products.index')
+            ->with('success', "محصول «{$storeProduct->name}» با کد {$storeProduct->code} با موفقیت ویرایش شد.");
+    }
+
+    // صفحه نمایش جزئیات محصول
+    public function show(StoreProduct $storeProduct)
+    {
+        $storeProduct->load('category.parent');
+        return view('admin.store-products.show', compact('storeProduct'));
+    }
 
     // حذف محصول
     public function destroy(StoreProduct $storeProduct)
@@ -198,8 +240,8 @@ public function store(Request $request)
         return response()->json([
             'success' => true,
             'message' => $storeProduct->is_active
-                ? 'محصول با موفقیت فعال شد.'
-                : 'محصول با موفقیت غیرفعال شد.',
+                ? 'محصول فعال شد.'
+                : 'محصول غیرفعال شد.',
             'is_active' => (bool) $storeProduct->is_active,
         ]);
     }
