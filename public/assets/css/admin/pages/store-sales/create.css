@@ -1,0 +1,713 @@
+
+/* =========================================
+   Store Sale - Create
+========================================= */
+
+.store-sale-create-page {
+    direction: rtl;
+    padding-bottom: 30px;
+    color: #304638;
+}
+
+/* Header */
+
+.store-sale-create-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.store-sale-create-header h4 {
+    margin: 0 0 5px;
+    color: #294d36;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.store-sale-create-header p {
+    margin: 0;
+    color: #829087;
+    font-size: 12px;
+}
+
+.store-sale-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 0 13px;
+    border: 1px solid #dce7de;
+    border-radius: 9px;
+    background: #fff;
+    color: #315f43;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background .2s ease;
+}
+
+.store-sale-back-btn:hover {
+    background: #f3f8f4;
+    color: #264d35;
+}
+
+/* Validation Errors */
+
+.store-sale-errors {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.store-sale-errors ul {
+    margin: 7px 0 0;
+    padding-right: 18px;
+}
+
+/* Main Layout */
+
+.store-sale-create-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+    gap: 18px;
+}
+
+.store-sale-products-section,
+.store-sale-summary-section {
+    min-width: 0;
+}
+
+.store-sale-products-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Section Cards */
+
+.store-sale-section-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e6ede7;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.store-sale-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.store-sale-section-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.store-sale-section-heading > div > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    border-radius: 8px;
+    background: #edf5ef;
+    color: #315f43;
+    font-size: 15px;
+}
+
+.store-sale-section-heading h5 {
+    margin: 0;
+    color: #294d36;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.store-sale-section-heading > span {
+    color: #8b988f;
+    font-size: 10px;
+}
+
+/* Search */
+
+.store-sale-search-wrapper {
+    position: relative;
+}
+
+.store-sale-search-wrapper > i {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    z-index: 2;
+    transform: translateY(-50%);
+    color: #91a096;
+    font-size: 15px;
+}
+
+.store-sale-search-wrapper > input {
+    width: 100%;
+    height: 47px;
+    padding: 0 42px 0 13px;
+    border: 1px solid #dfe8e1;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #354b3c;
+    font-size: 12px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.store-sale-search-wrapper > input:focus {
+    border-color: #6d9979;
+    box-shadow: 0 0 0 3px rgba(49, 95, 67, .08);
+}
+
+.store-sale-search-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 11px;
+    color: #89968d;
+    font-size: 10px;
+}
+
+/* Search Results */
+
+.store-sale-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 20;
+    display: none;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #e1e9e2;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(35, 65, 45, .12);
+}
+
+.store-sale-search-results.show {
+    display: block;
+}
+
+.store-sale-search-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border-bottom: 1px solid #f0f3f0;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.store-sale-search-result:last-child {
+    border-bottom: 0;
+}
+
+.store-sale-search-result:hover {
+    background: #f5f9f5;
+}
+
+.store-sale-search-result-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+}
+
+.store-sale-search-result-info strong {
+    color: #354d3c;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.store-sale-search-result-info span {
+    color: #929e95;
+    font-size: 9px;
+}
+
+.store-sale-search-result-price {
+    flex: 0 0 auto;
+    color: #315f43;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.store-sale-search-message {
+    padding: 18px 12px;
+    color: #87948b;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Cart */
+
+.store-sale-cart-card {
+    min-height: 220px;
+}
+
+.store-sale-cart-wrapper {
+    min-width: 0;
+}
+
+.store-sale-cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 180px;
+    color: #8c9990;
+    text-align: center;
+}
+
+.store-sale-cart-empty > i {
+    color: #b0beb4;
+    font-size: 35px;
+}
+
+.store-sale-cart-empty strong {
+    color: #596c5e;
+    font-size: 12px;
+}
+
+.store-sale-cart-empty span {
+    font-size: 10px;
+}
+
+.store-sale-cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Cart Item
+   کلاس‌های جزئی این بخش پس از مشخص شدن ساختار JS
+   در صورت نیاز تکمیل می‌شوند.
+*/
+
+.store-sale-cart-item {
+    padding: 13px;
+    border: 1px solid #e8eee9;
+    border-radius: 10px;
+    background: #fbfdfb;
+}
+
+.store-sale-cart-item-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.store-sale-cart-item-header strong {
+    color: #354d3c;
+    font-size: 12px;
+}
+
+.store-sale-cart-item-header span {
+    color: #89968d;
+    font-size: 10px;
+}
+
+.store-sale-cart-item-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.store-sale-cart-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.store-sale-cart-field label {
+    color: #849087;
+    font-size: 10px;
+}
+
+.store-sale-cart-field input {
+    width: 100%;
+    min-width: 0;
+    height: 37px;
+    padding: 0 8px;
+    border: 1px solid #e0e8e1;
+    border-radius: 7px;
+    outline: none;
+    color: #405347;
+    font-size: 11px;
+}
+
+.store-sale-cart-field input:focus {
+    border-color: #6d9979;
+    box-shadow: 0 0 0 3px rgba(49, 95, 67, .07);
+}
+
+.store-sale-cart-item-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid #e9eee9;
+}
+
+.store-sale-cart-item-total span {
+    color: #7e8c82;
+    font-size: 10px;
+}
+
+.store-sale-cart-item-total strong {
+    color: #315f43;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.store-sale-remove-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid #f0dedd;
+    border-radius: 7px;
+    background: #fff7f6;
+    color: #c05249;
+    cursor: pointer;
+}
+
+.store-sale-remove-item:hover {
+    background: #ffefed;
+}
+
+/* Summary */
+
+.store-sale-summary-card {
+    position: sticky;
+    top: 20px;
+    padding: 17px;
+}
+
+.store-sale-summary-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.store-sale-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.store-sale-summary-row > span {
+    color: #7f8d83;
+    font-size: 11px;
+}
+
+.store-sale-summary-row > strong {
+    color: #405448;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.store-sale-summary-row small,
+.store-sale-summary-final small {
+    color: #8c9990;
+    font-size: 9px;
+    font-weight: 400;
+}
+
+/* Discount */
+
+.store-sale-discount-field {
+    padding: 13px 0;
+    border-top: 1px dashed #e2eae3;
+    border-bottom: 1px dashed #e2eae3;
+}
+
+.store-sale-discount-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #718076;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.store-sale-discount-field > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.store-sale-discount-field input {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #e0e8e1;
+    border-radius: 8px;
+    outline: none;
+    color: #405347;
+    font-size: 12px;
+}
+
+.store-sale-discount-field input:focus {
+    border-color: #6d9979;
+    box-shadow: 0 0 0 3px rgba(49, 95, 67, .07);
+}
+
+.store-sale-discount-field > div > span {
+    color: #87948b;
+    font-size: 10px;
+}
+
+/* Final Amount */
+
+.store-sale-summary-final {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #edf5ef;
+}
+
+.store-sale-summary-final > span {
+    color: #5f7765;
+    font-size: 11px;
+}
+
+.store-sale-summary-final > strong {
+    color: #285d39;
+    font-size: 23px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.store-sale-summary-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: #829087;
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+/* Buttons */
+
+.store-sale-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    background: #315f43;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.store-sale-submit-btn:hover:not(:disabled) {
+    background: #264d35;
+}
+
+.store-sale-submit-btn:disabled {
+    background: #aab8ad;
+    cursor: not-allowed;
+}
+
+.store-sale-cancel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #e2e9e3;
+    border-radius: 9px;
+    background: #fff;
+    color: #78867c;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.store-sale-cancel-btn:hover {
+    background: #f7faf7;
+    color: #315f43;
+}
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 991px) {
+
+    .store-sale-create-layout {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 12px;
+    }
+
+    .store-sale-section-card {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .store-sale-create-page {
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+
+    .store-sale-create-header {
+        align-items: flex-start;
+        margin-bottom: 14px;
+    }
+
+    .store-sale-create-header h4 {
+        font-size: 15px;
+    }
+
+    .store-sale-create-header p {
+        font-size: 10px;
+        line-height: 1.8;
+    }
+
+    .store-sale-back-btn {
+        min-height: 34px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 9px;
+    }
+
+    .store-sale-create-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .store-sale-products-section {
+        gap: 12px;
+    }
+
+    .store-sale-section-card {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .store-sale-section-heading {
+        margin-bottom: 12px;
+    }
+
+    .store-sale-section-heading h5 {
+        font-size: 12px;
+    }
+
+    .store-sale-section-heading > span {
+        font-size: 9px;
+    }
+
+    .store-sale-search-wrapper > input {
+        height: 42px;
+        font-size: 11px;
+    }
+
+    .store-sale-search-hint {
+        font-size: 9px;
+    }
+
+    .store-sale-cart-empty {
+        min-height: 145px;
+    }
+
+    .store-sale-cart-empty > i {
+        font-size: 30px;
+    }
+
+    .store-sale-cart-empty strong {
+        font-size: 11px;
+    }
+
+    .store-sale-cart-empty span {
+        font-size: 9px;
+    }
+
+    .store-sale-cart-item {
+        padding: 10px;
+    }
+
+    .store-sale-cart-item-fields {
+        gap: 6px;
+    }
+
+    .store-sale-cart-field label {
+        font-size: 9px;
+    }
+
+    .store-sale-cart-field input {
+        height: 35px;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    .store-sale-summary-card {
+        position: static;
+    }
+
+    .store-sale-summary-final > strong {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .store-sale-create-header h4 {
+        font-size: 13px;
+    }
+
+    .store-sale-create-header p {
+        font-size: 9px;
+    }
+
+    .store-sale-back-btn {
+        font-size: 8px;
+    }
+
+    .store-sale-cart-item-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .store-sale-cart-item-fields .store-sale-cart-field:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .store-sale-summary-final > strong {
+        font-size: 19px;
+    }
+}

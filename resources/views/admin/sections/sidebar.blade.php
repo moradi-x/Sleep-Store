@@ -32,7 +32,7 @@
             <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
                 aria-controls="catalogSubmenu" data-submenu-toggle>
                 <i class="bi bi-box-seam"></i>
-                <span>مدیریت کاتالوگ</span>
+                <span>مدیریت فروش سایت </span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
             </button>
 
@@ -62,8 +62,35 @@
                 </a>
 
 
+                
+
+
             </div>
         </div>
+
+
+{{-- In-Person Sales --}}
+<div class="sidebar-group">
+    <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
+        aria-controls="inPersonSalesSubmenu" data-submenu-toggle>
+        <i class="bi bi-shop"></i>
+        <span>مدیریت فروش حضوری</span>
+        <i class="bi bi-chevron-down submenu-arrow"></i>
+    </button>
+
+    <div class="sidebar-submenu" id="inPersonSalesSubmenu">
+        <a href="{{ route('admin.store-products.index') }}"
+            class="sidebar-sublink {{ request()->is('admin/store-products*') ? 'active' : '' }}">
+            محصولات حضوری
+        </a>
+
+        <a href="{{ route('admin.store-sales.index') }}"
+            class="sidebar-sublink {{ request()->is('admin/store-sales*') ? 'active' : '' }}">
+            ثبت سفارش و فاکتور
+        </a>
+    </div>
+</div>
+
 
         {{-- Sales --}}
         <div class="sidebar-group">

@@ -495,3 +495,67 @@
     border-color: #315f43 !important;
     box-shadow: none !important;
 }
+
+/* =========================================
+   MOBILE ONLY - PRODUCT SHOW
+   دسکتاپ بدون هیچ تغییری
+========================================= */
+
+@media (max-width: 767px) {
+
+    /* اطلاعات محصول: دو فیلد در هر ردیف */
+    .product-show-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* ویژگی‌ها: دو ویژگی در هر ردیف */
+    .product-show-features {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* واریشن‌ها */
+    .product-show-variant {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    /* نام رنگ در ردیف اول */
+    .product-show-variant-color {
+        grid-column: 1 / -1 !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid #e5ece6 !important;
+    }
+
+    /* قیمت، موجودی و کد در یک ردیف */
+    .product-show-variant-detail {
+        min-width: 0 !important;
+        gap: 5px !important;
+    }
+
+    .product-show-variant-detail span {
+        font-size: 10px !important;
+    }
+
+    .product-show-variant-detail strong {
+        font-size: 11px !important;
+        overflow-wrap: anywhere !important;
+    }
+}
+
+/* موبایل‌های خیلی کوچک */
+@media (max-width: 380px) {
+    .product-show-variant {
+        gap: 6px !important;
+        padding: 9px !important;
+    }
+
+    .product-show-variant-detail span {
+        font-size: 9px !important;
+    }
+
+    .product-show-variant-detail strong {
+        font-size: 10px !important;
+    }
+}

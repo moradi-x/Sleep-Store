@@ -17,7 +17,7 @@
 
 </head>
 
-<body class="admin-body">b
+<body class="admin-body">
 
     <div class="admin-layout">
 

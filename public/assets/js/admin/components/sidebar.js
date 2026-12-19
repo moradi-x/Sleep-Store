@@ -9,12 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const submenuButtons = sidebar.querySelectorAll('[data-submenu-toggle]');
 
-    // تشخیص زیرمنوی مربوط به صفحه فعلی
+    // باز نگه داشتن زیرمنوی مربوط به صفحه فعلی در موبایل و دسکتاپ
     submenuButtons.forEach((button) => {
         const group = button.closest('.sidebar-group');
         const hasActiveLink = group?.querySelector('a.active');
 
-        if (window.innerWidth > 991 && hasActiveLink) {
+        if (hasActiveLink) {
             group.classList.add('open');
             button.setAttribute('aria-expanded', 'true');
         } else {
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     closeButton?.addEventListener('click', closeSidebar);
     overlay?.addEventListener('click', closeSidebar);
 
-    // باز و بسته کردن زیرمنو
+    // باز و بسته کردن دستی زیرمنوها
     submenuButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const group = button.closest('.sidebar-group');

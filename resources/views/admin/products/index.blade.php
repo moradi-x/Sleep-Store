@@ -101,8 +101,7 @@
                     <strong>{{ number_format($needsReviewProducts) }}</strong>
 
                     <span class="inventory-review-action">
-                        مشاهده محصولات ناموجود
-                        <i class="bi bi-arrow-left-circle"></i>
+                        کلیک کن <i class="bi bi-arrow-left-circle"></i>
                     </span>
                 </div>
 
@@ -211,11 +210,11 @@
                 <table class="table products-table">
 
                     <colgroup>
-                        <col style="width: 22%">
+                        <col style="width: 17%">
+                        <col style="width: 15%">
+                        <col style="width: 12%">
+                        <col style="width: 30%">
                         <col style="width: 14%">
-                        <col style="width: 12%">
-                        <col style="width: 28%">
-                        <col style="width: 12%">
                         <col style="width: 12%">
                     </colgroup>
 
@@ -393,5 +392,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/admin/pages/products-index.js') }}"></script>
+    <script src="{{ asset('assets/js/admin/pages/product/products-index.js') }}"></script>
 @endpush
