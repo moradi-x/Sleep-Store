@@ -1,0 +1,451 @@
+
+.product-sales-page {
+    direction: rtl;
+    padding-bottom: 25px;
+    color: #26352b;
+}
+
+.product-sales-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.product-sales-header h1 {
+    margin: 0 0 7px;
+    color: #244b34;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.product-sales-header p {
+    margin: 0;
+    color: #7b887e;
+    font-size: 13px;
+}
+
+.product-sales-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: #315f43;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.product-sales-add-btn:hover {
+    background: #244b34;
+    color: #fff;
+}
+
+.product-sales-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.product-sales-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #e5ece6;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(35,75,50,.04);
+}
+
+.product-sales-stat-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #edf4ef;
+    color: #315f43;
+    font-size: 20px;
+}
+
+.product-sales-stat-icon.active {
+    background: #e8f5ec;
+    color: #27834b;
+}
+
+.product-sales-stat-icon.scheduled {
+    background: #fff5e5;
+    color: #bd8123;
+}
+
+.product-sales-stat-icon.ended {
+    background: #f0f1f0;
+    color: #7b827c;
+}
+
+.product-sales-stat span {
+    display: block;
+    margin-bottom: 6px;
+    color: #7b887e;
+    font-size: 11px;
+}
+
+.product-sales-stat strong {
+    color: #26352b;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.product-sales-filter {
+    padding: 14px;
+    margin-bottom: 18px;
+    background: #fff;
+    border: 1px solid #e5ece6;
+    border-radius: 11px;
+}
+
+.product-sales-filter form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-sales-search {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+}
+
+.product-sales-search i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #849087;
+}
+
+.product-sales-search input,
+.product-sales-filter select {
+    width: 100%;
+    height: 41px;
+    padding: 0 36px 0 12px;
+    border: 1px solid #e5ece6;
+    border-radius: 8px;
+    background: #fff;
+    color: #26352b;
+    font-size: 12px;
+    outline: none;
+}
+
+.product-sales-filter select {
+    width: 175px;
+    padding: 0 12px;
+}
+
+.product-sales-search input:focus,
+.product-sales-filter select:focus {
+    border-color: #82a58c;
+}
+
+.product-sales-filter-btn,
+.product-sales-reset-btn {
+    height: 41px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 8px;
+    background: #315f43;
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.product-sales-reset-btn {
+    background: #f1f4f1;
+    color: #637267;
+}
+
+.product-sales-table-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5ece6;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(35,75,50,.04);
+}
+
+.product-sales-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 19px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.product-sales-table-header h3 {
+    margin: 0;
+    color: #244b34;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.product-sales-table-header span {
+    color: #7b887e;
+    font-size: 11px;
+}
+
+.product-sales-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.product-sales-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.product-sales-table th {
+    padding: 13px 15px;
+    background: #f8faf8;
+    color: #7b887e;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-sales-table td {
+    padding: 14px 15px;
+    border-top: 1px solid #edf1ed;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.product-sales-product strong {
+    display: block;
+    color: #26352b;
+    font-size: 12px;
+}
+
+.product-sales-product small {
+    display: block;
+    margin-top: 5px;
+    color: #849087;
+    font-size: 10px;
+}
+
+.product-sales-scope {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.product-sales-scope.general {
+    background: #edf4ef;
+    color: #315f43;
+}
+
+.product-sales-scope.variant {
+    background: #f1effb;
+    color: #7562a7;
+}
+
+.product-sales-discount {
+    color: #27834b;
+    font-size: 12px;
+}
+
+.product-sales-date {
+    color: #526457;
+    font-size: 11px;
+}
+
+.product-sales-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.product-sales-status.active {
+    background: #e8f5ec;
+    color: #27834b;
+}
+
+.product-sales-status.scheduled {
+    background: #fff5e5;
+    color: #bd8123;
+}
+
+.product-sales-status.ended,
+.product-sales-status.inactive {
+    background: #f0f1f0;
+    color: #737d75;
+}
+
+.product-sales-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.product-sales-actions form {
+    margin: 0;
+}
+
+.product-sales-action {
+    width: 31px;
+    height: 31px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: #f3f6f3;
+    color: #526457;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.product-sales-action.edit:hover {
+    background: #edf4ef;
+    color: #315f43;
+}
+
+.product-sales-action.toggle:hover {
+    background: #fff5e5;
+    color: #bd8123;
+}
+
+.product-sales-action.delete:hover {
+    background: #fff0ef;
+    color: #c34d45;
+}
+
+.product-sales-pagination {
+    padding: 15px 18px;
+    border-top: 1px solid #edf1ed;
+}
+
+.product-sales-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 55px 15px;
+    color: #7b887e;
+}
+
+.product-sales-empty > i {
+    color: #8ba693;
+    font-size: 35px;
+}
+
+.product-sales-empty strong {
+    color: #315f43;
+    font-size: 14px;
+}
+
+.product-sales-empty span {
+    font-size: 12px;
+}
+
+.product-sales-empty a {
+    margin-top: 7px;
+    color: #315f43;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 992px) {
+    .product-sales-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .product-sales-header {
+        align-items: flex-start;
+    }
+
+    .product-sales-header h1 {
+        font-size: 18px;
+    }
+
+    .product-sales-header p {
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    .product-sales-add-btn {
+        padding: 10px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .product-sales-stats {
+        gap: 9px;
+    }
+
+    .product-sales-stat {
+        gap: 9px;
+        padding: 12px 10px;
+    }
+
+    .product-sales-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .product-sales-stat span {
+        font-size: 10px;
+    }
+
+    .product-sales-stat strong {
+        font-size: 17px;
+    }
+
+    .product-sales-filter form {
+        flex-wrap: wrap;
+    }
+
+    .product-sales-search {
+        flex: 1 1 100%;
+    }
+
+    .product-sales-filter select {
+        flex: 1;
+        width: auto;
+    }
+
+    .product-sales-filter-btn,
+    .product-sales-reset-btn {
+        padding: 0 11px;
+    }
+
+    .product-sales-table-header {
+        padding: 14px;
+    }
+}

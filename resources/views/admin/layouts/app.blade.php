@@ -15,6 +15,7 @@
     @stack('styles')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <link rel="stylesheet" href="{{ asset('assets/css/vendor/jalalidatepicker.min.css') }}">
 </head>
 
 <body class="admin-body">
@@ -42,6 +43,7 @@
     <script src="{{ asset('assets/js/admin/components/header.js') }}"></script>
     <script src="{{ asset('assets/js/vendor/sweetalert2.all.min.js') }}"></script>
 
+    <script src="{{ asset('assets/js/vendor/jalalidatepicker.min.js') }}"></script>
     @include('admin.sections.scripts')
     @stack('scripts')
 

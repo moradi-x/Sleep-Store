@@ -622,3 +622,219 @@
         font-size: 12px;
     }
 }
+
+/* ==============================
+   مرتب‌سازی فاکتورها
+============================== */
+
+.store-sales-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.store-sales-sort label {
+    margin: 0;
+    color: #52675a;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.store-sales-sort form {
+    margin: 0;
+}
+
+.store-sales-sort select {
+    min-width: 145px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cfe2d4;
+    border-radius: 9px;
+    background-color: #f4faf5;
+    color: #286541;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.store-sales-sort select:hover {
+    border-color: #75b58b;
+    background-color: #eaf5ed;
+}
+
+.store-sales-sort select:focus {
+    border-color: #39965b;
+    box-shadow: 0 0 0 3px rgba(57, 150, 91, 0.12);
+}
+
+/* ==============================
+   وسط‌چین کردن ستون‌های جدول
+============================== */
+
+.store-sales-table th,
+.store-sales-table td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.store-sales-table td small {
+    display: inline-block;
+    margin-right: 3px;
+}
+
+.store-sale-invoice-number,
+.store-sale-final-amount {
+    display: inline-block;
+    text-align: center;
+}
+
+.store-sale-date,
+.store-sale-time {
+    display: block;
+    text-align: center;
+}
+
+.store-sale-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* موبایل */
+@media (max-width: 767px) {
+    .store-sales-table-header {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .store-sales-sort {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .store-sales-sort select {
+        min-width: 160px;
+    }
+}
+
+
+/* =========================================
+   Mobile Filters Layout
+========================================= */
+
+@media (max-width: 576px) {
+
+    .store-sales-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    /* ردیف اول: از تاریخ و تا تاریخ */
+    .store-sales-filters .store-sales-filter-field {
+        min-width: 0;
+    }
+
+    /* ردیف دوم: جستجو و وضعیت */
+    .store-sales-filters .store-sales-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .store-sales-filters .store-sales-filter-field:has(select) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    /* ردیف سوم: دکمه‌ها */
+    .store-sales-filters .store-sales-filter-btn {
+        grid-column: 1;
+        grid-row: 4;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .store-sales-filters .store-sales-reset-btn {
+        grid-column: 2;
+        grid-row: 4;
+        width: 100%;
+        justify-content: center;
+    }
+
+}
+
+/* =========================================
+   Store Sales Pagination
+========================================= */
+
+/* موبایل به صورت پیش‌فرض مخفی */
+.store-pagination-mobile {
+    display: none;
+}
+
+@media (max-width: 576px) {
+
+    /* مخفی کردن صفحه‌بندی پیش‌فرض */
+    .store-pagination-desktop {
+        display: none !important;
+    }
+
+    /* صفحه‌بندی موبایل */
+    .store-pagination-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 8px;
+        direction: rtl;
+    }
+
+    .store-pagination-numbers {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .store-pagination-numbers a,
+    .store-pagination-numbers span,
+    .store-pagination-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 31px;
+        height: 31px;
+        min-width: 31px;
+        border-radius: 7px;
+        border: 1px solid #e5ece6;
+        background: #fff;
+        color: #315f43;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+
+    .store-pagination-numbers span.active {
+        background: #315f43;
+        border-color: #315f43;
+        color: #fff;
+    }
+
+    .store-pagination-numbers a:active,
+    .store-pagination-arrow:active {
+        background: #edf4ef;
+    }
+
+    .store-pagination-arrow {
+        font-size: 12px;
+    }
+
+    .store-pagination-arrow.disabled {
+        opacity: .35;
+        pointer-events: none;
+    }
+}

@@ -37,4 +37,9 @@ class ProductVariant extends Model
     {
         return $this->stock > 0;
     }
+
+    public function sales(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(ProductSale::class, 'product_variant_id');
+}
 }

@@ -49,15 +49,20 @@ class Product extends Model
             ->orderBy('id');
     }
 
-   public function features(): BelongsToMany
-{
-    return $this->belongsToMany(
-        Feature::class,
-        'product_feature',
-        'product_id',
-        'feature_id'
-    )
-    ->withPivot('value')
-    ->withTimestamps();
-}
+    public function features(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Feature::class,
+            'product_feature',
+            'product_id',
+            'feature_id'
+        )
+            ->withPivot('value')
+            ->withTimestamps();
+    }
+
+    public function sales(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProductSale::class);
+    }
 }

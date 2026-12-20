@@ -59,16 +59,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         toggle.addEventListener('change', async function () {
 
-            // وضعیت قبلی ذخیره‌شده در دیتابیس
             const previousStatus = toggle.dataset.status === '1';
-
-            // وضعیت جدید انتخاب‌شده
             const newStatus = toggle.checked;
 
-            // بازگرداندن موقت سوییچ به وضعیت قبلی
             toggle.checked = previousStatus;
 
-            // تأیید تغییر وضعیت
             const confirmation = await Swal.fire({
                 icon: 'question',
                 title: newStatus ? 'فعال کردن محصول' : 'غیرفعال کردن محصول',
@@ -88,7 +83,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             try {
 
-                // ارسال درخواست به سرور
                 const response = await fetch(toggle.dataset.url, {
                     method: 'PATCH',
                     headers: {
@@ -104,15 +98,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     throw new Error(result.message || 'تغییر وضعیت انجام نشد.');
                 }
 
-                // وضعیت نهایی تأییدشده توسط سرور
                 const finalStatus = Number(result.is_active) === 1;
 
                 toggle.checked = finalStatus;
                 toggle.dataset.status = finalStatus ? '1' : '0';
-
-                // =====================================
-                // به‌روزرسانی کارت‌های آماری
-                // =====================================
 
                 const activeCount = document.getElementById('active-products-count');
                 const inactiveCount = document.getElementById('inactive-products-count');
@@ -143,7 +132,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     inactiveCount.textContent = inactive.toLocaleString('en-US');
                 }
 
-                // پیام موفقیت
                 Swal.fire({
                     icon: 'success',
                     title: 'انجام شد',
@@ -153,7 +141,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             } catch (error) {
 
-                // بازگرداندن سوییچ در صورت خطا
                 toggle.checked = previousStatus;
 
                 Swal.fire({
@@ -202,5 +189,133 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
     });
+
+
+    // =====================================
+    // منوی سه نقطه - خارج از جدول
+    // =====================================
+
+    const dropdowns = document.querySelectorAll('.store-product-actions-dropdown');
+
+    let activeMenu = null;
+    let activeButton = null;
+    let menuPlaceholder = null;
+
+    function closeProductMenu() {
+
+        if (!activeMenu) return;
+
+        activeMenu.classList.remove('show');
+
+        if (menuPlaceholder && menuPlaceholder.parentNode) {
+            menuPlaceholder.parentNode.insertBefore(activeMenu, menuPlaceholder);
+            menuPlaceholder.remove();
+        }
+
+        activeMenu.removeAttribute('style');
+
+        if (activeButton) {
+            activeButton.setAttribute('aria-expanded', 'false');
+        }
+
+        activeMenu = null;
+        activeButton = null;
+        menuPlaceholder = null;
+    }
+
+    function openProductMenu(button, menu) {
+
+        closeProductMenu();
+
+        menuPlaceholder = document.createComment('menu-placeholder');
+        menu.parentNode.insertBefore(menuPlaceholder, menu);
+
+        document.body.appendChild(menu);
+
+        activeMenu = menu;
+        activeButton = button;
+
+        menu.classList.add('show');
+
+        menu.style.position = 'fixed';
+        menu.style.display = 'block';
+        menu.style.visibility = 'hidden';
+        menu.style.zIndex = '99999';
+        menu.style.margin = '0';
+
+        const buttonRect = button.getBoundingClientRect();
+        const menuRect = menu.getBoundingClientRect();
+
+        const margin = 10;
+        const gap = 6;
+
+        let left = buttonRect.right - menuRect.width;
+        let top = buttonRect.bottom + gap;
+
+        if (left < margin) {
+            left = margin;
+        }
+
+        if (left + menuRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - menuRect.width - margin;
+        }
+
+        if (top + menuRect.height > window.innerHeight - margin) {
+            top = buttonRect.top - menuRect.height - gap;
+        }
+
+        if (top < margin) {
+            top = Math.max(margin, window.innerHeight - menuRect.height - margin);
+        }
+
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.right = 'auto';
+        menu.style.visibility = 'visible';
+
+        button.setAttribute('aria-expanded', 'true');
+    }
+
+    dropdowns.forEach(function (dropdown) {
+
+        const button = dropdown.querySelector('.store-product-more-btn');
+        const menu = dropdown.querySelector('.store-product-actions-menu');
+
+        if (!button || !menu) return;
+
+        // جلوگیری از اجرای هم‌زمان Bootstrap و منوی سفارشی
+        button.removeAttribute('data-bs-toggle');
+
+        button.addEventListener('click', function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (activeMenu === menu) {
+                closeProductMenu();
+                return;
+            }
+
+            openProductMenu(button, menu);
+        });
+
+        menu.addEventListener('click', function (event) {
+            event.stopPropagation();
+        });
+
+    });
+
+    document.addEventListener('click', function () {
+        closeProductMenu();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeProductMenu();
+        }
+    });
+
+    window.addEventListener('resize', closeProductMenu);
+    window.addEventListener('scroll', closeProductMenu, true);
 
 });

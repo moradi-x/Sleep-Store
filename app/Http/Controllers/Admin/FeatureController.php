@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Feature;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+
 
 class FeatureController extends Controller
 {
@@ -42,27 +44,38 @@ class FeatureController extends Controller
         return view('admin.features.edit', compact('feature'));
     }
 
-   public function update(Request $request, Feature $feature)
-{
-    $validated = $request->validate([
-        'name' => [
-            'required',
-            'string',
-            'max:255',
-            Rule::unique('features', 'name')->ignore($feature->id),
-        ],
-    ]);
+    public function update(Request $request, Feature $feature)
+    {
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('features', 'name')->ignore($feature->id),
+            ],
+        ]);
 
-    $feature->update($validated);
+        $feature->update($validated);
 
-    return redirect()
-        ->route('admin.features.index')
-        ->with('success', 'ویژگی «' . $feature->name . '» با موفقیت ویرایش شد.');
-}
+        return redirect()
+            ->route('admin.features.index')
+            ->with('success', 'ویژگی «' . $feature->name . '» با موفقیت ویرایش شد.');
+    }
 
     public function destroy(Feature $feature)
     {
         $name = $feature->name;
+
+        // بررسی اتصال ویژگی به محصولات
+        $isUsed = DB::table('product_feature')
+            ->where('feature_id', $feature->id)
+            ->exists();
+
+        if ($isUsed) {
+            return redirect()
+                ->route('admin.features.index')
+                ->with('error', 'این ویژگی به یک یا چند محصول اختصاص داده شده است. ابتدا آن را از محصولات مربوطه حذف کنید، سپس می‌توانید ویژگی را حذف کنید.');
+        }
 
         $feature->delete();
 

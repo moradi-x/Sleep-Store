@@ -148,10 +148,27 @@ class CategoryController extends Controller
     // حذف دسته‌بندی
     public function destroy(Category $category)
     {
+        // بررسی وجود زیردسته
         if ($category->children()->exists()) {
             return back()->with(
                 'error',
-                'ابتدا زیر‌دسته‌های این دسته را حذف کنید.'
+                'ابتدا زیردسته‌های این دسته را حذف کنید.'
+            );
+        }
+
+        // بررسی اتصال به محصولات فروش آنلاین
+        if ($category->products()->exists()) {
+            return back()->with(
+                'error',
+                'این دسته‌بندی به محصولات فروش آنلاین متصل است و امکان حذف آن وجود ندارد.'
+            );
+        }
+
+        // بررسی اتصال به محصولات فروش حضوری
+        if ($category->storeProducts()->exists()) {
+            return back()->with(
+                'error',
+                'این دسته‌بندی به محصولات فروش حضوری متصل است و امکان حذف آن وجود ندارد.'
             );
         }
 

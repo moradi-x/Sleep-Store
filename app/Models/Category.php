@@ -53,4 +53,9 @@ class Category extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    public function storeProducts(): HasMany
+{
+    return $this->hasMany(StoreProduct::class);
+}
 }

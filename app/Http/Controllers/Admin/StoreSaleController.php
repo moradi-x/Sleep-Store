@@ -12,46 +12,149 @@ use Morilog\Jalali\Jalalian;
 
 class StoreSaleController extends Controller
 {
-    /**
-     * فهرست فاکتورهای فروش حضوری
-     */
+
+
     public function index(Request $request)
     {
-        $search = trim($request->input('search', ''));
+        $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', '');
+
+        // دریافت تاریخ‌های شمسی
         $dateFrom = $request->input('date_from', '');
         $dateTo = $request->input('date_to', '');
 
+        $dateFrom = is_string($dateFrom) ? trim($dateFrom) : '';
+        $dateTo = is_string($dateTo) ? trim($dateTo) : '';
+
+        // تبدیل اعداد فارسی و عربی به انگلیسی
+        $dateFromNormalized = \Morilog\Jalali\CalendarUtils::convertNumbers($dateFrom, true);
+        $dateToNormalized = \Morilog\Jalali\CalendarUtils::convertNumbers($dateTo, true);
+
+        // اعتبارسنجی فرمت تاریخ و ساعت
+        $datePattern = '/^\d{4}\/\d{2}\/\d{2}(?:\s+\d{2}:\d{2})?$/';
+
+        if ($dateFromNormalized !== '' && !preg_match($datePattern, $dateFromNormalized)) {
+            return back()
+                ->withErrors(['date_from' => 'فرمت تاریخ شروع صحیح نیست.'])
+                ->withInput();
+        }
+
+        if ($dateToNormalized !== '' && !preg_match($datePattern, $dateToNormalized)) {
+            return back()
+                ->withErrors(['date_to' => 'فرمت تاریخ پایان صحیح نیست.'])
+                ->withInput();
+        }
+
+        // تبدیل تاریخ شمسی به میلادی
+        try {
+            $fromCarbon = null;
+            $toCarbon = null;
+
+            if ($dateFromNormalized !== '') {
+                if (strlen($dateFromNormalized) === 10) {
+                    $dateFromNormalized .= ' 00:00';
+                }
+
+                $fromCarbon = Jalalian::fromFormat(
+                    'Y/m/d H:i',
+                    $dateFromNormalized
+                )->toCarbon();
+            }
+
+            if ($dateToNormalized !== '') {
+                if (strlen($dateToNormalized) === 10) {
+                    $dateToNormalized .= ' 23:59';
+                }
+
+                $toCarbon = Jalalian::fromFormat(
+                    'Y/m/d H:i',
+                    $dateToNormalized
+                )->toCarbon()->endOfMinute();
+            }
+        } catch (\Throwable $e) {
+            return back()
+                ->withErrors(['date_from' => 'تاریخ یا ساعت واردشده معتبر نیست.'])
+                ->withInput();
+        }
+
+        // بررسی ترتیب تاریخ‌ها
+        if ($fromCarbon && $toCarbon && $fromCarbon->gt($toCarbon)) {
+            return back()
+                ->withErrors(['date_to' => 'تاریخ پایان نباید قبل از تاریخ شروع باشد.'])
+                ->withInput();
+        }
+
+        // بررسی وضعیت فاکتور
         if (!in_array($status, ['', 'active', 'cancelled'], true)) {
             $status = '';
         }
 
+        // بررسی مرتب‌سازی
+        $sort = $request->input('sort', 'newest');
+
+        $allowedSorts = [
+            'newest',
+            'oldest',
+            'cheapest',
+            'expensive',
+        ];
+
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'newest';
+        }
+
         $query = StoreSale::query();
 
+        // جستجوی شماره فاکتور
         if ($search !== '') {
             $query->where('invoice_number', 'like', "%{$search}%");
         }
 
+        // فیلتر وضعیت
         if ($status === 'active') {
             $query->where('is_cancelled', false);
         } elseif ($status === 'cancelled') {
             $query->where('is_cancelled', true);
         }
 
-        if ($dateFrom !== '') {
-            $query->whereDate('sold_at', '>=', $dateFrom);
+        // فیلتر تاریخ و ساعت شروع
+        if ($fromCarbon) {
+            $query->where('sold_at', '>=', $fromCarbon);
         }
 
-        if ($dateTo !== '') {
-            $query->whereDate('sold_at', '<=', $dateTo);
+        // فیلتر تاریخ و ساعت پایان
+        if ($toCarbon) {
+            $query->where('sold_at', '<=', $toCarbon);
+        }
+
+        // مرتب‌سازی
+        switch ($sort) {
+            case 'oldest':
+                $query->orderBy('sold_at')
+                    ->orderBy('id');
+                break;
+
+            case 'cheapest':
+                $query->orderBy('final_amount')
+                    ->orderByDesc('sold_at');
+                break;
+
+            case 'expensive':
+                $query->orderByDesc('final_amount')
+                    ->orderByDesc('sold_at');
+                break;
+
+            default:
+                $query->orderByDesc('sold_at')
+                    ->orderByDesc('id');
+                break;
         }
 
         $sales = $query
-            ->orderByDesc('sold_at')
-            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
+        // آمار فروش امروز
         $todaySales = StoreSale::where('is_cancelled', false)
             ->whereDate('sold_at', today())
             ->sum('final_amount');
@@ -60,6 +163,7 @@ class StoreSaleController extends Controller
             ->whereDate('sold_at', today())
             ->count();
 
+        // آمار فروش ماه جاری
         $jalaliDate = Jalalian::fromCarbon(now())->format('Y-m');
 
         $monthSales = StoreSale::where('is_cancelled', false)
@@ -77,9 +181,11 @@ class StoreSaleController extends Controller
             'search',
             'status',
             'dateFrom',
-            'dateTo'
+            'dateTo',
+            'sort'
         ));
     }
+
 
     /**
      * صفحه ثبت فاکتور جدید
@@ -163,7 +269,7 @@ class StoreSaleController extends Controller
             // قفل محصولات برای جلوگیری از فروش همزمان بیش از موجودی
             $productIds = collect($validated['items'])
                 ->pluck('store_product_id')
-                ->map(fn ($id) => (int) $id)
+                ->map(fn($id) => (int) $id)
                 ->sort()
                 ->values();
 

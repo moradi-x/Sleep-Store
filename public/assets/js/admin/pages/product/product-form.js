@@ -629,9 +629,9 @@ function showValidationErrors(errors) {
         // تعیین اولویت نمایش خطا
         let priority = 2;
 
-        if (/^variants\.\d+\.(price|stock)$/.test(key)) {
-            priority = 1;
-        }
+       if (/^variants\.\d+\.(color_id|price|stock)$/.test(key)) {
+    priority = 1;
+}
 
         if (key === 'main_image') {
             priority = 3;

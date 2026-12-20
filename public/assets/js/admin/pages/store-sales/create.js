@@ -24,7 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let requestController = null;
     let isSubmitting = false;
 
-    const numberFormatter = new Intl.NumberFormat('fa-IR');
+    // نمایش تمام اعداد به انگلیسی
+    const numberFormatter = new Intl.NumberFormat('en-US');
 
     function formatNumber(value) {
         return numberFormatter.format(Math.round(Number(value) || 0));
@@ -34,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return formatNumber(value) + ' تومان';
     }
 
+    // تبدیل اعداد فارسی و عربی به انگلیسی و حذف جداکننده‌ها
     function parseNumber(value) {
         const normalized = String(value ?? '')
             .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
@@ -42,7 +44,44 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/٬/g, '')
             .trim();
 
+        if (normalized === '') {
+            return NaN;
+        }
+
         return Number(normalized);
+    }
+
+    // جداکننده سه‌رقمی با حفظ موقعیت نشانگر تایپ
+    function formatGroupedInput(input) {
+        const cursor = input.selectionStart ?? input.value.length;
+
+        const digitsBeforeCursor = input.value
+            .slice(0, cursor)
+            .replace(/[^0-9۰-۹٠-٩]/g, '').length;
+
+        const numericValue = parseNumber(input.value);
+
+        if (!Number.isFinite(numericValue)) return;
+
+        const formatted = formatNumber(numericValue);
+
+        input.value = formatted;
+
+        let digitCount = 0;
+        let newCursor = digitsBeforeCursor === 0 ? 0 : formatted.length;
+
+        for (let i = 0; i < formatted.length && digitsBeforeCursor > 0; i++) {
+            if (/[0-9]/.test(formatted[i])) {
+                digitCount++;
+
+                if (digitCount >= digitsBeforeCursor) {
+                    newCursor = i + 1;
+                    break;
+                }
+            }
+        }
+
+        input.setSelectionRange(newCursor, newCursor);
     }
 
     function showSearchMessage(message) {
@@ -71,7 +110,9 @@ document.addEventListener('DOMContentLoaded', function () {
         name.textContent = product.name;
 
         const details = document.createElement('span');
-        details.textContent = 'کد: ' + product.code + ' | موجودی: ' + formatNumber(product.stock);
+        details.textContent =
+            'کد: ' + product.code +
+            ' | موجودی: ' + formatNumber(product.stock);
 
         const price = document.createElement('strong');
         price.className = 'store-sale-search-result-price';
@@ -133,12 +174,17 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             result.products.forEach(function (product) {
-                const existing = cart.find(item => item.id === Number(product.id));
+                const existing = cart.find(
+                    item => item.id === Number(product.id)
+                );
 
                 const element = createSearchResult(product);
 
                 if (existing) {
-                    const detail = element.querySelector('.store-sale-search-result-info span');
+                    const detail = element.querySelector(
+                        '.store-sale-search-result-info span'
+                    );
+
                     detail.textContent += ' | قبلاً به فاکتور اضافه شده';
                 }
 
@@ -158,11 +204,15 @@ document.addEventListener('DOMContentLoaded', function () {
     function addProduct(product) {
         const productId = Number(product.id);
 
-        const existing = cart.find(item => item.id === productId);
+        const existing = cart.find(
+            item => item.id === productId
+        );
 
         if (existing) {
             if (existing.quantity >= existing.stock) {
-                showSearchMessage('تمام موجودی این محصول در فاکتور قرار گرفته است.');
+                showSearchMessage(
+                    'تمام موجودی این محصول در فاکتور قرار گرفته است.'
+                );
                 return;
             }
 
@@ -192,12 +242,17 @@ document.addEventListener('DOMContentLoaded', function () {
         header.className = 'store-sale-cart-item-header';
 
         const productInfo = document.createElement('div');
+        productInfo.className = 'store-sale-cart-item-info';
 
         const name = document.createElement('strong');
+        name.className = 'store-sale-cart-item-name';
         name.textContent = item.name;
 
         const code = document.createElement('span');
-        code.textContent = 'کد محصول: ' + item.code + ' | موجودی: ' + formatNumber(item.stock);
+        code.className = 'store-sale-cart-item-meta';
+        code.textContent =
+            'کد محصول: ' + item.code +
+            ' | موجودی: ' + formatNumber(item.stock);
 
         productInfo.append(name, code);
 
@@ -209,7 +264,10 @@ document.addEventListener('DOMContentLoaded', function () {
         removeButton.innerHTML = '<i class="bi bi-trash"></i>';
 
         removeButton.addEventListener('click', function () {
-            cart = cart.filter(product => product.id !== item.id);
+            cart = cart.filter(
+                product => product.id !== item.id
+            );
+
             renderCart();
         });
 
@@ -218,6 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const fields = document.createElement('div');
         fields.className = 'store-sale-cart-item-fields';
 
+        // تعداد محصول
         const quantityField = createCartField(
             'تعداد',
             item.quantity,
@@ -232,26 +291,47 @@ document.addEventListener('DOMContentLoaded', function () {
         quantityField.input.required = true;
 
         quantityField.input.addEventListener('input', function () {
-            const quantity = parseNumber(this.value);
+            const value = this.value.trim();
+
+            // اگر تعداد پاک شود، مقدار خلاصه هم صفر می‌شود
+            if (value === '') {
+                item.quantity = 0;
+
+                this.setCustomValidity('تعداد را وارد کنید.');
+
+                updateTotals();
+                updateItemTotal(wrapper, item);
+                return;
+            }
+
+            const quantity = parseNumber(value);
 
             if (!Number.isInteger(quantity) || quantity < 1) {
-                this.setCustomValidity('تعداد باید حداقل یک عدد باشد.');
+                item.quantity = 0;
+
+                this.setCustomValidity(
+                    'تعداد باید حداقل یک عدد باشد.'
+                );
+
                 updateTotals();
+                updateItemTotal(wrapper, item);
                 return;
             }
 
             if (quantity > item.stock) {
-                this.setCustomValidity('تعداد از موجودی بیشتر است.');
-                updateTotals();
-                return;
+                this.value = item.stock;
+                item.quantity = item.stock;
+            } else {
+                item.quantity = quantity;
             }
 
             this.setCustomValidity('');
-            item.quantity = quantity;
+
             updateTotals();
             updateItemTotal(wrapper, item);
         });
 
+        // قیمت فروش هر عدد
         const priceField = createCartField(
             'قیمت فروش هر عدد (تومان)',
             item.sellingPrice,
@@ -260,27 +340,51 @@ document.addEventListener('DOMContentLoaded', function () {
             null
         );
 
+        priceField.input.type = 'text';
+        priceField.input.inputMode = 'numeric';
+        priceField.input.autocomplete = 'off';
         priceField.input.name = `items[${index}][selling_price]`;
-        priceField.input.value = item.sellingPrice;
+        priceField.input.value = formatNumber(item.sellingPrice);
         priceField.input.dataset.field = 'selling_price';
         priceField.input.required = true;
-        priceField.input.step = '1';
+        priceField.input.spellcheck = false;
 
         priceField.input.addEventListener('input', function () {
-            const price = parseNumber(this.value);
+            const value = this.value.trim();
+
+            // اگر قیمت پاک شود، مبلغ محصول صفر می‌شود
+            if (value === '') {
+                item.sellingPrice = 0;
+
+                this.setCustomValidity('قیمت فروش را وارد کنید.');
+
+                updateTotals();
+                updateItemTotal(wrapper, item);
+                return;
+            }
+
+            const price = parseNumber(value);
 
             if (!Number.isFinite(price) || price < 0) {
+                item.sellingPrice = 0;
+
                 this.setCustomValidity('قیمت فروش معتبر نیست.');
+
                 updateTotals();
+                updateItemTotal(wrapper, item);
                 return;
             }
 
             this.setCustomValidity('');
             item.sellingPrice = price;
+
+            formatGroupedInput(this);
+
             updateTotals();
             updateItemTotal(wrapper, item);
         });
 
+        // موجودی فعلی
         const stockField = createCartField(
             'موجودی فعلی',
             formatNumber(item.stock),
@@ -296,11 +400,13 @@ document.addEventListener('DOMContentLoaded', function () {
             stockField.container
         );
 
+        // شناسه محصول
         const hiddenProductId = document.createElement('input');
         hiddenProductId.type = 'hidden';
         hiddenProductId.name = `items[${index}][store_product_id]`;
         hiddenProductId.value = item.id;
 
+        // مبلغ کل محصول
         const total = document.createElement('div');
         total.className = 'store-sale-cart-item-total';
 
@@ -309,11 +415,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const totalValue = document.createElement('strong');
         totalValue.className = 'store-sale-item-total-value';
-        totalValue.textContent = formatMoney(item.quantity * item.sellingPrice);
+        totalValue.textContent = formatMoney(
+            item.quantity * item.sellingPrice
+        );
 
         total.append(totalLabel, totalValue);
 
-        wrapper.append(header, fields, hiddenProductId, total);
+        wrapper.append(
+            header,
+            fields,
+            hiddenProductId,
+            total
+        );
 
         return wrapper;
     }
@@ -346,10 +459,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateItemTotal(wrapper, item) {
-        const total = wrapper.querySelector('.store-sale-item-total-value');
+        const total = wrapper.querySelector(
+            '.store-sale-item-total-value'
+        );
 
         if (total) {
-            total.textContent = formatMoney(item.quantity * item.sellingPrice);
+            total.textContent = formatMoney(
+                item.quantity * item.sellingPrice
+            );
         }
     }
 
@@ -357,29 +474,42 @@ document.addEventListener('DOMContentLoaded', function () {
         cartItems.replaceChildren();
 
         cart.forEach(function (item, index) {
-            cartItems.appendChild(createCartItem(item, index));
+            cartItems.appendChild(
+                createCartItem(item, index)
+            );
         });
 
-        cartEmpty.style.display = cart.length === 0 ? 'flex' : 'none';
+        cartEmpty.style.display =
+            cart.length === 0 ? 'flex' : 'none';
 
         updateTotals();
     }
 
     function updateTotals() {
         const subtotal = cart.reduce(function (sum, item) {
-            return sum + (item.quantity * item.sellingPrice);
+            return sum + (
+                item.quantity * item.sellingPrice
+            );
         }, 0);
 
         const totalCount = cart.reduce(function (sum, item) {
             return sum + item.quantity;
         }, 0);
 
-        const rawDiscount = discountInput.value.trim() === ''
-            ? 0
-            : parseNumber(discountInput.value);
+        const discountValue = discountInput.value.trim();
 
-        const discount = Number.isFinite(rawDiscount) ? rawDiscount : 0;
-        const finalAmount = Math.max(0, subtotal - discount);
+        const rawDiscount = discountValue === ''
+            ? 0
+            : parseNumber(discountValue);
+
+        const discount = Number.isFinite(rawDiscount)
+            ? rawDiscount
+            : 0;
+
+        const finalAmount = Math.max(
+            0,
+            subtotal - discount
+        );
 
         subtotalElement.textContent = formatNumber(subtotal);
         finalAmountElement.textContent = formatNumber(finalAmount);
@@ -403,7 +533,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 item.quantity < 1 ||
                 item.quantity > item.stock ||
                 !Number.isFinite(item.sellingPrice) ||
-                item.sellingPrice < 0
+                item.sellingPrice < 0 ||
+                item.sellingPrice === 0
             );
         });
 
@@ -414,6 +545,7 @@ document.addEventListener('DOMContentLoaded', function () {
             isSubmitting;
     }
 
+    // جستجوی محصولات
     searchInput.addEventListener('input', function () {
         const keyword = this.value.trim();
 
@@ -433,8 +565,40 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 300);
     });
 
-    discountInput.addEventListener('input', updateTotals);
+    // تنظیم فیلد تخفیف برای نمایش اعداد انگلیسی و جداکننده سه‌رقمی
+    discountInput.type = 'text';
+    discountInput.inputMode = 'numeric';
+    discountInput.autocomplete = 'off';
 
+    if (discountInput.value.trim() !== '') {
+        const initialDiscount = parseNumber(discountInput.value);
+
+        if (Number.isFinite(initialDiscount) && initialDiscount >= 0) {
+            discountInput.value = formatNumber(initialDiscount);
+        }
+    }
+
+    // تغییر تخفیف
+    discountInput.addEventListener('input', function () {
+        const value = this.value.trim();
+
+        if (value === '') {
+            this.setCustomValidity('');
+            updateTotals();
+            return;
+        }
+
+        const discount = parseNumber(value);
+
+        if (Number.isFinite(discount) && discount >= 0) {
+            this.setCustomValidity('');
+            formatGroupedInput(this);
+        }
+
+        updateTotals();
+    });
+
+    // بستن نتایج جستجو با کلیک بیرون از آن
     document.addEventListener('click', function (event) {
         if (
             !searchResults.contains(event.target) &&
@@ -444,6 +608,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // ثبت فاکتور
     form.addEventListener('submit', function (event) {
         updateTotals();
 
@@ -458,8 +623,23 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // تبدیل قیمت‌ها به عدد ساده قبل از ارسال به سرور
+        cartItems.querySelectorAll(
+            '[data-field="selling_price"]'
+        ).forEach(function (input) {
+            input.value = String(parseNumber(input.value));
+        });
+
+        // تبدیل تخفیف به عدد ساده قبل از ارسال به سرور
+        discountInput.value = String(
+            discountInput.value.trim() === ''
+                ? 0
+                : parseNumber(discountInput.value)
+        );
+
         isSubmitting = true;
         submitButton.disabled = true;
+
         submitButton.innerHTML =
             '<span class="spinner-border spinner-border-sm"></span> در حال ثبت فاکتور...';
     });

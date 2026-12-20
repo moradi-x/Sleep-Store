@@ -10,8 +10,8 @@ use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\StoreProductController;
 use App\Http\Controllers\Admin\StoreSaleController;
-
-
+use App\Http\Controllers\Admin\StoreSaleDashboardController;
+use App\Http\Controllers\Admin\ProductSaleController;
 
 
 Route::get('/', function () {
@@ -67,10 +67,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('products.images.gallery.destroy');
 
 
+    // داشبورد فروش حضوری
+    Route::get('store-sales/dashboard', [
+        StoreSaleDashboardController::class,
+        'index'
+    ])->name('store-sales.dashboard');
+
     // مدیریت محصولات حضوری
     Route::resource('store-products', StoreProductController::class)
-    ->parameters(['store-products' => 'storeProduct'])
-    ->except(['show']);
+        ->parameters(['store-products' => 'storeProduct'])
+        ->except(['show']);
 
     Route::patch('store-products/{storeProduct}/toggle-status', [
         StoreProductController::class,
@@ -82,8 +88,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         'addStock'
     ])->name('store-products.add-stock');
 
+    Route::get('store-products/{storeProduct}', [
+        StoreProductController::class,
+        'show'
+    ])->name('store-products.show');
 
     // مدیریت فروش حضوری و فاکتورها
+
     Route::get('store-sales', [
         StoreSaleController::class,
         'index'
@@ -99,25 +110,30 @@ Route::prefix('admin')->name('admin.')->group(function () {
         'store'
     ])->name('store-sales.store');
 
-    Route::get('store-sales/{storeSale}', [
-        StoreSaleController::class,
-        'show'
-    ])->name('store-sales.show');
-
-    Route::patch('store-sales/{storeSale}/cancel', [
-        StoreSaleController::class,
-        'cancel'
-    ])->name('store-sales.cancel');
-
-
     // جستجوی محصولات برای افزودن به فاکتور
     Route::get('store-sales/search-products', [
         StoreSaleController::class,
         'searchProducts'
     ])->name('store-sales.search-products');
 
-    Route::get('store-products/{storeProduct}', [
-    StoreProductController::class,
-    'show'
-])->name('store-products.show');
+    // لغو فاکتور
+    Route::patch('store-sales/{storeSale}/cancel', [
+        StoreSaleController::class,
+        'cancel'
+    ])->name('store-sales.cancel');
+
+    // نمایش فاکتور
+    Route::get('store-sales/{storeSale}', [
+        StoreSaleController::class,
+        'show'
+    ])->name('store-sales.show');
+
+    // Product Sales Management
+Route::resource('product-sales', ProductSaleController::class)
+    ->except(['show']);
+
+Route::patch('product-sales/{productSale}/toggle-status', [
+    ProductSaleController::class,
+    'toggleStatus'
+])->name('product-sales.toggle-status');
 });

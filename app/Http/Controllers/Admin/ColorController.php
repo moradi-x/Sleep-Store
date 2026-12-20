@@ -94,7 +94,9 @@ class ColorController extends Controller
         if ($color->variants()->exists()) {
             return redirect()
                 ->route('admin.colors.index')
-                ->with('error', 'این رنگ به واریشن محصول متصل است و امکان حذف آن وجود ندارد.');
+                ->with('error', ' 
+                این رنگ به یک محصول اختصاص داده شده است. ابتدا محصول مربوطه را حذف کنید، سپس می‌توانید این رنگ را حذف کنید.'
+                );
         }
 
         $colorName = $color->name;

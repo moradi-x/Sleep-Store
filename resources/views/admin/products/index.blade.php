@@ -243,10 +243,19 @@
                                     </div>
                                 </td>
 
-                                {{-- دسته‌بندی --}}
+                                {{-- دسته‌بندی اصلی و زیردسته --}}
+                                {{-- دسته‌بندی اصلی و زیردسته --}}
                                 <td data-label="دسته‌بندی">
                                     <span class="product-category-text">
-                                        {{ $product->category?->name ?? 'بدون دسته‌بندی' }}
+                                        @if ($product->category)
+                                            @if ($product->category->parent)
+                                                {{ $product->category->parent->name }} / {{ $product->category->name }}
+                                            @else
+                                                {{ $product->category->name }}
+                                            @endif
+                                        @else
+                                            بدون دسته‌بندی
+                                        @endif
                                     </span>
                                 </td>
 

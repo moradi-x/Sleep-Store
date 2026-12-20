@@ -711,3 +711,164 @@
         font-size: 19px;
     }
 }
+
+
+/* =========================================
+   بهبود ظاهر سبد و خلاصه فاکتور
+========================================= */
+
+/* سربرگ سبز اقلام فاکتور */
+.store-sale-cart-card > .store-sale-section-heading {
+    margin: -18px -18px 16px;
+    padding: 13px 18px;
+    border-radius: 12px 12px 0 0;
+    background: #315f43;
+}
+
+.store-sale-cart-card > .store-sale-section-heading h5,
+.store-sale-cart-card > .store-sale-section-heading > span {
+    color: #fff;
+}
+
+.store-sale-cart-card > .store-sale-section-heading > div > i {
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+}
+
+/* تفکیک واضح هر محصول و فاصله نام از کد */
+.store-sale-cart-item {
+    border: 1px solid #dce9df;
+    border-right: 4px solid #4b805b;
+    background: #f8fbf8;
+    box-shadow: 0 2px 8px rgba(37, 76, 48, .045);
+}
+
+.store-sale-cart-item-header {
+    align-items: center;
+}
+
+.store-sale-cart-item-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.store-sale-cart-item-name {
+    display: block;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.store-sale-cart-item-meta {
+    display: block;
+    line-height: 1.8;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #edf4ee;
+}
+
+/* قیمت با جداکننده سه‌رقمی */
+.store-sale-cart-field input[data-field="selling_price"] {
+    direction: ltr;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* دکمه حذف محصول قرمز */
+.store-sale-remove-item {
+    flex: 0 0 29px;
+    border-color: #f1c9c6;
+    background: #fff0ef;
+    color: #c62828;
+}
+
+.store-sale-remove-item:hover {
+    border-color: #e7aaa5;
+    background: #c62828;
+    color: #fff;
+}
+
+/* خلاصه فاکتور با زمینه سبز ملایم */
+.store-sale-summary-card {
+    border-color: #d7e8da;
+    background: #f4faf5;
+    box-shadow: 0 5px 18px rgba(49, 95, 67, .07);
+}
+
+.store-sale-summary-card > .store-sale-section-heading {
+    margin: -17px -17px 15px;
+    padding: 13px 17px;
+    border-radius: 12px 12px 0 0;
+    background: #315f43;
+}
+
+.store-sale-summary-card > .store-sale-section-heading h5 {
+    color: #fff;
+}
+
+.store-sale-summary-card > .store-sale-section-heading > div > i {
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+}
+
+.store-sale-summary-content {
+    padding-top: 2px;
+}
+
+/* دکمه انصراف قرمز */
+.store-sale-cancel-btn {
+    border-color: #efc9c6;
+    background: #fff1f0;
+    color: #bd2929;
+}
+
+.store-sale-cancel-btn:hover {
+    border-color: #d9534f;
+    background: #c62828;
+    color: #fff;
+}
+
+@media (max-width: 767px) {
+    .store-sale-cart-card > .store-sale-section-heading {
+        margin: -12px -12px 12px;
+        padding: 11px 12px;
+    }
+
+    .store-sale-summary-card > .store-sale-section-heading {
+        margin: -17px -17px 14px;
+        padding: 12px 17px;
+    }
+}
+
+/* خوانایی بهتر اعداد تعداد، قیمت و موجودی محصولات */
+.store-sale-cart-item-fields input {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #263b32;
+    text-align: center;
+}
+
+/* عدد قیمت فروش */
+.store-sale-cart-item-fields input[data-field="selling_price"] {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    text-align: right;
+    direction: ltr;
+}
+
+/* مبلغ کل هر محصول */
+.store-sale-item-total-value {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+}
+
+/* اعداد خلاصه فاکتور */
+#store-sale-subtotal,
+#store-sale-final-amount,
+#store-sale-summary-count {
+    font-weight: 800 !important;
+    font-size: 17px;
+}

@@ -63,51 +63,51 @@
             @enderror
         </div>
     </div>
-{{-- توضیحات و وضعیت محصول --}}
-<div class="product-description-row">
+    {{-- توضیحات و وضعیت محصول --}}
+    <div class="product-description-row">
 
-    {{-- توضیح کوتاه --}}
-    <div class="product-description-field">
-        <label for="short_description" class="form-label">توضیح کوتاه</label>
+        {{-- توضیح کوتاه --}}
+        <div class="product-description-field">
+            <label for="short_description" class="form-label">توضیح کوتاه</label>
 
-        <textarea name="short_description" id="short_description" rows="5" maxlength="500"
-            class="form-control @error('short_description') is-invalid @enderror" placeholder="توضیح مختصر درباره محصول...">{{ old('short_description', $product?->short_description) }}</textarea>
+            <textarea name="short_description" id="short_description" rows="5" maxlength="500"
+                class="form-control @error('short_description') is-invalid @enderror" placeholder="توضیح مختصر درباره محصول...">{{ old('short_description', $product?->short_description) }}</textarea>
 
-        @error('short_description')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+            @error('short_description')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        {{-- توضیحات کامل --}}
+        <div class="product-description-field">
+            <label for="description" class="form-label">توضیحات کامل</label>
+
+            <textarea name="description" id="description" rows="5"
+                class="form-control @error('description') is-invalid @enderror" placeholder="توضیحات کامل محصول...">{{ old('description', $product?->description) }}</textarea>
+
+            @error('description')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        {{-- وضعیت محصول --}}
+        <div class="product-description-field">
+            <label class="form-label">وضعیت محصول</label>
+
+            <input type="hidden" name="is_active" value="0">
+
+            <label class="category-switch">
+                <input type="checkbox" name="is_active" value="1" @checked((bool) old('is_active', $product?->is_active ?? true))>
+
+                <span class="category-switch-slider"></span>
+                <span class="category-switch-label">محصول فعال باشد</span>
+            </label>
+
+            @error('is_active')
+                <small class="category-field-error">{{ $message }}</small>
+            @enderror
+        </div>
     </div>
-
-    {{-- توضیحات کامل --}}
-    <div class="product-description-field">
-        <label for="description" class="form-label">توضیحات کامل</label>
-
-        <textarea name="description" id="description" rows="5"
-            class="form-control @error('description') is-invalid @enderror" placeholder="توضیحات کامل محصول...">{{ old('description', $product?->description) }}</textarea>
-
-        @error('description')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-
-    {{-- وضعیت محصول --}}
-    <div class="product-description-field">
-        <label class="form-label">وضعیت محصول</label>
-
-        <input type="hidden" name="is_active" value="0">
-
-        <label class="category-switch">
-            <input type="checkbox" name="is_active" value="1" @checked((bool) old('is_active', $product?->is_active ?? true))>
-
-            <span class="category-switch-slider"></span>
-            <span class="category-switch-label">محصول فعال باشد</span>
-        </label>
-
-        @error('is_active')
-            <small class="category-field-error">{{ $message }}</small>
-        @enderror
-    </div>
-</div>
 </div>
 {{-- ویژگی‌ها --}}
 <div class="card mb-4 product-features-card">
@@ -226,7 +226,22 @@
             @endforeach
         </div>
 
-        <div id="variant-form-error" class="text-danger small mt-2"></div>
+        {{-- خطای کلی تنوع رنگ‌ها --}}
+        <div id="variant-form-error" class="text-danger small mt-2">
+            @error('variants')
+                <div>{{ $message }}</div>
+            @enderror
+
+            {{-- خطاهای مربوط به هر رنگ --}}
+            @foreach ($errors->getMessages() as $key => $messages)
+                @if (str_starts_with($key, 'variants.'))
+                    <div class="mt-1">
+                        <i class="bi bi-exclamation-circle"></i>
+                        {{ $messages[0] }}
+                    </div>
+                @endif
+            @endforeach
+        </div>
 
         <p class="text-muted small mb-0">
             هر رنگ فقط یک‌بار برای هر محصول قابل ثبت است.

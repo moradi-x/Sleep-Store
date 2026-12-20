@@ -237,9 +237,8 @@
 
                                 <td>
                                     <div class="dropdown store-product-actions-dropdown">
-
-                                        <button type="button" class="store-product-more-btn" data-bs-toggle="dropdown"
-                                            aria-expanded="false" title="عملیات">
+                                        <button type="button" class="store-product-more-btn" aria-expanded="false"
+                                            title="عملیات">
                                             <i class="bi bi-three-dots-vertical"></i>
                                         </button>
 

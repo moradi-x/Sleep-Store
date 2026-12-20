@@ -417,3 +417,45 @@
 .store-product-show-header p {
     color: #7b8980;
 }
+
+/* =====================================
+   Mobile: Two Fields Per Row
+===================================== */
+
+@media (max-width: 767px) {
+
+    /* اطلاعات محصول: دو فیلد در هر ردیف */
+    .store-product-show-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 12px;
+    }
+
+    .store-product-show-item {
+        min-width: 0;
+    }
+
+    .store-product-show-item strong {
+        overflow-wrap: anywhere;
+    }
+
+    /* قیمت‌ها: دو فیلد در یک ردیف */
+    .store-product-show-price-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .store-product-show-price-item {
+        min-width: 0;
+    }
+
+    .store-product-show-price-item strong {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .store-product-show-price-item span {
+        font-size: 11px;
+    }
+}

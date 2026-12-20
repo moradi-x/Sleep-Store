@@ -17,131 +17,112 @@ use Illuminate\Validation\ValidationException;
 class ProductController extends Controller
 {
     // فهرست محصولات
-    public function index(Request $request)
-    {
-        // دریافت فیلترها
-        $search = trim($request->input('search', ''));
-        $categoryId = $request->input('category_id');
-        $status = $request->input('status');
-        $sort = $request->input('sort', 'newest');
+ public function index(Request $request)
+{
+    // دریافت فیلترها
+    $search = trim($request->input('search', ''));
+    $categoryId = $request->input('category_id', '');
+    $status = $request->input('status', '');
+    $sort = $request->input('sort', 'newest');
+    $inventory = $request->input('inventory', '');
 
-        // اعتبارسنجی مقادیر فیلتر
-        if (!in_array($sort, ['newest', 'oldest'], true)) {
-            $sort = 'newest';
-        }
+    // اعتبارسنجی مقادیر فیلتر
+    if (!in_array($sort, ['newest', 'oldest'], true)) {
+        $sort = 'newest';
+    }
 
-        if (!in_array($status, ['', '0', '1'], true)) {
-            $status = '';
-        }
+    if (!in_array($status, ['', '0', '1'], true)) {
+        $status = '';
+    }
 
-        $query = Product::with([
-            'category',
-            'brand',
-            'variants.color',
-        ])->withCount('variants');
+    if (!in_array($inventory, ['', 'needs_review'], true)) {
+        $inventory = '';
+    }
 
-        // جستجو فقط بر اساس نام محصول و SKU
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhereHas('variants', function ($variantQuery) use ($search) {
-                        $variantQuery->where('sku', 'like', "%{$search}%");
-                    });
-            });
-        }
+    // دریافت محصولات
+    $query = Product::with([
+        'category.parent',
+        'brand',
+        'variants.color',
+    ])->withCount('variants');
 
-        // فیلتر دسته‌بندی
-        if ($categoryId !== null && $categoryId !== '') {
-            $query->where('category_id', $categoryId);
-        }
+    // جستجو بر اساس نام محصول و SKU
+    if ($search !== '') {
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhereHas('variants', function ($variantQuery) use ($search) {
+                    $variantQuery->where('sku', 'like', "%{$search}%");
+                });
+        });
+    }
 
-        // فیلتر وضعیت
-        if ($status !== '') {
-            $query->where('is_active', (bool) $status);
-        }
-        $inventory = $request->input('inventory', '');
+    // فیلتر دسته‌بندی
+    if ($categoryId !== '') {
+        $query->where('category_id', $categoryId);
+    }
 
-        // فیلتر محصولات نیازمند بررسی موجودی
-        if ($inventory === 'needs_review') {
-            $query->where(function ($q) {
-                $q->whereDoesntHave('variants')
-                    ->orWhereHas('variants', function ($variantQuery) {
-                        $variantQuery->where('stock', '<=', 0);
-                    });
-            });
-        }
+    // فیلتر وضعیت
+    if ($status !== '') {
+        $query->where('is_active', (bool) $status);
+    }
 
-        $inventory = $request->input('inventory', '');
-
-        if (!in_array($inventory, ['', 'needs_review'], true)) {
-            $inventory = '';
-        }
-
-
-        // فیلتر محصولات نیازمند بررسی موجودی
-        if ($inventory === 'needs_review') {
-            $query->where(function ($q) {
-                $q->whereDoesntHave('variants')
-                    ->orWhereHas('variants', function ($variantQuery) {
-                        $variantQuery->where('stock', '<=', 0);
-                    });
-            });
-        }
-
-        // مرتب‌سازی
-        $query->orderBy(
-            'created_at',
-            $sort === 'oldest' ? 'asc' : 'desc'
-        )->orderBy('id', $sort === 'oldest' ? 'asc' : 'desc');
-
-        // دریافت محصولات
-        $products = $query->paginate(15)->withQueryString();
-
-        // آمار محصولات
-        $totalProducts = Product::count();
-
-        $activeProducts = Product::where('is_active', true)->count();
-
-        $inactiveProducts = Product::where('is_active', false)->count();
-
-        $needsReviewProducts = Product::whereDoesntHave('variants')
-            ->orWhereHas('variants', function ($query) {
-                $query->where('stock', '<=', 0);
-            })
-            ->count();
-
-        $needsReviewProducts = Product::where(function ($query) {
-            $query->whereDoesntHave('variants')
+    // فیلتر محصولات نیازمند بررسی موجودی
+    if ($inventory === 'needs_review') {
+        $query->where(function ($q) {
+            $q->whereDoesntHave('variants')
                 ->orWhereHas('variants', function ($variantQuery) {
                     $variantQuery->where('stock', '<=', 0);
                 });
-        })->count();
-
-
-        $categories = Category::with('parent')
-            ->orderByRaw('COALESCE(parent_id, id)')
-            ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
-            ->orderBy('name')
-            ->get();
-
-
-
-        return view('admin.products.index', compact(
-            'products',
-            'totalProducts',
-            'activeProducts',
-            'inactiveProducts',
-            'categories',
-            'inventory',
-            'needsReviewProducts',
-            'search',
-            'categoryId',
-            'status',
-            'sort',
-            'inventory',
-            'needsReviewProducts',
-        ));
+        });
     }
+
+    // مرتب‌سازی
+    $query->orderBy(
+        'created_at',
+        $sort === 'oldest' ? 'asc' : 'desc'
+    )->orderBy(
+        'id',
+        $sort === 'oldest' ? 'asc' : 'desc'
+    );
+
+    // صفحه‌بندی محصولات
+    $products = $query->paginate(15)->withQueryString();
+
+    // آمار محصولات
+    $totalProducts = Product::count();
+
+    $activeProducts = Product::where('is_active', true)->count();
+
+    $inactiveProducts = Product::where('is_active', false)->count();
+
+    $needsReviewProducts = Product::where(function ($query) {
+        $query->whereDoesntHave('variants')
+            ->orWhereHas('variants', function ($variantQuery) {
+                $variantQuery->where('stock', '<=', 0);
+            });
+    })->count();
+
+    // دریافت دسته‌بندی‌ها همراه با دسته والد
+    $categories = Category::with('parent')
+        ->orderByRaw('COALESCE(parent_id, id)')
+        ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
+        ->orderBy('name')
+        ->get();
+
+    return view('admin.products.index', compact(
+        'products',
+        'totalProducts',
+        'activeProducts',
+        'inactiveProducts',
+        'categories',
+        'inventory',
+        'needsReviewProducts',
+        'search',
+        'categoryId',
+        'status',
+        'sort'
+    ));
+}
 
     // صفحه افزودن محصول
     public function create()
@@ -179,23 +160,25 @@ class ProductController extends Controller
     // ثبت محصول جدید
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'brand_id' => ['nullable', 'exists:brands,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'short_description' => ['nullable', 'string', 'max:500'],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['required', 'boolean'],
+      $validated = $request->validate([
+    'category_id' => ['required', 'exists:categories,id'],
+    'brand_id' => ['nullable', 'exists:brands,id'],
+    'name' => ['required', 'string', 'max:255'],
+    'short_description' => ['nullable', 'string', 'max:500'],
+    'description' => ['nullable', 'string'],
+    'is_active' => ['required', 'boolean'],
 
-            'features' => ['nullable', 'array'],
-            'features.*' => ['nullable', 'string', 'max:1000'],
+    'features' => ['nullable', 'array'],
+    'features.*' => ['nullable', 'string', 'max:1000'],
 
-            'variants' => ['nullable', 'array'],
-            'variants.*.id' => ['nullable', 'integer'],
-            'variants.*.color_id' => ['nullable', 'integer', 'exists:colors,id'],
-            'variants.*.price' => ['required', 'integer', 'min:0'],
-            'variants.*.stock' => ['required', 'integer', 'min:0'],
-        ]);
+    'variants' => ['nullable', 'array'],
+    'variants.*.id' => ['nullable', 'integer'],
+    'variants.*.color_id' => ['nullable', 'integer', 'distinct', 'exists:colors,id'],
+    'variants.*.price' => ['required', 'integer', 'min:0'],
+    'variants.*.stock' => ['required', 'integer', 'min:0'],
+], [
+    'variants.*.color_id.distinct' => 'این رنگ را قبلاً برای همین محصول انتخاب کرده‌اید.',
+]);
 
         $product = DB::transaction(function () use ($validated) {
 
@@ -305,7 +288,7 @@ class ProductController extends Controller
 
             'variants' => ['nullable', 'array'],
             'variants.*.id' => ['nullable', 'integer'],
-            'variants.*.color_id' => ['nullable', 'integer', 'exists:colors,id'],
+            'variants.*.color_id' => ['nullable', 'integer', 'distinct', 'exists:colors,id'],
             'variants.*.price' => ['required', 'integer', 'min:0'],
             'variants.*.stock' => ['required', 'integer', 'min:0'],
         ]);

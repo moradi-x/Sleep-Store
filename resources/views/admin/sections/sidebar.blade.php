@@ -21,25 +21,55 @@
     {{-- Navigation --}}
     <nav class="sidebar-nav">
 
-        {{-- Dashboard --}}
-        <a href="{{ url('/admin') }}" class="sidebar-link {{ request()->is('admin') ? 'active' : '' }}">
-            <i class="bi bi-grid-1x2"></i>
-            <span>داشبورد</span>
-        </a>
-
-        {{-- Catalog --}}
+        {{-- Dashboards --}}
         <div class="sidebar-group">
-            <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-                aria-controls="catalogSubmenu" data-submenu-toggle>
-                <i class="bi bi-box-seam"></i>
-                <span>مدیریت فروش سایت </span>
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin') || request()->is('admin/store-sales/dashboard*') || request()->is('admin/online-dashboard*') ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="dashboardsSubmenu"
+                data-submenu-toggle>
+                <i class="bi bi-grid-1x2"></i>
+                <span>داشبوردها</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
             </button>
 
-            <div class="sidebar-submenu" id="catalogSubmenu">
+            <div class="sidebar-submenu" id="dashboardsSubmenu">
+
+                <a href="{{ url('/admin') }}"
+                    class="sidebar-sublink {{ request()->is('admin') ? 'active' : '' }}">
+                    داشبورد کلی
+                </a>
+
+                <a href="{{ route('admin.store-sales.dashboard') }}"
+                    class="sidebar-sublink {{ request()->is('admin/store-sales/dashboard*') ? 'active' : '' }}">
+                    داشبورد فروش حضوری
+                </a>
+
+                <a href="{{ url('/admin/online-dashboard') }}"
+                    class="sidebar-sublink {{ request()->is('admin/online-dashboard*') ? 'active' : '' }}">
+                    داشبورد فروش آنلاین
+                </a>
+
+            </div>
+        </div>
+
+        {{-- Online Products --}}
+        <div class="sidebar-group">
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin/products*') || request()->is('admin/categories*') || request()->is('admin/brands*') || request()->is('admin/features*') || request()->is('admin/colors*') ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="onlineProductsSubmenu"
+                data-submenu-toggle>
+                <i class="bi bi-box-seam"></i>
+                <span>مدیریت کاتالوگ سایت</span>
+                <i class="bi bi-chevron-down submenu-arrow"></i>
+            </button>
+
+            <div class="sidebar-submenu" id="onlineProductsSubmenu">
+
                 <a href="{{ url('/admin/products') }}"
                     class="sidebar-sublink {{ request()->is('admin/products*') ? 'active' : '' }}">
-                    محصولات
+                    محصولات سایت
                 </a>
 
                 <a href="{{ url('/admin/categories') }}"
@@ -51,6 +81,7 @@
                     class="sidebar-sublink {{ request()->is('admin/brands*') ? 'active' : '' }}">
                     برندها
                 </a>
+
                 <a href="{{ url('/admin/features') }}"
                     class="sidebar-sublink {{ request()->is('admin/features*') ? 'active' : '' }}">
                     ویژگی‌ها
@@ -61,118 +92,109 @@
                     رنگ‌ها
                 </a>
 
-
-                
-
-
             </div>
         </div>
 
-
-{{-- In-Person Sales --}}
-<div class="sidebar-group">
-    <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-        aria-controls="inPersonSalesSubmenu" data-submenu-toggle>
-        <i class="bi bi-shop"></i>
-        <span>مدیریت فروش حضوری</span>
-        <i class="bi bi-chevron-down submenu-arrow"></i>
-    </button>
-
-    <div class="sidebar-submenu" id="inPersonSalesSubmenu">
-        <a href="{{ route('admin.store-products.index') }}"
-            class="sidebar-sublink {{ request()->is('admin/store-products*') ? 'active' : '' }}">
-            محصولات حضوری
-        </a>
-
-        <a href="{{ route('admin.store-sales.index') }}"
-            class="sidebar-sublink {{ request()->is('admin/store-sales*') ? 'active' : '' }}">
-            ثبت سفارش و فاکتور
-        </a>
-    </div>
-</div>
-
-
-        {{-- Sales --}}
+        {{-- Online Sales and Customers --}}
         <div class="sidebar-group">
-            <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-                aria-controls="salesSubmenu" data-submenu-toggle>
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin/orders*') || request()->is('admin/product-sales*') || request()->is('admin/customers*') ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="onlineSalesSubmenu"
+                data-submenu-toggle>
                 <i class="bi bi-receipt"></i>
-                <span>فروش و سفارش‌ها</span>
+                <span>مدیریت فروش و مشتریان سایت</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
             </button>
 
-            <div class="sidebar-submenu" id="salesSubmenu">
+            <div class="sidebar-submenu" id="onlineSalesSubmenu">
+
                 <a href="{{ url('/admin/orders') }}"
                     class="sidebar-sublink {{ request()->is('admin/orders*') ? 'active' : '' }}">
                     سفارش‌ها
                 </a>
 
-                <a href="{{ url('/admin/discount-sales') }}"
-                    class="sidebar-sublink {{ request()->is('admin/discount-sales*') ? 'active' : '' }}">
-                    حراج‌ها
-                </a>
+          <a href="{{ route('admin.product-sales.index') }}"
+    class="sidebar-sublink {{ request()->is('admin/product-sales*') ? 'active' : '' }}">
+    حراج‌ها
+</a>
 
                 <a href="{{ url('/admin/customers') }}"
                     class="sidebar-sublink {{ request()->is('admin/customers*') ? 'active' : '' }}">
                     مشتریان
                 </a>
+
             </div>
         </div>
 
-        {{-- Inventory and Shipping --}}
+        {{-- In-Person Sales --}}
         <div class="sidebar-group">
-            <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-                aria-controls="inventorySubmenu" data-submenu-toggle>
-                <i class="bi bi-boxes"></i>
-                <span>انبار و ارسال</span>
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin/store-products*') || (request()->is('admin/store-sales*') && !request()->is('admin/store-sales/dashboard*')) ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="inPersonSalesSubmenu"
+                data-submenu-toggle>
+                <i class="bi bi-shop"></i>
+                <span>مدیریت فروش حضوری</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
             </button>
 
-            <div class="sidebar-submenu" id="inventorySubmenu">
-                <a href="{{ url('/admin/inventory') }}"
-                    class="sidebar-sublink {{ request()->is('admin/inventory*') ? 'active' : '' }}">
-                    مدیریت موجودی
+            <div class="sidebar-submenu" id="inPersonSalesSubmenu">
+
+                <a href="{{ route('admin.store-products.index') }}"
+                    class="sidebar-sublink {{ request()->is('admin/store-products*') ? 'active' : '' }}">
+                    محصولات حضوری
                 </a>
+
+                <a href="{{ route('admin.store-sales.index') }}"
+                    class="sidebar-sublink {{ request()->is('admin/store-sales*') && !request()->is('admin/store-sales/dashboard*') ? 'active' : '' }}">
+                    فاکتورها و ثبت فروش
+                </a>
+
+            </div>
+        </div>
+
+        {{-- Shipping Settings --}}
+        <div class="sidebar-group">
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin/shipping*') ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="shippingSubmenu"
+                data-submenu-toggle>
+                <i class="bi bi-truck"></i>
+                <span>تنظیمات ارسال</span>
+                <i class="bi bi-chevron-down submenu-arrow"></i>
+            </button>
+
+            <div class="sidebar-submenu" id="shippingSubmenu">
 
                 <a href="{{ url('/admin/shipping') }}"
                     class="sidebar-sublink {{ request()->is('admin/shipping*') ? 'active' : '' }}">
                     روش‌های ارسال
                 </a>
+
             </div>
         </div>
 
-        {{-- Content --}}
+        {{-- Store Settings --}}
         <div class="sidebar-group">
-            <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-                aria-controls="contentSubmenu" data-submenu-toggle>
-                <i class="bi bi-file-earmark-text"></i>
-                <span>مدیریت محتوا</span>
-                <i class="bi bi-chevron-down submenu-arrow"></i>
-            </button>
-
-            <div class="sidebar-submenu" id="contentSubmenu">
-                <a href="{{ url('/admin/banners') }}"
-                    class="sidebar-sublink {{ request()->is('admin/banners*') ? 'active' : '' }}">
-                    بنرها
-                </a>
-
-                <a href="{{ url('/admin/pages') }}"
-                    class="sidebar-sublink {{ request()->is('admin/pages*') ? 'active' : '' }}">
-                    صفحات
-                </a>
-            </div>
-        </div>
-
-        {{-- Settings --}}
-        <div class="sidebar-group">
-            <button type="button" class="sidebar-link sidebar-group-toggle" aria-expanded="false"
-                aria-controls="settingsSubmenu" data-submenu-toggle>
+            <button type="button"
+                class="sidebar-link sidebar-group-toggle {{ request()->is('admin/settings*') || request()->is('admin/pages*') || request()->is('admin/banners*') ? 'active' : '' }}"
+                aria-expanded="false"
+                aria-controls="storeSettingsSubmenu"
+                data-submenu-toggle>
                 <i class="bi bi-gear"></i>
-                <span>تنظیمات</span>
+                <span>تنظیمات فروشگاه</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
             </button>
 
-            <div class="sidebar-submenu" id="settingsSubmenu">
+            <div class="sidebar-submenu" id="storeSettingsSubmenu">
+
+                <a href="{{ url('/admin/settings/general') }}"
+                    class="sidebar-sublink {{ request()->is('admin/settings/general*') ? 'active' : '' }}">
+                    تنظیمات عمومی
+                </a>
+
                 <a href="{{ url('/admin/settings/payment') }}"
                     class="sidebar-sublink {{ request()->is('admin/settings/payment*') ? 'active' : '' }}">
                     تنظیمات پرداخت
@@ -183,10 +205,16 @@
                     تنظیمات پیامک
                 </a>
 
-                <a href="{{ url('/admin/settings/general') }}"
-                    class="sidebar-sublink {{ request()->is('admin/settings/general*') ? 'active' : '' }}">
-                    تنظیمات عمومی
+                <a href="{{ url('/admin/pages') }}"
+                    class="sidebar-sublink {{ request()->is('admin/pages*') ? 'active' : '' }}">
+                    صفحات سایت
                 </a>
+
+                <a href="{{ url('/admin/banners') }}"
+                    class="sidebar-sublink {{ request()->is('admin/banners*') ? 'active' : '' }}">
+                    بنرها
+                </a>
+
             </div>
         </div>
 
@@ -197,7 +225,9 @@
             <span>حساب کاربری</span>
         </a>
 
-        <a href="{{ url('/logout') }}" class="sidebar-link sidebar-logout"
+        {{-- Logout --}}
+        <a href="{{ url('/logout') }}"
+            class="sidebar-link sidebar-logout"
             onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
             <i class="bi bi-box-arrow-right"></i>
             <span>خروج از حساب</span>
