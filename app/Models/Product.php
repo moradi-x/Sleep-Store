@@ -61,8 +61,8 @@ class Product extends Model
             ->withTimestamps();
     }
 
-    public function sales(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function discountCampaignProducts(): HasMany
     {
-        return $this->hasMany(ProductSale::class);
+        return $this->hasMany(DiscountCampaignProduct::class);
     }
 }

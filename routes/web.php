@@ -11,7 +11,7 @@ use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\StoreProductController;
 use App\Http\Controllers\Admin\StoreSaleController;
 use App\Http\Controllers\Admin\StoreSaleDashboardController;
-use App\Http\Controllers\Admin\ProductSaleController;
+use App\Http\Controllers\Admin\DiscountCampaignController;
 
 
 Route::get('/', function () {
@@ -24,6 +24,19 @@ Route::get('/admin', function () {
 
 // Admin Management
 Route::prefix('admin')->name('admin.')->group(function () {
+
+
+
+    // مدیریت حراج‌ها و کمپین‌های تخفیف
+   Route::resource('discount-campaigns', DiscountCampaignController::class)
+    ->parameters(['discount-campaigns' => 'discountCampaign'])
+    ->except(['show']);
+
+    Route::patch(
+        'discount-campaigns/{discountCampaign}/toggle-status',
+        [DiscountCampaignController::class, 'toggleStatus']
+    )->name('discount-campaigns.toggle-status');
+
 
     // Category Management
     Route::resource('categories', CategoryController::class)
@@ -127,13 +140,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
         StoreSaleController::class,
         'show'
     ])->name('store-sales.show');
-
-    // Product Sales Management
-Route::resource('product-sales', ProductSaleController::class)
-    ->except(['show']);
-
-Route::patch('product-sales/{productSale}/toggle-status', [
-    ProductSaleController::class,
-    'toggleStatus'
-])->name('product-sales.toggle-status');
 });

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductVariant extends Model
 {
@@ -38,8 +39,11 @@ class ProductVariant extends Model
         return $this->stock > 0;
     }
 
-    public function sales(): \Illuminate\Database\Eloquent\Relations\HasMany
-{
-    return $this->hasMany(ProductSale::class, 'product_variant_id');
-}
+    public function discountCampaignOverrides(): HasMany
+    {
+        return $this->hasMany(
+            DiscountCampaignVariantOverride::class,
+            'product_variant_id'
+        );
+    }
 }

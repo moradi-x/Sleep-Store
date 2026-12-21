@@ -25,9 +25,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin') || request()->is('admin/store-sales/dashboard*') || request()->is('admin/online-dashboard*') ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="dashboardsSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="dashboardsSubmenu" data-submenu-toggle>
                 <i class="bi bi-grid-1x2"></i>
                 <span>داشبوردها</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -35,8 +33,7 @@
 
             <div class="sidebar-submenu" id="dashboardsSubmenu">
 
-                <a href="{{ url('/admin') }}"
-                    class="sidebar-sublink {{ request()->is('admin') ? 'active' : '' }}">
+                <a href="{{ url('/admin') }}" class="sidebar-sublink {{ request()->is('admin') ? 'active' : '' }}">
                     داشبورد کلی
                 </a>
 
@@ -57,9 +54,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin/products*') || request()->is('admin/categories*') || request()->is('admin/brands*') || request()->is('admin/features*') || request()->is('admin/colors*') ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="onlineProductsSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="onlineProductsSubmenu" data-submenu-toggle>
                 <i class="bi bi-box-seam"></i>
                 <span>مدیریت کاتالوگ سایت</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -99,9 +94,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin/orders*') || request()->is('admin/product-sales*') || request()->is('admin/customers*') ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="onlineSalesSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="onlineSalesSubmenu" data-submenu-toggle>
                 <i class="bi bi-receipt"></i>
                 <span>مدیریت فروش و مشتریان سایت</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -114,10 +107,10 @@
                     سفارش‌ها
                 </a>
 
-          <a href="{{ route('admin.product-sales.index') }}"
-    class="sidebar-sublink {{ request()->is('admin/product-sales*') ? 'active' : '' }}">
-    حراج‌ها
-</a>
+                <a href="{{ route('admin.discount-campaigns.index') }}"
+                    class="sidebar-sublink {{ request()->is('admin/discount-campaigns*') ? 'active' : '' }}">
+                    حراج‌ها
+                </a>
 
                 <a href="{{ url('/admin/customers') }}"
                     class="sidebar-sublink {{ request()->is('admin/customers*') ? 'active' : '' }}">
@@ -131,9 +124,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin/store-products*') || (request()->is('admin/store-sales*') && !request()->is('admin/store-sales/dashboard*')) ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="inPersonSalesSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="inPersonSalesSubmenu" data-submenu-toggle>
                 <i class="bi bi-shop"></i>
                 <span>مدیریت فروش حضوری</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -158,9 +149,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin/shipping*') ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="shippingSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="shippingSubmenu" data-submenu-toggle>
                 <i class="bi bi-truck"></i>
                 <span>تنظیمات ارسال</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -180,9 +169,7 @@
         <div class="sidebar-group">
             <button type="button"
                 class="sidebar-link sidebar-group-toggle {{ request()->is('admin/settings*') || request()->is('admin/pages*') || request()->is('admin/banners*') ? 'active' : '' }}"
-                aria-expanded="false"
-                aria-controls="storeSettingsSubmenu"
-                data-submenu-toggle>
+                aria-expanded="false" aria-controls="storeSettingsSubmenu" data-submenu-toggle>
                 <i class="bi bi-gear"></i>
                 <span>تنظیمات فروشگاه</span>
                 <i class="bi bi-chevron-down submenu-arrow"></i>
@@ -226,8 +213,7 @@
         </a>
 
         {{-- Logout --}}
-        <a href="{{ url('/logout') }}"
-            class="sidebar-link sidebar-logout"
+        <a href="{{ url('/logout') }}" class="sidebar-link sidebar-logout"
             onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
             <i class="bi bi-box-arrow-right"></i>
             <span>خروج از حساب</span>

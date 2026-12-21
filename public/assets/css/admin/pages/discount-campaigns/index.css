@@ -1,0 +1,427 @@
+
+/* ==============================
+   Discount Campaigns - Forest Theme
+================================ */
+
+.discount-campaigns-index {
+    direction: rtl;
+    padding: 28px;
+    min-height: 100%;
+    background: #EEF2EE;
+    color: #293A30;
+}
+
+/* Heading */
+
+.discount-campaigns-index .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.discount-campaigns-index .page-header h4 {
+    margin: 0 0 8px;
+    color: #293A30;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.discount-campaigns-index .page-header p {
+    margin: 0;
+    color: #788276;
+    font-size: 13px;
+}
+
+/* Buttons */
+
+.discount-campaigns-index .btn-create-campaign {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: rgb(49, 95, 67);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.discount-campaigns-index .btn-create-campaign:hover {
+    background: #3F5846;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Statistics */
+
+.discount-campaigns-index > .row.g-3.mb-4 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin: 0 0 22px;
+}
+
+.discount-campaigns-index > .row.g-3.mb-4 > div {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+}
+
+.discount-campaigns-index .stats-card {
+    height: auto;
+    min-height: 88px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #E1E7E0;
+    border-radius: 12px;
+    transition: all .2s ease;
+}
+
+.discount-campaigns-index .stats-card:hover {
+    transform: translateY(-2px);
+}
+
+.discount-campaigns-index .stats-card .card-body {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 14px 18px;
+}
+
+.discount-campaigns-index .stats-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 10px;
+    background: #E8EDE6 !important;
+    color: rgb(49, 95, 67) !important;
+    font-size: 20px;
+}
+
+.discount-campaigns-index .stats-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #788276;
+    font-size: 12px;
+}
+
+.discount-campaigns-index .stats-number {
+    margin: 0;
+    color: #293A30;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+/* Main Card */
+
+.discount-campaigns-index .campaign-table-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #E1E7E0;
+    border-radius: 13px;
+}
+
+/* Card Heading */
+
+.discount-campaigns-index .table-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    border-bottom: 1px solid #E9EDE8;
+}
+
+.discount-campaigns-index .table-card-header h5 {
+    margin: 0 0 7px;
+    color: #293A30;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.discount-campaigns-index .campaign-count {
+    color: #879084;
+    font-size: 12px;
+}
+
+/* Table */
+
+.discount-campaigns-index .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.discount-campaigns-index .campaign-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.discount-campaigns-index .campaign-table thead {
+    background: rgb(49, 95, 67);
+    color: #fff;
+}
+
+.discount-campaigns-index .campaign-table th {
+    padding: 15px 17px;
+    border: 0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.discount-campaigns-index .campaign-table td {
+    padding: 13px 17px;
+    border-bottom: 1px solid #EDF0EB;
+    color: #536054;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.discount-campaigns-index .campaign-table tbody tr {
+    transition: background .2s ease;
+}
+
+.discount-campaigns-index .campaign-table tbody tr:hover {
+    background: #F7F9F6;
+}
+
+.discount-campaigns-index .campaign-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.discount-campaigns-index .campaign-title {
+    margin-bottom: 5px;
+    color: #35483A;
+    font-weight: 700;
+}
+
+.discount-campaigns-index .campaign-description {
+    color: #879084;
+    font-size: 11px;
+}
+
+/* Status */
+
+.discount-campaigns-index .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 65px;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.discount-campaigns-index .status-active {
+    background: #E5F2E8;
+    color: #347047;
+}
+
+.discount-campaigns-index .status-inactive {
+    background: #F0F0ED;
+    color: #85877F;
+}
+
+/* Actions */
+
+.discount-campaigns-index .action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.discount-campaigns-index .action-buttons form {
+    margin: 0;
+}
+
+.discount-campaigns-index .action-buttons .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #DDE6DC;
+    border-radius: 8px;
+    background: #F5F8F4;
+    color: rgb(49, 95, 67);
+    font-size: 14px;
+    transition: all .2s ease;
+}
+
+.discount-campaigns-index .action-buttons .btn:hover {
+    background: #E8EDE6;
+    transform: translateY(-1px);
+}
+
+.discount-campaigns-index .action-buttons .btn-outline-danger {
+    background: #FFF5F3;
+    border-color: #F2DFDC;
+    color: #C45D51;
+}
+
+.discount-campaigns-index .action-buttons .btn-outline-danger:hover {
+    background: #FCE7E3;
+    color: #A53D33;
+}
+
+.discount-campaigns-index .action-buttons .btn-outline-warning {
+    background: #F8F5E9;
+    border-color: #EAE2C9;
+    color: #967C35;
+}
+
+/* Empty State */
+
+.discount-campaigns-index .empty-state {
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.discount-campaigns-index .empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin-bottom: 17px;
+    border-radius: 50%;
+    background: #E8EDE6;
+    color: rgb(49, 95, 67);
+    font-size: 32px;
+}
+
+.discount-campaigns-index .empty-state h6 {
+    margin: 0 0 9px;
+    color: #35483A;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.discount-campaigns-index .empty-state p {
+    margin: 0 0 20px;
+    color: #879084;
+    font-size: 13px;
+}
+
+/* Pagination */
+
+.discount-campaigns-index .campaign-table-card > .card-footer {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background: #fff;
+    border-top: 1px solid #EDF0EB;
+}
+
+.discount-campaigns-index .campaign-table-card > .card-footer nav {
+    display: flex;
+    justify-content: center;
+}
+
+.discount-campaigns-index .campaign-table-card > .card-footer svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .discount-campaigns-index {
+        padding: 16px 10px;
+    }
+
+    .discount-campaigns-index .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .discount-campaigns-index .page-header h4 {
+        font-size: 20px;
+    }
+
+    .discount-campaigns-index .btn-create-campaign {
+        width: 100%;
+    }
+
+    .discount-campaigns-index > .row.g-3.mb-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .discount-campaigns-index .stats-card .card-body {
+        gap: 9px;
+        min-height: 76px;
+        padding: 10px;
+    }
+
+    .discount-campaigns-index .stats-card {
+        min-height: 76px;
+    }
+
+    .discount-campaigns-index .stats-icon {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 17px;
+    }
+
+    .discount-campaigns-index .stats-number {
+        font-size: 19px;
+    }
+
+    .discount-campaigns-index .table-card-header {
+        padding: 18px 14px;
+    }
+
+    .discount-campaigns-index .campaign-table th,
+    .discount-campaigns-index .campaign-table td {
+        padding: 13px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .discount-campaigns-index {
+        padding: 10px 8px;
+    }
+
+    .discount-campaigns-index > .row.g-3.mb-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .discount-campaigns-index .stats-card .card-body {
+        min-height: 72px;
+        padding: 10px 14px;
+    }
+
+    .discount-campaigns-index .stats-card {
+        min-height: 72px;
+    }
+
+    .discount-campaigns-index .empty-state {
+        padding: 45px 15px;
+    }
+
+    .discount-campaigns-index .action-buttons {
+        gap: 5px;
+    }
+}

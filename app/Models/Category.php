@@ -24,13 +24,11 @@ class Category extends Model
         ];
     }
 
-    // دسته والد
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
 
-    // زیر دسته‌ها
     public function children(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id')
@@ -38,7 +36,6 @@ class Category extends Model
             ->orderBy('name');
     }
 
-    // دریافت دسته‌های والد
     public function scopeParents($query)
     {
         return $query->whereNull('parent_id');
@@ -49,13 +46,19 @@ class Category extends Model
         return $this->belongsToMany(Feature::class)
             ->withTimestamps();
     }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
 
     public function storeProducts(): HasMany
-{
-    return $this->hasMany(StoreProduct::class);
-}
+    {
+        return $this->hasMany(StoreProduct::class);
+    }
+
+    public function discountCampaignCategories(): HasMany
+    {
+        return $this->hasMany(DiscountCampaignCategory::class);
+    }
 }
