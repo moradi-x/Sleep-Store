@@ -156,6 +156,26 @@
         return '';
     }
 
+    function getCategoryPath(id) {
+        const categoryId = String(id);
+
+        for (const category of state.categories) {
+            if (String(category.id) === categoryId) {
+                return category.name;
+            }
+
+            const child = category.children?.find(
+                item => String(item.id) === categoryId
+            );
+
+            if (child) {
+                return `${category.name} / ${child.name}`;
+            }
+        }
+
+        return getCategoryName(categoryId) || `دسته ${categoryId}`;
+    }
+
     function getProductVariants(product) {
         return Array.isArray(product.variants)
             ? product.variants
@@ -175,20 +195,26 @@
         let discount = 0;
 
         if (type === 'percent') {
+            // ابتدا محاسبه درصد تخفیف
             discount = Math.round(price * value / 100);
 
+            // سپس اعمال سقف تخفیف
             if (maxDiscount !== null && maxDiscount !== '') {
-                discount = Math.min(
-                    discount,
-                    Number(maxDiscount) || 0
-                );
+                const max = Number(String(maxDiscount).replace(/,/g, ''));
+
+                if (max > 0) {
+                    discount = Math.min(discount, max);
+                }
             }
         } else {
+            // تخفیف مبلغ ثابت
             discount = value;
         }
 
         return Math.min(price, Math.max(0, discount));
     }
+
+    window.testCalculateDiscount = calculateDiscount;
 
     function getCommonDiscount() {
         return {
@@ -618,24 +644,24 @@
     // --------------------------------------------------
 
 
- 
-function openCategoryModal() {
-    if (!el.categoryModal) return;
 
-    el.categoryModal.classList.add('is-open');
-    el.categoryModal.setAttribute('aria-hidden', 'false');
+    function openCategoryModal() {
+        if (!el.categoryModal) return;
 
-    document.body.style.overflow = 'hidden';
-}
+        el.categoryModal.classList.add('is-open');
+        el.categoryModal.setAttribute('aria-hidden', 'false');
 
-function closeCategoryModal() {
-    if (!el.categoryModal) return;
+        document.body.style.overflow = 'hidden';
+    }
 
-    el.categoryModal.classList.remove('is-open');
-    el.categoryModal.setAttribute('aria-hidden', 'true');
+    function closeCategoryModal() {
+        if (!el.categoryModal) return;
 
-    document.body.style.overflow = '';
-}
+        el.categoryModal.classList.remove('is-open');
+        el.categoryModal.setAttribute('aria-hidden', 'true');
+
+        document.body.style.overflow = '';
+    }
 
 
     function setupCategoryModal() {
@@ -705,7 +731,7 @@ function closeCategoryModal() {
                     const badge = document.createElement('span');
 
                     badge.className = 'campaign-category-badge';
-                    badge.textContent = getCategoryName(id) || `دسته ${id}`;
+                    badge.textContent = getCategoryPath(id);
 
                     el.selectedCategories.appendChild(badge);
                 });
@@ -751,9 +777,13 @@ function closeCategoryModal() {
 
         const nameCell = createCell(product.name || 'محصول بدون نام');
 
-        const variantCell = createCell(
-            `${variants.length} تنوع`
-        );
+    const variantCell = createCell('', 'campaign-variant-count-cell');
+
+const variantBadge = document.createElement('span');
+variantBadge.className = 'campaign-variant-count';
+variantBadge.textContent = `${variants.length} رنگ`;
+
+variantCell.appendChild(variantBadge);
 
         const discountCell = createCell(
             getCommonDiscount().type === 'percent'
@@ -771,8 +801,8 @@ function closeCategoryModal() {
         const expanded = state.expandedProducts.has(productId);
 
         toggle.innerHTML = expanded
-            ? '<i class="bi bi-chevron-up"></i> بستن تنوع‌ها'
-            : '<i class="bi bi-chevron-down"></i> مشاهده تنوع‌ها';
+            ? '<i class="bi bi-chevron-up"></i> بستن رنگ‌ها'
+            : '<i class="bi bi-palette"></i> مشاهده رنگ‌ها';
 
         toggle.addEventListener('click', () => {
             if (expanded) {
@@ -785,12 +815,11 @@ function closeCategoryModal() {
         });
 
         actionCell.appendChild(toggle);
-
         const remove = document.createElement('button');
 
         remove.type = 'button';
         remove.className = 'campaign-product-remove';
-        remove.textContent = 'حذف';
+        remove.innerHTML = '<i class="bi bi-trash"></i> حذف';
 
         remove.addEventListener('click', () => {
             removeProduct(productId);
@@ -845,179 +874,196 @@ function closeCategoryModal() {
         cell.appendChild(wrapper);
         row.appendChild(cell);
 
+
         return row;
     }
 
-   
-function createVariantRow(product, variant) {
-    const box = document.createElement('div');
-    box.className = 'campaign-variant-item';
 
-    const colorName = variant.color?.name || 'بدون رنگ';
+    function createVariantRow(product, variant) {
+        const box = document.createElement('div');
+        box.className = 'campaign-variant-item';
 
-    const header = document.createElement('div');
-    header.className = 'campaign-variant-info';
+        const colorName = variant.color?.name || 'بدون رنگ';
 
-    const name = document.createElement('strong');
-    name.className = 'campaign-variant-name';
-    name.textContent = colorName;
+        const header = document.createElement('div');
+        header.className = 'campaign-variant-info';
 
-    // قیمت قبل از تخفیف
-    const price = document.createElement('span');
-    price.className = 'campaign-variant-price';
+        const name = document.createElement('strong');
+        name.className = 'campaign-variant-name';
+        name.textContent = colorName;
 
-    const priceLabel = document.createElement('span');
-    priceLabel.textContent = 'قیمت: ';
+        // قیمت قبل از تخفیف
+        const price = document.createElement('span');
+        price.className = 'campaign-variant-price';
 
-    const priceValue = document.createElement('strong');
-    priceValue.className = 'campaign-variant-price-value';
+        const priceLabel = document.createElement('span');
+        priceLabel.textContent = 'قیمت: ';
 
-    price.append(priceLabel, priceValue);
+        const priceValue = document.createElement('strong');
+        priceValue.className = 'campaign-variant-price-value';
 
-    // قیمت بعد از تخفیف
-    const finalPrice = document.createElement('span');
-    finalPrice.className = 'campaign-variant-final-price';
+        price.append(priceLabel, priceValue);
 
-    const finalPriceLabel = document.createElement('span');
-    finalPriceLabel.textContent = 'قیمت با تخفیف: ';
+        // قیمت بعد از تخفیف
+        const finalPrice = document.createElement('span');
+        finalPrice.className = 'campaign-variant-final-price';
 
-    const finalPriceValue = document.createElement('strong');
-    finalPriceValue.className = 'campaign-variant-final-price-value';
+        const finalPriceLabel = document.createElement('span');
+        finalPriceLabel.textContent = 'قیمت با تخفیف: ';
 
-    finalPrice.append(finalPriceLabel, finalPriceValue);
+        const finalPriceValue = document.createElement('strong');
+        finalPriceValue.className = 'campaign-variant-final-price-value';
 
-    header.append(name, price, finalPrice);
+        finalPrice.append(finalPriceLabel, finalPriceValue);
 
-    // تنظیمات تخفیف اختصاصی
-    const controls = document.createElement('div');
-    controls.className = 'campaign-variant-discount-controls';
+        header.append(name, price, finalPrice);
 
-    const label = document.createElement('label');
-    label.textContent = 'نوع تخفیف اختصاصی';
+        // تنظیمات تخفیف اختصاصی
+        const controls = document.createElement('div');
+        controls.className = 'campaign-variant-discount-controls';
 
-    const type = document.createElement('select');
-    type.className = 'campaign-variant-discount-type';
+        const label = document.createElement('label');
+        label.textContent = 'نوع تخفیف اختصاصی';
 
-    [
-        { value: 'percent', label: 'درصدی' },
-        { value: 'fixed', label: 'مبلغ ثابت' }
-    ].forEach(optionData => {
-        const option = document.createElement('option');
-        option.value = optionData.value;
-        option.textContent = optionData.label;
-        type.appendChild(option);
-    });
+        const type = document.createElement('select');
+        type.className = 'campaign-variant-discount-type';
 
-    const existingOverride = getVariantOverride(variant.id);
+        [
+            { value: 'percent', label: 'درصدی' },
+            { value: 'fixed', label: 'مبلغ ثابت' }
+        ].forEach(optionData => {
+            const option = document.createElement('option');
+            option.value = optionData.value;
+            option.textContent = optionData.label;
+            type.appendChild(option);
+        });
 
-    type.value = existingOverride?.type || 'percent';
+        const existingOverride = getVariantOverride(variant.id);
 
-    const value = document.createElement('input');
-    value.type = 'text';
-    value.inputMode = 'numeric';
-    value.placeholder = 'مقدار تخفیف';
-    value.className = 'campaign-variant-discount-value';
+        type.value = existingOverride?.type || 'percent';
 
-    value.value = existingOverride
-        ? formatNumber(existingOverride.value)
-        : '';
+        const value = document.createElement('input');
+        value.type = 'text';
+        value.inputMode = 'numeric';
+        value.placeholder = 'مقدار تخفیف';
+        value.className = 'campaign-variant-discount-value';
 
-    const max = document.createElement('input');
-    max.type = 'text';
-    max.inputMode = 'numeric';
-    max.placeholder = 'سقف تخفیف (تومان)';
-    max.className = 'campaign-variant-max-discount';
 
-    max.value = existingOverride?.max
-        ? formatNumber(existingOverride.max)
-        : '';
+        const valueWrapper = document.createElement('div');
+        valueWrapper.className = 'campaign-variant-discount-value-wrapper';
 
-    const status = document.createElement('small');
-    status.className = 'campaign-variant-discount-status';
+        const unit = document.createElement('span');
+        unit.className = 'campaign-variant-discount-unit';
 
-    function updateVariantDisplay() {
-        const override = getVariantOverride(variant.id);
-        const priceInfo = getVariantFinalPrice(product, variant);
+        function updateDiscountUnit() {
+            unit.textContent = type.value === 'percent' ? '٪' : 'تومان';
+        }
 
-        priceValue.textContent =
-            `${formatMoney(priceInfo.price)} تومان`;
+        valueWrapper.append(value, unit);
 
-        finalPriceValue.textContent =
-            `${formatMoney(priceInfo.finalPrice)} تومان`;
+        value.value = existingOverride
+            ? formatNumber(existingOverride.value)
+            : '';
 
-        status.textContent = override
-            ? 'تخفیف اختصاصی برای این تنوع فعال است.'
-            : 'این تنوع از تخفیف مشترک حراج استفاده می‌کند.';
-    }
+        updateDiscountUnit();
 
-    function updateMaxVisibility() {
-        max.style.display =
-            type.value === 'percent' ? '' : 'none';
-    }
+        const max = document.createElement('input');
+        max.type = 'text';
+        max.inputMode = 'numeric';
+        max.placeholder = 'سقف تخفیف (تومان)';
+        max.className = 'campaign-variant-max-discount';
 
-    function saveOverride() {
-        const rawValue = getRawNumber(value.value);
-        const rawMax = getRawNumber(max.value);
+        max.value = existingOverride?.max
+            ? formatNumber(existingOverride.max)
+            : '';
 
-        value.value = formatNumber(rawValue);
-        max.value = formatNumber(rawMax);
+        const status = document.createElement('small');
+        status.className = 'campaign-variant-discount-status';
 
-        const id = String(variant.id);
+        function updateVariantDisplay() {
+            const override = getVariantOverride(variant.id);
+            const priceInfo = getVariantFinalPrice(product, variant);
 
-        if (!rawValue) {
-            state.variantOverrides.delete(id);
-        } else {
-            let numericValue = Number(rawValue);
+            priceValue.textContent =
+                `${formatMoney(priceInfo.price)} تومان`;
 
-            if (type.value === 'percent' && numericValue > 100) {
-                numericValue = 100;
-                value.value = '100';
+            finalPriceValue.textContent =
+                `${formatMoney(priceInfo.finalPrice)} تومان`;
+
+            status.textContent = override
+                ? 'تخفیف اختصاصی برای این تنوع فعال است.'
+                : 'این رنگ از تخفیف مشترک حراج استفاده می‌کند.';
+        }
+
+        function updateMaxVisibility() {
+            max.style.display =
+                type.value === 'percent' ? '' : 'none';
+        }
+
+        function saveOverride() {
+            const rawValue = getRawNumber(value.value);
+            const rawMax = getRawNumber(max.value);
+
+            value.value = formatNumber(rawValue);
+            max.value = formatNumber(rawMax);
+
+            const id = String(variant.id);
+
+            if (!rawValue) {
+                state.variantOverrides.delete(id);
+            } else {
+                let numericValue = Number(rawValue);
+
+                if (type.value === 'percent' && numericValue > 100) {
+                    numericValue = 100;
+                    value.value = '100';
+                }
+
+                state.variantOverrides.set(id, {
+                    type: type.value,
+                    value: numericValue,
+                    max: type.value === 'percent' && rawMax
+                        ? Number(rawMax)
+                        : null
+                });
             }
 
-            state.variantOverrides.set(id, {
-                type: type.value,
-                value: numericValue,
-                max: type.value === 'percent' && rawMax
-                    ? Number(rawMax)
-                    : null
-            });
+            // فقط قیمت و وضعیت همین تنوع به‌روزرسانی می‌شود
+            // تا هنگام تایپ، فیلد از بین نرود.
+            updateVariantDisplay();
         }
 
-        // فقط قیمت و وضعیت همین تنوع به‌روزرسانی می‌شود
-        // تا هنگام تایپ، فیلد از بین نرود.
-        updateVariantDisplay();
-    }
+        type.addEventListener('change', () => {
+            if (type.value === 'fixed') {
+                max.value = '';
+            }
 
-    type.addEventListener('change', () => {
-        if (type.value === 'fixed') {
-            max.value = '';
-        }
+            updateMaxVisibility();
+            updateDiscountUnit();
+            saveOverride();
+        });
+
+        value.addEventListener('input', saveOverride);
+        max.addEventListener('input', saveOverride);
 
         updateMaxVisibility();
-        saveOverride();
-    });
+        updateVariantDisplay();
 
-    value.addEventListener('input', saveOverride);
-    max.addEventListener('input', saveOverride);
+        controls.append(
+            label,
+            type,
+            valueWrapper,
+            max
+        );
 
-    updateMaxVisibility();
-    updateVariantDisplay();
+        box.append(
+            header,
+            controls,
+            status
+        );
 
-    controls.append(
-        label,
-        type,
-        value,
-        max
-    );
-
-    box.append(
-        header,
-        controls,
-        status
-    );
-
-    return box;
-}
+        return box;
+    }
 
 
     // --------------------------------------------------
@@ -1093,7 +1139,7 @@ function createVariantRow(product, variant) {
     // --------------------------------------------------
 
     function validateForm() {
-       
+
 
         return true;
     }

@@ -12,7 +12,7 @@
         <div class="campaign-page-header">
             <div>
                 <h1>ایجاد حراج جدید</h1>
-                <p>محصولات موردنظر و شرایط حراج را مشخص کنید.</p>
+                {{-- <p>محصولات موردنظر و شرایط حراج را مشخص کنید.</p> --}}
             </div>
 
             <a href="{{ route('admin.discount-campaigns.index') }}" class="btn btn-outline-secondary">
@@ -202,60 +202,11 @@
                         </div>
                     </section>
 
+
                     {{-- انتخاب محصولات --}}
                     <section class="campaign-card campaign-products-card">
 
-                        <div class="campaign-card-header">
-                            <div class="campaign-card-heading">
-                                <span class="campaign-card-icon">
-                                    <i class="bi bi-box-seam"></i>
-                                </span>
-                                <div>
-                                    <h2>انتخاب محصولات</h2>
-                                    <p>محصولات و دسته‌بندی‌های مشمول حراج را انتخاب کنید.</p>
-                                </div>
-                            </div>
-                        </div>
-
                         <div class="campaign-card-body">
-
-                            <div class="campaign-top-selection-row">
-                                <div class="campaign-search-wrapper">
-                                    <label for="campaign-search">جستجوی محصول</label>
-
-                                    <div class="campaign-search-box">
-                                        <i class="bi bi-search"></i>
-
-                                        <input type="text" id="campaign-search"
-                                            placeholder="نام محصول را وارد کنید..." autocomplete="off">
-
-                                        <button type="button" id="campaign-search-clear" class="campaign-search-clear">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                    </div>
-
-                                    <div id="campaign-search-dropdown" class="campaign-search-dropdown">
-                                        <div id="campaign-category-suggestions"></div>
-                                        <div id="campaign-product-suggestions"></div>
-                                    </div>
-                                </div>
-
-                                <div class="campaign-category-browser">
-                                    <button type="button" id="campaign-category-toggle"
-                                        class="campaign-category-toggle">
-                                        <i class="bi bi-grid"></i>
-                                        انتخاب دسته‌بندی
-                                    </button>
-                                </div>
-
-                            </div>
-
-
-
-
-
-
-
 
                             @error('categories')
                                 <div class="alert alert-danger mt-3 mb-0">
@@ -271,15 +222,7 @@
 
                             <div id="campaign-product-selection-area">
 
-                                <div class="campaign-selected-toolbar">
-                                    <div>
-                                        <strong>محصولات انتخاب‌شده</strong>
-                                        <span id="campaign-selected-count">۰ محصول</span>
-                                    </div>
-
-
-                                </div>
-
+                                {{-- خلاصه حراج --}}
                                 <div class="campaign-preview-summary">
 
                                     <div class="campaign-preview-summary-header">
@@ -292,7 +235,9 @@
                                         <div class="campaign-preview-categories">
                                             <span class="campaign-summary-label">دسته‌بندی‌های انتخاب‌شده</span>
                                             <div id="campaign-selected-categories">
-                                                <span class="campaign-summary-empty">هنوز دسته‌بندی انتخاب نشده است</span>
+                                                <span class="campaign-summary-empty">
+                                                    هنوز دسته‌بندی انتخاب نشده است
+                                                </span>
                                             </div>
                                         </div>
 
@@ -303,31 +248,79 @@
 
                                         <div class="campaign-preview-dates">
                                             <span class="campaign-summary-label">بازه زمانی حراج</span>
-                                            <strong id="campaign-summary-dates">تاریخ شروع تا تاریخ پایان</strong>
+                                            <strong id="campaign-summary-dates">
+                                                تاریخ شروع تا تاریخ پایان
+                                            </strong>
                                         </div>
 
                                     </div>
                                 </div>
 
+                                {{-- پیش‌نمایش محصولات --}}
                                 <div class="campaign-products-preview">
 
+                                    {{-- هدر پیش‌نمایش + انتخاب محصولات + جستجو --}}
                                     <div class="campaign-products-preview-header">
-                                        <div>
-                                            <strong>پیش‌نمایش محصولات</strong>
-                                            <p>محصولات و تنوع‌های مشمول حراج</p>
+
+                                        <div class="campaign-products-header-right">
+
+
+
+                                            <div class="campaign-products-selection-title">
+                                                <strong>انتخاب محصولات</strong>
+                                                <p>محصولات و رنگ‌های مشمول حراج را انتخاب کنید.</p>
+                                            </div>
+
                                         </div>
 
-                                        <span id="campaign-preview-product-count">۰ محصول</span>
+                                        <div class="campaign-products-header-left">
+
+                                            <div class="campaign-search-wrapper">
+
+                                                {{-- <label for="campaign-search">جستجوی محصول</label> --}}
+
+                                                <div class="campaign-search-box">
+                                                    <i class="bi bi-search"></i>
+
+                                                    <input type="text" id="campaign-search"
+                                                        placeholder="نام محصول را وارد کنید..." autocomplete="off">
+
+                                                    <button type="button" id="campaign-search-clear"
+                                                        class="campaign-search-clear">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div id="campaign-search-dropdown" class="campaign-search-dropdown">
+                                                    <div id="campaign-category-suggestions"></div>
+                                                    <div id="campaign-product-suggestions"></div>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="campaign-category-browser">
+                                                <button type="button" id="campaign-category-toggle"
+                                                    class="campaign-category-toggle">
+                                                    <i class="bi bi-grid"></i>
+                                                    انتخاب دسته‌بندی
+                                                </button>
+                                            </div>
+
+                                        </div>
+
                                     </div>
 
+                                    {{-- جدول محصولات --}}
                                     <div class="campaign-products-preview-table-wrapper">
+
                                         <table class="campaign-products-preview-table">
+
                                             <thead>
                                                 <tr>
                                                     <th>نام محصول</th>
-                                                    <th>تعداد تنوع</th>
+                                                    <th>تعداد رنگ</th>
                                                     <th>تخفیف</th>
-                                                    <th>مشاهده تنوع‌ها</th>
+                                                    <th>مشاهده رنگ‌ها</th>
                                                 </tr>
                                             </thead>
 
@@ -338,23 +331,18 @@
                                                     </td>
                                                 </tr>
                                             </tbody>
+
                                         </table>
+
                                     </div>
 
                                 </div>
 
                                 <div id="campaign-selected-list" class="campaign-selected-list"></div>
 
-                                <div id="campaign-selected-empty" class="campaign-empty-state">
-                                    <i class="bi bi-basket"></i>
-                                    <strong>هنوز محصولی انتخاب نشده است</strong>
-                                    <p>از جستجو یا دسته‌بندی‌ها محصولات موردنظر را انتخاب کنید.</p>
-                                </div>
 
-                                <div class="campaign-exclusion-hint">
-                                    <i class="bi bi-info-circle"></i>
-                                    محصولات انتخاب‌شده در این بخش مشمول حراج خواهند شد.
-                                </div>
+
+
 
                                 @if ($errors->has('products'))
                                     <div id="campaign-products-error" class="campaign-products-error">
@@ -366,24 +354,33 @@
                             </div>
 
                         </div>
+
                     </section>
+
 
 
 
                 </main>
             </div>
 
-            {{-- دکمه پایانی فرم --}}
-            <div class="campaign-bottom-bar">
-                <div id="campaign-validation-message"></div>
+       {{-- دکمه‌های پایانی فرم --}}
 
-                <div class="campaign-bottom-actions">
-                    <button type="button" id="campaign-activate" class="btn btn-success">
-                        <i class="bi bi-check-circle"></i>
-                        ایجاد و فعال‌سازی حراج
-                    </button>
-                </div>
-            </div>
+<div id="campaign-validation-message"></div>
+
+<div class="campaign-bottom-actions">
+
+    <a href="{{ route('admin.discount-campaigns.index') }}"
+       class="campaign-cancel-button">
+        <i class="bi bi-x-circle"></i>
+        انصراف
+    </a>
+
+    <button type="button" id="campaign-activate" class="campaign-submit-button">
+        <i class="bi bi-check-circle"></i>
+        ایجاد و فعال‌سازی حراج
+    </button>
+
+</div>
 
         </form>
 
