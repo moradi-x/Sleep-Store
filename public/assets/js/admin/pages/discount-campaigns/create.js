@@ -1,892 +1,1342 @@
 
-(() => {
+(function () {
     'use strict';
 
-    const $ = (selector, parent = document) =>
-        parent.querySelector(selector);
+    const el = {
+        form: document.getElementById('campaign-create-form'),
 
-    const $$ = (selector, parent = document) =>
-        [...parent.querySelectorAll(selector)];
+        startDate: document.getElementById('campaign-start-date'),
+        endDate: document.getElementById('campaign-end-date'),
+        startHidden: document.getElementById('campaign-starts-at'),
+        endHidden: document.getElementById('campaign-ends-at'),
+        duration: document.getElementById('campaign-duration-value'),
+
+        discountType: document.getElementById('campaign-discount-type'),
+        discountValue: document.getElementById('campaign-discount-value'),
+        discountSuffix: document.getElementById('campaign-discount-suffix'),
+        maxDiscount: document.getElementById('campaign-max-discount'),
+
+        activate: document.getElementById('campaign-activate'),
+
+        search: document.getElementById('campaign-search'),
+        searchClear: document.getElementById('campaign-search-clear'),
+        searchDropdown: document.getElementById('campaign-search-dropdown'),
+        productSuggestions: document.getElementById('campaign-product-suggestions'),
+
+        selectedCount: document.getElementById('campaign-selected-count'),
+        clearSelection: document.getElementById('campaign-clear-selection'),
+        warningFilter: document.getElementById('campaign-warning-filter'),
+
+        categoryModal: document.getElementById('campaign-category-modal'),
+        categoryToggle: document.getElementById('campaign-category-toggle'),
+        categoryConfirm: document.getElementById('campaign-category-confirm'),
+        categoryList: document.getElementById('campaign-category-list'),
+
+        selectedCategories: document.getElementById('campaign-selected-categories'),
+        summaryDiscount: document.getElementById('campaign-summary-discount'),
+        summaryDates: document.getElementById('campaign-summary-dates'),
+
+        previewCount: document.getElementById('campaign-preview-product-count'),
+        previewBody: document.getElementById('campaign-preview-products-body'),
+
+        selectedList: document.getElementById('campaign-selected-list'),
+        selectedEmpty: document.getElementById('campaign-selected-empty'),
+        validationMessage: document.getElementById('campaign-validation-message')
+    };
 
     const state = {
-        selectedProducts: new Set(),
+        products: Array.isArray(window.campaignProducts)
+            ? window.campaignProducts
+            : [],
+
+        categories: Array.isArray(window.campaignCategories)
+            ? window.campaignCategories
+            : [],
+
+        // انتخاب دستی محصولات
+        manualProducts: new Set(),
+
+        // انتخاب دسته‌بندی‌ها
         selectedCategories: new Set(),
-        products: [],
-        categories: [],
-        allProducts: false,
-        warningOnly: false,
-        activeModal: null,
+
+        // محصولاتی که مدیر از پیش‌نمایش حذف کرده است
+        excludedProducts: new Set(),
+
+        // تنوع‌هایی که مدیر برای آن‌ها تخفیف اختصاصی تنظیم کرده
+        variantOverrides: new Map(),
+
+        expandedProducts: new Set()
     };
 
-    const el = {
-        categoryToggle: $('#campaign-category-toggle'),
-        title: $('#campaign-title'),
-        discountType: $('#campaign-discount-type'),
-        discountValue: $('#campaign-discount-value'),
-        discountSuffix: $('#campaign-discount-suffix'),
-        maxDiscount: $('#campaign-max-discount'),
-
-        startDate: $('#campaign-start-date'),
-        startTime: $('#campaign-start-time'),
-        endDate: $('#campaign-end-date'),
-        endTime: $('#campaign-end-time'),
-        dateError: $('#campaign-date-error'),
-        duration: $('#campaign-duration-value'),
-
-        description: $('#campaign-description'),
-        banner: $('#campaign-banner'),
-
-        allProducts: $('#campaign-all-products'),
-        search: $('#campaign-search'),
-        searchClear: $('#campaign-search-clear'),
-        searchDropdown: $('#campaign-search-dropdown'),
-        categorySuggestions: $('#campaign-category-suggestions'),
-        productSuggestions: $('#campaign-product-suggestions'),
-
-        categoryList: $('.campaign-category-list'),
-        selectedList: $('#campaign-selected-list'),
-        selectedEmpty: $('#campaign-selected-empty'),
-        warningFilter: $('#campaign-warning-filter'),
-
-        checkTitle: $('#campaign-check-title'),
-        checkDiscount: $('#campaign-check-discount'),
-        checkSchedule: $('#campaign-check-schedule'),
-        checkProducts: $('#campaign-check-products'),
-
-        summaryProducts: $('#campaign-summary-products'),
-        summaryVariants: $('#campaign-summary-variants'),
-        summaryWarnings: $('#campaign-summary-warnings'),
-
-        validationMessage: $('#campaign-validation-message'),
-        saveDraft: $('#campaign-save-draft'),
-        activate: $('#campaign-activate'),
-
-        activateModal: $('#campaign-activate-modal'),
-        deleteModal: $('#campaign-delete-modal'),
-        confirmActivate: $('#campaign-confirm-activate'),
-        confirmDelete: $('#campaign-confirm-delete'),
-    };
-
-    // دریافت اطلاعات از Blade
-    const productsData = window.campaignProducts || [];
-    const categoriesData = window.campaignCategories || [];
-
-    state.products = Array.isArray(productsData) ? productsData : [];
-
-    // تبدیل دسته‌بندی‌های تو در تو به آرایه قابل جستجو
-    function flattenCategories(categories, parentId = null) {
-        const result = [];
-
-        categories.forEach(category => {
-            const item = {
-                ...category,
-                parent_id: category.parent_id ?? parentId,
-            };
-
-            result.push(item);
-
-            if (Array.isArray(category.children)) {
-                result.push(
-                    ...flattenCategories(category.children, item.id)
-                );
-            }
-        });
-
-        return result;
-    }
-
-    state.categories = flattenCategories(
-        Array.isArray(categoriesData) ? categoriesData : []
-    );
-
-    const numberFormat = new Intl.NumberFormat('fa-IR');
+    // --------------------------------------------------
+    // ابزارهای عمومی
+    // --------------------------------------------------
 
     function toEnglishDigits(value) {
         return String(value ?? '')
-            .replace(/[۰-۹]/g, digit =>
-                String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
-            )
-            .replace(/[٠-٩]/g, digit =>
-                String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
-            );
+            .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+            .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
     }
 
-    function number(value) {
-        const parsed = Number(toEnglishDigits(value));
-        return Number.isFinite(parsed) ? parsed : 0;
+    function getRawNumber(value) {
+        return toEnglishDigits(value).replace(/[^\d]/g, '');
     }
 
-    function showToast(message, type = 'success') {
-        const container = $('.campaign-toast-container');
+    function formatNumber(value) {
+        const number = String(value ?? '');
 
-        if (!container) {
-            console.info(message);
-            return;
-        }
-
-        const toast = document.createElement('div');
-        toast.className = `campaign-toast campaign-toast-${type}`;
-        toast.textContent = message;
-
-        container.appendChild(toast);
-
-        setTimeout(() => toast.remove(), 3500);
+        return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
-    function setText(element, value) {
-        if (element) element.textContent = value;
-    }
-
-    function normalizeText(value) {
-        return String(value ?? '')
-            .toLocaleLowerCase('fa')
-            .replace(/ي/g, 'ی')
-            .replace(/ك/g, 'ک')
-            .trim();
+    function formatMoney(value) {
+        return new Intl.NumberFormat('fa-IR').format(
+            Math.max(0, Math.round(Number(value) || 0))
+        );
     }
 
     function getProductId(product) {
-        return String(product.id ?? product.product_id ?? '');
+        return String(product.id);
     }
 
-    function getProductName(product) {
-        return String(
-            product.name ??
-            product.title ??
-            'محصول بدون نام'
+    function findProduct(id) {
+        return state.products.find(
+            product => getProductId(product) === String(id)
         );
     }
 
-    function getCategoryId(category) {
-        return String(category.id ?? category.category_id ?? '');
-    }
+    function getSelectedProductIds() {
+        const ids = new Set(state.manualProducts);
 
-    function getCategoryName(category) {
-        return String(
-            category.name ??
-            category.title ??
-            'دسته‌بندی'
-        );
-    }
+        state.selectedCategories.forEach(categoryId => {
+            getCategoryTreeIds(categoryId).forEach(id => {
+                state.products.forEach(product => {
+                    if (String(product.category_id) === id) {
+                        const productId = getProductId(product);
 
-    function getProductCategoryId(product) {
-        return String(
-            product.category_id ??
-            product.category?.id ??
-            ''
-        );
-    }
-
-    function isProductSelected(product) {
-        return state.selectedProducts.has(getProductId(product));
-    }
-
-    function isCategorySelected(category) {
-        return state.selectedCategories.has(getCategoryId(category));
-    }
-
-    // پیدا کردن تمام زیرمجموعه‌های یک دسته‌بندی
-    function getDescendantCategoryIds(categoryId) {
-        const result = new Set([String(categoryId)]);
-        let changed = true;
-
-        while (changed) {
-            changed = false;
-
-            state.categories.forEach(category => {
-                const parentId = String(category.parent_id ?? '');
-                const id = getCategoryId(category);
-
-                if (
-                    result.has(parentId) &&
-                    !result.has(id)
-                ) {
-                    result.add(id);
-                    changed = true;
-                }
+                        if (!state.excludedProducts.has(productId)) {
+                            ids.add(productId);
+                        }
+                    }
+                });
             });
-        }
-
-        return result;
-    }
-
-    // فقط وضعیت انتخاب را تغییر می‌دهد؛ HTML قبلی پاک نمی‌شود
-    function renderCategories() {
-        if (!el.categoryList) return;
-
-        $$('.campaign-category-checkbox', el.categoryList)
-            .forEach(checkbox => {
-                const id = String(
-                    checkbox.dataset.categoryId || checkbox.value
-                );
-
-                const selected = state.selectedCategories.has(id);
-
-                checkbox.checked = selected;
-
-                const item = checkbox.closest(
-                    '.campaign-category-item'
-                );
-
-                if (item) {
-                    item.classList.toggle('is-selected', selected);
-                }
-
-                const label = checkbox.closest('label');
-
-                if (label) {
-                    label.classList.toggle('is-selected', selected);
-                }
-            });
-    }
-
-   function toggleCategoryMenu() {
-    const modalElement = $('#campaign-category-modal');
-
-    if (!modalElement) return;
-
-    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-    modal.show();
-}
-
-    function renderSelectedProducts() {
-        if (!el.selectedList) return;
-
-        el.selectedList.innerHTML = '';
-
-        let selected = state.products.filter(isProductSelected);
-
-        if (state.warningOnly) {
-            selected = selected.filter(product => product.has_warning);
-        }
-
-        if (el.selectedEmpty) {
-            el.selectedEmpty.hidden = selected.length > 0;
-        }
-
-        selected.forEach(product => {
-            const row = document.createElement('div');
-            row.className = 'campaign-selected-item';
-
-            const name = document.createElement('span');
-            name.className = 'campaign-selected-name';
-            name.textContent = getProductName(product);
-
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'campaign-remove-product';
-            remove.textContent = 'حذف';
-
-            remove.addEventListener('click', () => {
-                state.selectedProducts.delete(getProductId(product));
-
-                renderSelectedProducts();
-                updateSummary();
-            });
-
-            row.append(name, remove);
-            el.selectedList.appendChild(row);
         });
+
+        return [...ids].filter(id => findProduct(id));
     }
 
-    // جستجوی محصولات و دسته‌بندی‌ها
-    function renderSuggestions() {
-        if (!el.searchDropdown || !el.search) return;
+    function getCategoryTreeIds(categoryId) {
+        const ids = new Set([String(categoryId)]);
 
-        const query = normalizeText(el.search.value);
+        const category = state.categories.find(
+            item => String(item.id) === String(categoryId)
+        );
 
-        if (!query) {
-            el.searchDropdown.hidden = true;
+        if (category?.children) {
+            category.children.forEach(child => {
+                ids.add(String(child.id));
+            });
+        }
 
-            if (el.productSuggestions) {
-                el.productSuggestions.innerHTML = '';
+        return ids;
+    }
+
+    function getCategoryName(id) {
+        for (const category of state.categories) {
+            if (String(category.id) === String(id)) {
+                return category.name;
             }
 
-            if (el.categorySuggestions) {
-                el.categorySuggestions.innerHTML = '';
+            const child = category.children?.find(
+                item => String(item.id) === String(id)
+            );
+
+            if (child) return child.name;
+        }
+
+        return '';
+    }
+
+    function getProductVariants(product) {
+        return Array.isArray(product.variants)
+            ? product.variants
+            : [];
+    }
+
+    // --------------------------------------------------
+    // محاسبه تخفیف
+    // --------------------------------------------------
+
+    function calculateDiscount(price, type, value, maxDiscount = null) {
+        price = Number(price) || 0;
+        value = Number(value) || 0;
+
+        if (price <= 0 || value <= 0) return 0;
+
+        let discount = 0;
+
+        if (type === 'percent') {
+            discount = Math.round(price * value / 100);
+
+            if (maxDiscount !== null && maxDiscount !== '') {
+                discount = Math.min(
+                    discount,
+                    Number(maxDiscount) || 0
+                );
+            }
+        } else {
+            discount = value;
+        }
+
+        return Math.min(price, Math.max(0, discount));
+    }
+
+    function getCommonDiscount() {
+        return {
+            type: el.discountType?.value || 'percent',
+            value: Number(getRawNumber(el.discountValue?.value || '')) || 0,
+            max: el.discountType?.value === 'percent'
+                ? Number(getRawNumber(el.maxDiscount?.value || '')) || null
+                : null
+        };
+    }
+
+    function getVariantOverride(variantId) {
+        return state.variantOverrides.get(String(variantId)) || null;
+    }
+
+    function getEffectiveDiscount(product, variant) {
+        const override = getVariantOverride(variant.id);
+
+        if (override) {
+            return override;
+        }
+
+        return getCommonDiscount();
+    }
+
+    function getVariantFinalPrice(product, variant) {
+        const price = Number(variant.price) || 0;
+        const discount = getEffectiveDiscount(product, variant);
+
+        const amount = calculateDiscount(
+            price,
+            discount.type,
+            discount.value,
+            discount.max
+        );
+
+        return {
+            price,
+            discount: amount,
+            finalPrice: Math.max(0, price - amount)
+        };
+    }
+
+    // --------------------------------------------------
+    // مدیریت تخفیف مشترک
+    // --------------------------------------------------
+
+    function handleDiscountValueInput() {
+        if (!el.discountValue) return;
+
+        let value = getRawNumber(el.discountValue.value);
+
+        value = value.replace(/^0+(?=\d)/, '');
+
+        if (el.discountType?.value === 'percent' && value) {
+            value = String(Math.min(Number(value), 100));
+        }
+
+        el.discountValue.value = formatNumber(value);
+
+        renderPreview();
+        updateSummary();
+    }
+
+    function handleMaxDiscountInput() {
+        if (!el.maxDiscount) return;
+
+        const value = getRawNumber(el.maxDiscount.value);
+
+        el.maxDiscount.value = formatNumber(value);
+
+        renderPreview();
+        updateSummary();
+    }
+
+    function updateDiscountType() {
+        const isFixed = el.discountType?.value === 'fixed';
+
+        if (el.discountSuffix) {
+            el.discountSuffix.textContent = isFixed ? 'تومان' : '٪';
+        }
+
+        const wrapper = el.maxDiscount?.closest(
+            '.campaign-max-discount-field'
+        );
+
+        if (wrapper) {
+            wrapper.style.display = isFixed ? 'none' : '';
+        }
+
+        if (isFixed && el.maxDiscount) {
+            el.maxDiscount.value = '';
+        }
+
+        handleDiscountValueInput();
+    }
+
+    // --------------------------------------------------
+    // تاریخ و زمان
+    // --------------------------------------------------
+
+    function formatDateTime(date) {
+        const pad = number => String(number).padStart(2, '0');
+
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
+    }
+
+    function toJalali(date) {
+        const formatter = new Intl.DateTimeFormat(
+            'en-u-ca-persian-nu-latn',
+            {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }
+        );
+
+        const values = {};
+
+        formatter.formatToParts(date).forEach(part => {
+            if (part.type !== 'literal') {
+                values[part.type] = part.value;
+            }
+        });
+
+        return `${values.year}/${values.month}/${values.day}`;
+    }
+
+    function parseDate(value) {
+        if (!value) return null;
+
+        const parts = value.trim().split(/\s+/);
+        const dateParts = parts[0].split('-').map(Number);
+        const timeParts = (parts[1] || '00:00').split(':').map(Number);
+
+        if (dateParts.length !== 3) return null;
+
+        const date = new Date(
+            dateParts[0],
+            dateParts[1] - 1,
+            dateParts[2],
+            timeParts[0] || 0,
+            timeParts[1] || 0,
+            timeParts[2] || 0
+        );
+
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    function updateDuration(start, end) {
+        if (!el.duration) return false;
+
+        if (end <= start) {
+            el.duration.textContent =
+                'تاریخ پایان باید بعد از تاریخ شروع باشد';
+
+            el.duration.style.color = '#dc3545';
+
+            return false;
+        }
+
+        const totalMinutes = Math.floor(
+            (end.getTime() - start.getTime()) / 60000
+        );
+
+        const days = Math.floor(totalMinutes / 1440);
+        const hours = Math.floor((totalMinutes % 1440) / 60);
+        const minutes = totalMinutes % 60;
+
+        el.duration.textContent =
+            `${days} روز و ${hours} ساعت و ${minutes} دقیقه`;
+
+        el.duration.style.color = '';
+
+        return true;
+    }
+
+    function updateDurationFromInputs() {
+        const start = parseDate(el.startHidden?.value);
+        const end = parseDate(el.endHidden?.value);
+
+        if (!start || !end) {
+            if (el.duration) {
+                el.duration.textContent = 'محاسبه نشده';
             }
 
             return;
         }
 
-        const products = state.products.filter(product =>
-            normalizeText(getProductName(product)).includes(query)
-        ).slice(0, 8);
-
-        const categories = state.categories.filter(category =>
-            normalizeText(getCategoryName(category)).includes(query)
-        ).slice(0, 8);
-
-        if (el.productSuggestions) {
-            el.productSuggestions.innerHTML = '';
-
-            products.forEach(product => {
-                const button = document.createElement('button');
-
-                button.type = 'button';
-                button.textContent = getProductName(product);
-                button.disabled = isProductSelected(product);
-
-                button.addEventListener('click', () => {
-                    state.selectedProducts.add(getProductId(product));
-
-                    el.search.value = '';
-                    el.searchDropdown.hidden = true;
-
-                    renderSelectedProducts();
-                    updateSummary();
-                });
-
-                el.productSuggestions.appendChild(button);
-            });
-        }
-
-        if (el.categorySuggestions) {
-            el.categorySuggestions.innerHTML = '';
-
-            categories.forEach(category => {
-                const button = document.createElement('button');
-
-                button.type = 'button';
-                button.textContent = getCategoryName(category);
-
-                button.addEventListener('click', () => {
-                    toggleCategory(category);
-
-                    el.search.value = '';
-                    el.searchDropdown.hidden = true;
-                });
-
-                el.categorySuggestions.appendChild(button);
-            });
-        }
-
-        el.searchDropdown.hidden =
-            products.length === 0 && categories.length === 0;
-
-        if (el.searchDropdown.hidden) {
-            const empty = document.createElement('div');
-            empty.className = 'campaign-search-empty';
-            empty.textContent = 'موردی پیدا نشد';
-
-            el.searchDropdown.appendChild(empty);
-            el.searchDropdown.hidden = false;
-        }
-    }
-
-    // انتخاب یا لغو انتخاب دسته‌بندی
-    function toggleCategory(category) {
-        const id = getCategoryId(category);
-        const descendants = getDescendantCategoryIds(id);
-
-        if (state.selectedCategories.has(id)) {
-            descendants.forEach(categoryId => {
-                state.selectedCategories.delete(categoryId);
-            });
-        } else {
-            descendants.forEach(categoryId => {
-                state.selectedCategories.add(categoryId);
-            });
-        }
-
-        syncProductsFromCategories();
-
-        renderCategories();
-        renderSelectedProducts();
+        updateDuration(start, end);
         updateSummary();
     }
 
-    function syncProductsFromCategories() {
-        const categoryIds = new Set();
-
-        state.selectedCategories.forEach(id => {
-            getDescendantCategoryIds(id).forEach(childId => {
-                categoryIds.add(childId);
-            });
-        });
-
-        state.products.forEach(product => {
-            const productId = getProductId(product);
-            const categoryId = getProductCategoryId(product);
-
-            if (categoryIds.has(categoryId)) {
-                state.selectedProducts.add(productId);
-            } else if (state.selectedCategories.size === 0) {
-                state.selectedProducts.delete(productId);
-            }
-        });
-    }
-
-    function updateSummary() {
-        const selectedCount = state.selectedProducts.size;
-
-        setText(
-            el.summaryProducts,
-            numberFormat.format(
-                state.allProducts ? state.products.length : selectedCount
-            )
-        );
-
-        const variantCount = state.products
-            .filter(isProductSelected)
-            .reduce((total, product) => {
-                return total + (product.variants?.length || 0);
-            }, 0);
-
-        setText(el.summaryVariants, numberFormat.format(variantCount));
-        setText(el.summaryWarnings, '۰');
-
-        setText(
-            $('#campaign-selected-count'),
-            numberFormat.format(
-                state.allProducts ? state.products.length : selectedCount
-            ) + ' محصول'
-        );
-
-        updateChecklist();
-    }
-
-    function updateChecklist() {
-        const titleValid = !!el.title?.value.trim();
-
-        const discountValid =
-            number(el.discountValue?.value) > 0 &&
-            (
-                el.discountType?.value !== 'percent' ||
-                number(el.discountValue?.value) <= 100
-            );
-
-        const scheduleValid = validateSchedule(false);
-
-        const productsValid =
-            state.allProducts ||
-            state.selectedProducts.size > 0 ||
-            state.selectedCategories.size > 0;
-
-        const checks = [
-            [el.checkTitle, titleValid],
-            [el.checkDiscount, discountValid],
-            [el.checkSchedule, scheduleValid],
-            [el.checkProducts, productsValid],
-        ];
-
-        checks.forEach(([element, valid]) => {
-            if (!element) return;
-
-            element.classList.toggle('is-complete', valid);
-            element.classList.toggle('is-pending', !valid);
-        });
-    }
-
-    function updateDiscountType() {
-        const isPercent = el.discountType?.value === 'percent';
-
-        setText(el.discountSuffix, isPercent ? '٪' : 'تومان');
-
-        if (el.discountValue) {
-            el.discountValue.max = isPercent ? '100' : '';
-        }
-
-        const maxField = $('.campaign-max-discount-field');
-
-        if (maxField) {
-            maxField.hidden = !isPercent;
-        }
-
-        updateChecklist();
-    }
-
-    function parseDate(value) {
-        const normalized = toEnglishDigits(value);
-
-        const match = normalized.match(
-            /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/
-        );
-
-        if (!match) return null;
-
-        const [, year, month, day] = match;
-
-        if (typeof window.jalaali !== 'undefined') {
-            const date = window.jalaali.toGregorian(
-                Number(year),
-                Number(month),
-                Number(day)
-            );
-
-            return new Date(date.gy, date.gm - 1, date.gd);
-        }
-
-        return null;
-    }
-
-    function combineDateTime(dateValue, timeValue) {
-        const date = parseDate(dateValue);
-
-        if (!date) return null;
-
-        const [hours, minutes] = (timeValue || '00:00').split(':');
-
-        date.setHours(Number(hours), Number(minutes), 0, 0);
-
-        return date;
-    }
-
-    function validateSchedule(showError = true) {
-        const start = combineDateTime(
-            el.startDate?.value,
-            el.startTime?.value
-        );
-
-        const end = combineDateTime(
-            el.endDate?.value,
-            el.endTime?.value
-        );
-
-        const valid = !!start && !!end && end > start;
-
-        if (el.dateError) {
-            el.dateError.hidden = valid || !showError;
-
-            if (!valid && showError) {
-                el.dateError.textContent =
-                    'تاریخ و ساعت پایان باید بعد از شروع باشد.';
-            }
-        }
-
-        if (el.duration) {
-            if (valid) {
-                const hours = Math.ceil(
-                    (end.getTime() - start.getTime()) / 3600000
-                );
-
-                el.duration.textContent =
-                    numberFormat.format(hours) + ' ساعت';
-            } else {
-                el.duration.textContent = '—';
-            }
-        }
-
-        return valid;
-    }
-
-    function toJalali(date) {
-        if (typeof window.jalaali === 'undefined') return '';
-
-        const result = window.jalaali.toJalaali(date);
-
-        return [
-            result.jy,
-            String(result.jm).padStart(2, '0'),
-            String(result.jd).padStart(2, '0'),
-        ].join('/');
-    }
-
     function setSchedule(start, end) {
-        if (el.startDate) el.startDate.value = toJalali(start);
+        const pad = number => String(number).padStart(2, '0');
 
-        if (el.startTime) {
-            el.startTime.value =
-                `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`;
+        function setDate(input, hidden, date) {
+            if (!input) return;
+
+            input.value =
+                `${toJalali(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+            if (hidden) {
+                hidden.value = formatDateTime(date);
+            }
+
+            input.dispatchEvent(new Event('change', {
+                bubbles: true
+            }));
         }
 
-        if (el.endDate) el.endDate.value = toJalali(end);
+        setDate(el.startDate, el.startHidden, start);
+        setDate(el.endDate, el.endHidden, end);
 
-        if (el.endTime) {
-            el.endTime.value =
-                `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
-        }
-
-        validateSchedule();
-        updateChecklist();
+        updateDuration(start, end);
+        updateSummary();
     }
 
     function handleShortcut(type) {
-        const now = new Date();
-        const start = new Date(now);
-        const end = new Date(now);
-
-        start.setMinutes(0, 0, 0);
+        const start = new Date();
+        const end = new Date(start);
 
         switch (type) {
             case 'tonight':
-                start.setHours(18);
                 end.setHours(23, 59, 0, 0);
                 break;
 
             case 'weekend': {
-                const daysUntilFriday = (5 - now.getDay() + 7) % 7;
+                const day = start.getDay();
+                const daysUntilThursday = (4 - day + 7) % 7;
 
-                start.setDate(now.getDate() + daysUntilFriday);
-                start.setHours(0, 0, 0, 0);
+                end.setDate(
+                    start.getDate() + daysUntilThursday + 1
+                );
 
-                end.setDate(start.getDate() + 1);
                 end.setHours(23, 59, 0, 0);
                 break;
             }
 
             case '7days':
                 end.setDate(end.getDate() + 7);
-                end.setHours(23, 59, 0, 0);
                 break;
 
             case '30days':
                 end.setDate(end.getDate() + 30);
-                end.setHours(23, 59, 0, 0);
                 break;
+
+            default:
+                return;
         }
 
         setSchedule(start, end);
+
+        document.querySelectorAll('.campaign-shortcuts button')
+            .forEach(button => {
+                button.classList.toggle(
+                    'is-active',
+                    button.dataset.shortcut === type
+                );
+            });
     }
 
-    function validateCampaign() {
-        const errors = [];
+    function restoreOldDates() {
+        function restore(input, value) {
+            const date = parseDate(value);
 
-        if (!el.title?.value.trim()) {
-            errors.push('عنوان حراج را وارد کنید.');
+            if (!input || !date) return;
+
+            const pad = number => String(number).padStart(2, '0');
+
+            input.value =
+                `${toJalali(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
         }
 
-        const discount = number(el.discountValue?.value);
-
-        if (discount <= 0) {
-            errors.push('مقدار تخفیف را وارد کنید.');
-        }
-
-        if (
-            el.discountType?.value === 'percent' &&
-            discount > 100
-        ) {
-            errors.push('درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد.');
-        }
-
-        if (!validateSchedule()) {
-            errors.push('زمان‌بندی حراج معتبر نیست.');
-        }
-
-        if (
-            !state.allProducts &&
-            state.selectedProducts.size === 0 &&
-            state.selectedCategories.size === 0
-        ) {
-            errors.push('حداقل یک محصول یا دسته‌بندی انتخاب کنید.');
-        }
-
-        if (el.validationMessage) {
-            el.validationMessage.textContent = errors.join(' ');
-        }
-
-        return errors;
+        restore(el.startDate, el.startHidden?.value);
+        restore(el.endDate, el.endHidden?.value);
     }
 
-    function openModal(modal) {
-        if (!modal) return;
-
-        modal.hidden = false;
-        modal.classList.add('is-open');
-        state.activeModal = modal;
-    }
-
-    function closeModal(modal) {
-        if (!modal) return;
-
-        modal.hidden = true;
-        modal.classList.remove('is-open');
-
-        if (state.activeModal === modal) {
-            state.activeModal = null;
+    function initDatepicker() {
+        if (!window.jalaliDatepicker) {
+            console.error('JalaliDatepicker بارگذاری نشده است.');
+            return;
         }
+
+        window.jalaliDatepicker.startWatch({
+            date: true,
+            time: true,
+            hasSecond: false,
+            autoShow: true,
+            autoHide: true,
+            hideAfterChange: false,
+            hideAfterChangeWithTime: false,
+            persianDigits: true,
+            targetValueInput: 'attr',
+            targetValueType: 'attr',
+            separatorChars: {
+                date: '/',
+                between: ' ',
+                time: ':',
+                targetDate: '-',
+                targetBetween: ' ',
+                targetTime: ':'
+            }
+        });
     }
 
-    function collectPayload() {
-        return {
-            title: el.title?.value.trim() || '',
-            discount_type: el.discountType?.value || 'percent',
-            discount_value: number(el.discountValue?.value),
-            max_discount_amount: number(el.maxDiscount?.value) || null,
+    // --------------------------------------------------
+    // انتخاب محصولات
+    // --------------------------------------------------
 
-            starts_at: combineDateTime(
-                el.startDate?.value,
-                el.startTime?.value
-            ),
+    function addManualProduct(id) {
+        id = String(id);
 
-            ends_at: combineDateTime(
-                el.endDate?.value,
-                el.endTime?.value
-            ),
+        state.manualProducts.add(id);
+        state.excludedProducts.delete(id);
 
-            description: el.description?.value || '',
-
-            all_products: state.allProducts,
-            products: [...state.selectedProducts],
-            categories: [...state.selectedCategories],
-        };
+        renderPreview();
     }
 
-    function bindEvents() {
-        // باز و بسته کردن منوی دسته‌بندی
-        el.categoryToggle?.addEventListener('click', toggleCategoryMenu);
+    function removeProduct(id) {
+        id = String(id);
 
-        el.title?.addEventListener('input', updateChecklist);
+        state.manualProducts.delete(id);
 
-        el.discountType?.addEventListener('change', updateDiscountType);
+        const categoryProducts = getCategoryProductIds();
 
-        el.discountValue?.addEventListener('input', updateChecklist);
+        if (categoryProducts.has(id)) {
+            state.excludedProducts.add(id);
+        }
 
-        [
-            el.startDate,
-            el.startTime,
-            el.endDate,
-            el.endTime,
-        ].forEach(input => {
-            input?.addEventListener('change', () => {
-                validateSchedule();
-                updateChecklist();
+        renderPreview();
+    }
+
+    function getCategoryProductIds() {
+        const ids = new Set();
+
+        state.selectedCategories.forEach(categoryId => {
+            const categoryIds = getCategoryTreeIds(categoryId);
+
+            state.products.forEach(product => {
+                if (categoryIds.has(String(product.category_id))) {
+                    ids.add(getProductId(product));
+                }
             });
         });
 
-        // جستجو
+        return ids;
+    }
+
+    function clearSelection() {
+        state.manualProducts.clear();
+        state.selectedCategories.clear();
+        state.excludedProducts.clear();
+        state.variantOverrides.clear();
+        state.expandedProducts.clear();
+
+        el.categoryList?.querySelectorAll(
+            '.campaign-category-checkbox'
+        ).forEach(input => {
+            input.checked = false;
+        });
+
+        renderPreview();
+    }
+
+    // --------------------------------------------------
+    // جستجوی محصول
+    // --------------------------------------------------
+
+    function renderSuggestions() {
+        if (!el.searchDropdown || !el.productSuggestions) return;
+
+        const query = (el.search?.value || '')
+            .trim()
+            .toLowerCase();
+
+        el.productSuggestions.innerHTML = '';
+
+        if (!query) {
+            el.searchDropdown.classList.remove('show');
+            return;
+        }
+
+        const products = state.products.filter(product =>
+            String(product.name || '').toLowerCase().includes(query)
+        );
+
+        if (!products.length) {
+            const empty = document.createElement('div');
+
+            empty.className = 'campaign-suggestion-item';
+            empty.textContent = 'محصولی پیدا نشد';
+
+            el.productSuggestions.appendChild(empty);
+        }
+
+        products.forEach(product => {
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'campaign-suggestion-item';
+
+            const selected = getSelectedProductIds().includes(
+                getProductId(product)
+            );
+
+            button.textContent =
+                `${product.name}${selected ? ' (انتخاب شده)' : ''}`;
+
+            button.disabled = selected;
+
+            button.addEventListener('click', () => {
+                addManualProduct(getProductId(product));
+
+                el.search.value = '';
+                el.searchDropdown.classList.remove('show');
+            });
+
+            el.productSuggestions.appendChild(button);
+        });
+
+        el.searchDropdown.classList.add('show');
+    }
+
+    // --------------------------------------------------
+    // مودال دسته‌بندی
+    // --------------------------------------------------
+
+
+ 
+function openCategoryModal() {
+    if (!el.categoryModal) return;
+
+    el.categoryModal.classList.add('is-open');
+    el.categoryModal.setAttribute('aria-hidden', 'false');
+
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCategoryModal() {
+    if (!el.categoryModal) return;
+
+    el.categoryModal.classList.remove('is-open');
+    el.categoryModal.setAttribute('aria-hidden', 'true');
+
+    document.body.style.overflow = '';
+}
+
+
+    function setupCategoryModal() {
+        el.categoryList?.querySelectorAll(
+            '.campaign-category-checkbox'
+        ).forEach(checkbox => {
+            checkbox.checked = state.selectedCategories.has(
+                String(checkbox.value)
+            );
+
+            checkbox.addEventListener('change', () => {
+                const id = String(checkbox.value);
+
+                if (checkbox.checked) {
+                    state.selectedCategories.add(id);
+                } else {
+                    state.selectedCategories.delete(id);
+                }
+            });
+        });
+
+        el.categoryConfirm?.addEventListener('click', () => {
+            // با تغییر دسته‌بندی، استثناهای قبلی پاک می‌شوند
+            state.excludedProducts.clear();
+
+            renderPreview();
+            closeCategoryModal();
+        });
+
+        el.categoryModal?.querySelectorAll(
+            '[data-category-close]'
+        ).forEach(button => {
+            button.addEventListener('click', closeCategoryModal);
+        });
+    }
+
+    // --------------------------------------------------
+    // خلاصه حراج
+    // --------------------------------------------------
+
+    function updateSummary() {
+        const discount = getCommonDiscount();
+
+        if (el.summaryDiscount) {
+            if (discount.value > 0) {
+                el.summaryDiscount.textContent =
+                    discount.type === 'percent'
+                        ? `${formatNumber(discount.value)}٪`
+                        : `${formatMoney(discount.value)} تومان`;
+            } else {
+                el.summaryDiscount.textContent = 'تعیین نشده';
+            }
+        }
+
+        if (el.selectedCategories) {
+            el.selectedCategories.innerHTML = '';
+
+            if (!state.selectedCategories.size) {
+                const empty = document.createElement('span');
+
+                empty.className = 'campaign-summary-empty';
+                empty.textContent = 'هنوز دسته‌بندی انتخاب نشده است';
+
+                el.selectedCategories.appendChild(empty);
+            } else {
+                state.selectedCategories.forEach(id => {
+                    const badge = document.createElement('span');
+
+                    badge.className = 'campaign-category-badge';
+                    badge.textContent = getCategoryName(id) || `دسته ${id}`;
+
+                    el.selectedCategories.appendChild(badge);
+                });
+            }
+        }
+
+        if (el.summaryDates) {
+            const start = parseDate(el.startHidden?.value);
+            const end = parseDate(el.endHidden?.value);
+
+            if (start && end) {
+                el.summaryDates.textContent =
+                    `${toJalali(start)} تا ${toJalali(end)}`;
+            } else {
+                el.summaryDates.textContent =
+                    'تاریخ شروع تا تاریخ پایان';
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // ساخت ردیف‌های پیش‌نمایش
+    // --------------------------------------------------
+
+    function createCell(text, className = '') {
+        const td = document.createElement('td');
+
+        td.textContent = text;
+
+        if (className) {
+            td.className = className;
+        }
+
+        return td;
+    }
+
+    function createProductRow(product) {
+        const productId = getProductId(product);
+        const variants = getProductVariants(product);
+
+        const row = document.createElement('tr');
+        row.className = 'campaign-preview-product-row';
+
+        const nameCell = createCell(product.name || 'محصول بدون نام');
+
+        const variantCell = createCell(
+            `${variants.length} تنوع`
+        );
+
+        const discountCell = createCell(
+            getCommonDiscount().type === 'percent'
+                ? `${getCommonDiscount().value || 0}٪`
+                : `${formatMoney(getCommonDiscount().value)} تومان`
+        );
+
+        const actionCell = document.createElement('td');
+
+        const toggle = document.createElement('button');
+
+        toggle.type = 'button';
+        toggle.className = 'campaign-variant-toggle';
+
+        const expanded = state.expandedProducts.has(productId);
+
+        toggle.innerHTML = expanded
+            ? '<i class="bi bi-chevron-up"></i> بستن تنوع‌ها'
+            : '<i class="bi bi-chevron-down"></i> مشاهده تنوع‌ها';
+
+        toggle.addEventListener('click', () => {
+            if (expanded) {
+                state.expandedProducts.delete(productId);
+            } else {
+                state.expandedProducts.add(productId);
+            }
+
+            renderPreview();
+        });
+
+        actionCell.appendChild(toggle);
+
+        const remove = document.createElement('button');
+
+        remove.type = 'button';
+        remove.className = 'campaign-product-remove';
+        remove.textContent = 'حذف';
+
+        remove.addEventListener('click', () => {
+            removeProduct(productId);
+        });
+
+        actionCell.appendChild(remove);
+
+        row.append(
+            nameCell,
+            variantCell,
+            discountCell,
+            actionCell
+        );
+
+        return row;
+    }
+
+    // --------------------------------------------------
+    // پیش‌نمایش تنوع‌ها
+    // --------------------------------------------------
+
+    function createVariantDetailsRow(product) {
+        const row = document.createElement('tr');
+
+        row.className = 'campaign-variant-details-row';
+
+        const cell = document.createElement('td');
+
+        cell.colSpan = 4;
+
+        const wrapper = document.createElement('div');
+
+        wrapper.className = 'campaign-variants-wrapper';
+
+        const variants = getProductVariants(product);
+
+        if (!variants.length) {
+            const empty = document.createElement('p');
+
+            empty.className = 'campaign-variants-empty';
+            empty.textContent = 'این محصول تنوعی ندارد.';
+
+            wrapper.appendChild(empty);
+        } else {
+            variants.forEach(variant => {
+                wrapper.appendChild(
+                    createVariantRow(product, variant)
+                );
+            });
+        }
+
+        cell.appendChild(wrapper);
+        row.appendChild(cell);
+
+        return row;
+    }
+
+   
+function createVariantRow(product, variant) {
+    const box = document.createElement('div');
+    box.className = 'campaign-variant-item';
+
+    const colorName = variant.color?.name || 'بدون رنگ';
+
+    const header = document.createElement('div');
+    header.className = 'campaign-variant-info';
+
+    const name = document.createElement('strong');
+    name.className = 'campaign-variant-name';
+    name.textContent = colorName;
+
+    // قیمت قبل از تخفیف
+    const price = document.createElement('span');
+    price.className = 'campaign-variant-price';
+
+    const priceLabel = document.createElement('span');
+    priceLabel.textContent = 'قیمت: ';
+
+    const priceValue = document.createElement('strong');
+    priceValue.className = 'campaign-variant-price-value';
+
+    price.append(priceLabel, priceValue);
+
+    // قیمت بعد از تخفیف
+    const finalPrice = document.createElement('span');
+    finalPrice.className = 'campaign-variant-final-price';
+
+    const finalPriceLabel = document.createElement('span');
+    finalPriceLabel.textContent = 'قیمت با تخفیف: ';
+
+    const finalPriceValue = document.createElement('strong');
+    finalPriceValue.className = 'campaign-variant-final-price-value';
+
+    finalPrice.append(finalPriceLabel, finalPriceValue);
+
+    header.append(name, price, finalPrice);
+
+    // تنظیمات تخفیف اختصاصی
+    const controls = document.createElement('div');
+    controls.className = 'campaign-variant-discount-controls';
+
+    const label = document.createElement('label');
+    label.textContent = 'نوع تخفیف اختصاصی';
+
+    const type = document.createElement('select');
+    type.className = 'campaign-variant-discount-type';
+
+    [
+        { value: 'percent', label: 'درصدی' },
+        { value: 'fixed', label: 'مبلغ ثابت' }
+    ].forEach(optionData => {
+        const option = document.createElement('option');
+        option.value = optionData.value;
+        option.textContent = optionData.label;
+        type.appendChild(option);
+    });
+
+    const existingOverride = getVariantOverride(variant.id);
+
+    type.value = existingOverride?.type || 'percent';
+
+    const value = document.createElement('input');
+    value.type = 'text';
+    value.inputMode = 'numeric';
+    value.placeholder = 'مقدار تخفیف';
+    value.className = 'campaign-variant-discount-value';
+
+    value.value = existingOverride
+        ? formatNumber(existingOverride.value)
+        : '';
+
+    const max = document.createElement('input');
+    max.type = 'text';
+    max.inputMode = 'numeric';
+    max.placeholder = 'سقف تخفیف (تومان)';
+    max.className = 'campaign-variant-max-discount';
+
+    max.value = existingOverride?.max
+        ? formatNumber(existingOverride.max)
+        : '';
+
+    const status = document.createElement('small');
+    status.className = 'campaign-variant-discount-status';
+
+    function updateVariantDisplay() {
+        const override = getVariantOverride(variant.id);
+        const priceInfo = getVariantFinalPrice(product, variant);
+
+        priceValue.textContent =
+            `${formatMoney(priceInfo.price)} تومان`;
+
+        finalPriceValue.textContent =
+            `${formatMoney(priceInfo.finalPrice)} تومان`;
+
+        status.textContent = override
+            ? 'تخفیف اختصاصی برای این تنوع فعال است.'
+            : 'این تنوع از تخفیف مشترک حراج استفاده می‌کند.';
+    }
+
+    function updateMaxVisibility() {
+        max.style.display =
+            type.value === 'percent' ? '' : 'none';
+    }
+
+    function saveOverride() {
+        const rawValue = getRawNumber(value.value);
+        const rawMax = getRawNumber(max.value);
+
+        value.value = formatNumber(rawValue);
+        max.value = formatNumber(rawMax);
+
+        const id = String(variant.id);
+
+        if (!rawValue) {
+            state.variantOverrides.delete(id);
+        } else {
+            let numericValue = Number(rawValue);
+
+            if (type.value === 'percent' && numericValue > 100) {
+                numericValue = 100;
+                value.value = '100';
+            }
+
+            state.variantOverrides.set(id, {
+                type: type.value,
+                value: numericValue,
+                max: type.value === 'percent' && rawMax
+                    ? Number(rawMax)
+                    : null
+            });
+        }
+
+        // فقط قیمت و وضعیت همین تنوع به‌روزرسانی می‌شود
+        // تا هنگام تایپ، فیلد از بین نرود.
+        updateVariantDisplay();
+    }
+
+    type.addEventListener('change', () => {
+        if (type.value === 'fixed') {
+            max.value = '';
+        }
+
+        updateMaxVisibility();
+        saveOverride();
+    });
+
+    value.addEventListener('input', saveOverride);
+    max.addEventListener('input', saveOverride);
+
+    updateMaxVisibility();
+    updateVariantDisplay();
+
+    controls.append(
+        label,
+        type,
+        value,
+        max
+    );
+
+    box.append(
+        header,
+        controls,
+        status
+    );
+
+    return box;
+}
+
+
+    // --------------------------------------------------
+    // رندر پیش‌نمایش
+    // --------------------------------------------------
+
+    function renderPreview() {
+        if (!el.previewBody) return;
+
+        const selectedIds = getSelectedProductIds();
+
+        el.previewBody.innerHTML = '';
+
+        if (el.selectedCount) {
+            el.selectedCount.textContent =
+                `${formatNumber(selectedIds.length)} محصول`;
+        }
+
+        if (el.previewCount) {
+            el.previewCount.textContent =
+                `${formatNumber(selectedIds.length)} محصول`;
+        }
+
+        if (el.selectedEmpty) {
+            el.selectedEmpty.style.display =
+                selectedIds.length ? 'none' : '';
+        }
+
+        if (el.selectedList) {
+            el.selectedList.style.display = 'none';
+        }
+
+        if (!selectedIds.length) {
+            const row = document.createElement('tr');
+
+            const cell = document.createElement('td');
+
+            cell.colSpan = 4;
+            cell.className = 'campaign-preview-empty';
+
+            cell.textContent =
+                'ابتدا دسته‌بندی یا محصول موردنظر را انتخاب کنید.';
+
+            row.appendChild(cell);
+            el.previewBody.appendChild(row);
+
+            updateSummary();
+
+            return;
+        }
+
+        selectedIds.forEach(id => {
+            const product = findProduct(id);
+
+            if (!product) return;
+
+            el.previewBody.appendChild(
+                createProductRow(product)
+            );
+
+            if (state.expandedProducts.has(id)) {
+                el.previewBody.appendChild(
+                    createVariantDetailsRow(product)
+                );
+            }
+        });
+
+        updateSummary();
+    }
+
+    // --------------------------------------------------
+    // اعتبارسنجی فرم
+    // --------------------------------------------------
+
+    function validateForm() {
+       
+
+        return true;
+    }
+
+    // --------------------------------------------------
+    // آماده‌سازی اطلاعات برای بک‌اند
+    // --------------------------------------------------
+
+    function prepareFormData() {
+        const form = el.form;
+
+        if (!form) return false;
+
+        let container = document.getElementById(
+            'campaign-generated-fields'
+        );
+
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'campaign-generated-fields';
+            form.appendChild(container);
+        }
+
+        container.innerHTML = '';
+
+        const common = getCommonDiscount();
+
+        function addHidden(name, value) {
+            const input = document.createElement('input');
+
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+
+            container.appendChild(input);
+        }
+
+        // محصولات انتخاب‌شده
+        getSelectedProductIds().forEach((id, index) => {
+            addHidden(
+                `products[${index}][product_id]`,
+                id
+            );
+
+            // تخفیف مشترک برای محصول
+            addHidden(
+                `products[${index}][discount_type]`,
+                common.type
+            );
+
+            addHidden(
+                `products[${index}][discount_value]`,
+                common.value
+            );
+
+            if (common.max && common.type === 'percent') {
+                addHidden(
+                    `products[${index}][max_discount_amount]`,
+                    common.max
+                );
+            }
+        });
+
+        // دسته‌بندی‌ها
+        [...state.selectedCategories].forEach((id, index) => {
+            addHidden(
+                `categories[${index}][category_id]`,
+                id
+            );
+
+            addHidden(
+                `categories[${index}][discount_type]`,
+                common.type
+            );
+
+            addHidden(
+                `categories[${index}][discount_value]`,
+                common.value
+            );
+
+            if (common.max && common.type === 'percent') {
+                addHidden(
+                    `categories[${index}][max_discount_amount]`,
+                    common.max
+                );
+            }
+        });
+
+        // تخفیف‌های اختصاصی تنوع‌ها
+        let variantIndex = 0;
+
+        state.variantOverrides.forEach((override, variantId) => {
+            addHidden(
+                `variant_overrides[${variantIndex}][product_variant_id]`,
+                variantId
+            );
+
+            addHidden(
+                `variant_overrides[${variantIndex}][discount_type]`,
+                override.type
+            );
+
+            addHidden(
+                `variant_overrides[${variantIndex}][discount_value]`,
+                override.value
+            );
+
+            if (override.type === 'percent' && override.max) {
+                addHidden(
+                    `variant_overrides[${variantIndex}][max_discount_amount]`,
+                    override.max
+                );
+            }
+
+            variantIndex++;
+        });
+
+        // اطمینان از ذخیره مقدار عددی فیلدهای اصلی
+        el.discountValue.value = common.value;
+        el.maxDiscount.value = common.max || '';
+
+        return true;
+    }
+
+    function submitCampaign() {
+        if (!validateForm()) return;
+
+        if (!prepareFormData()) return;
+
+        el.form.submit();
+    }
+
+    // --------------------------------------------------
+    // رویدادها
+    // --------------------------------------------------
+
+    function bindEvents() {
+        document.querySelectorAll('[data-shortcut]')
+            .forEach(button => {
+                button.addEventListener('click', () => {
+                    handleShortcut(button.dataset.shortcut);
+                });
+            });
+
+        el.discountValue?.addEventListener(
+            'input',
+            handleDiscountValueInput
+        );
+
+        el.maxDiscount?.addEventListener(
+            'input',
+            handleMaxDiscountInput
+        );
+
+        el.discountType?.addEventListener(
+            'change',
+            updateDiscountType
+        );
+
+        el.startDate?.addEventListener(
+            'change',
+            () => setTimeout(updateDurationFromInputs, 100)
+        );
+
+        el.endDate?.addEventListener(
+            'change',
+            () => setTimeout(updateDurationFromInputs, 100)
+        );
+
+        el.startHidden?.addEventListener(
+            'change',
+            updateDurationFromInputs
+        );
+
+        el.endHidden?.addEventListener(
+            'change',
+            updateDurationFromInputs
+        );
+
         el.search?.addEventListener('input', renderSuggestions);
-        el.search?.addEventListener('focus', renderSuggestions);
 
         el.searchClear?.addEventListener('click', () => {
             if (el.search) el.search.value = '';
 
-            if (el.searchDropdown) {
-                el.searchDropdown.hidden = true;
-            }
-
-            el.search?.focus();
+            renderSuggestions();
         });
 
-        // بستن نتایج با کلیک بیرون از جستجو
         document.addEventListener('click', event => {
             if (
-                !event.target.closest('#campaign-search') &&
-                !event.target.closest('#campaign-search-dropdown')
+                !el.searchDropdown?.contains(event.target) &&
+                !el.search?.contains(event.target)
             ) {
-                if (el.searchDropdown) {
-                    el.searchDropdown.hidden = true;
-                }
+                el.searchDropdown?.classList.remove('show');
             }
         });
 
-        // انتخاب دسته‌بندی از لیست اصلی
-        el.categoryList?.addEventListener('change', event => {
-            const checkbox = event.target.closest(
-                '.campaign-category-checkbox'
-            );
+        el.clearSelection?.addEventListener(
+            'click',
+            clearSelection
+        );
 
-            if (!checkbox) return;
+        el.categoryToggle?.addEventListener(
+            'click',
+            openCategoryModal
+        );
 
-            const category = state.categories.find(
-                item => getCategoryId(item) === String(checkbox.value)
-            );
-
-            if (category) {
-                toggleCategory(category);
-            }
-        });
-
-        // انتخاب تمام محصولات
-        el.allProducts?.addEventListener('change', () => {
-            state.allProducts = el.allProducts.checked;
-
-            if (state.allProducts) {
-                state.products.forEach(product => {
-                    state.selectedProducts.add(getProductId(product));
-                });
-            }
-
-            renderSelectedProducts();
-            updateSummary();
-        });
-
-        // فیلتر هشدارها
         el.warningFilter?.addEventListener('change', () => {
-            state.warningOnly = el.warningFilter.value === 'warning';
-            renderSelectedProducts();
+            // فیلتر هشدار در مرحله بعد پیاده‌سازی می‌شود.
         });
 
-        // انتخاب سریع زمان‌بندی
-        $$('[data-shortcut]').forEach(button => {
-            button.addEventListener('click', () => {
-                handleShortcut(button.dataset.shortcut);
-            });
+        el.activate?.addEventListener('click', event => {
+            event.preventDefault();
+            submitCampaign();
         });
 
-        // ذخیره پیش‌نویس
-        el.saveDraft?.addEventListener('click', () => {
-            const errors = validateCampaign();
-
-            if (errors.length) {
-                showToast(errors[0], 'error');
-                return;
-            }
-
-            console.info('Campaign draft payload:', collectPayload());
-            showToast('اطلاعات آماده ذخیره پیش‌نویس است.');
-        });
-
-        // فعال‌سازی
-        el.activate?.addEventListener('click', () => {
-            const errors = validateCampaign();
-
-            if (errors.length) {
-                showToast(errors[0], 'error');
-                return;
-            }
-
-            openModal(el.activateModal);
-        });
-
-        el.confirmActivate?.addEventListener('click', () => {
-            closeModal(el.activateModal);
-
-            console.info(
-                'Campaign activation payload:',
-                collectPayload()
-            );
-
-            showToast('اطلاعات حراج آماده فعال‌سازی است.');
-        });
-
-        el.confirmDelete?.addEventListener('click', () => {
-            closeModal(el.deleteModal);
-            showToast(
-                'عملیات حذف به بک‌اند متصل نشده است.',
-                'error'
-            );
-        });
-
-        $$('.campaign-modal-close, [data-modal-close]').forEach(button => {
-            button.addEventListener('click', () => {
-                closeModal(button.closest('.campaign-modal'));
-            });
-        });
-
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && state.activeModal) {
-                closeModal(state.activeModal);
+        el.form?.addEventListener('submit', event => {
+            if (!validateForm() || !prepareFormData()) {
+                event.preventDefault();
             }
         });
     }
+
+    // --------------------------------------------------
+    // راه‌اندازی
+    // --------------------------------------------------
 
     function init() {
-        renderCategories();
-        renderSelectedProducts();
+        if (!el.form) return;
+
+        initDatepicker();
+        restoreOldDates();
+
         updateDiscountType();
-        updateSummary();
+        handleDiscountValueInput();
+        handleMaxDiscountInput();
+
+        setupCategoryModal();
         bindEvents();
 
-        console.info('Discount campaign UI initialized.');
-
-        console.info('Products loaded:', state.products.length);
-        console.info('Categories loaded:', state.categories.length);
+        updateDurationFromInputs();
+        renderPreview();
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
+    document.addEventListener('DOMContentLoaded', init);
+
 })();

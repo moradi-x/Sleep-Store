@@ -336,64 +336,6 @@
     overflow-y: auto;
 }
 
-/* Categories */
-
-.campaign-section-subtitle {
-    color: var(--forest-dark);
-    font-size: 13px;
-    font-weight: 800;
-    margin-bottom: 13px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.campaign-category-browser {
-    padding: 17px;
-    background: #fbfcfb;
-    border: 1px solid #e8eee9;
-    border-radius: 11px;
-    margin-bottom: 22px;
-}
-
-.campaign-category-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.campaign-category-item {
-    padding: 11px;
-    background: #fff;
-    border: 1px solid #e4ebe5;
-    border-radius: 8px;
-}
-
-.campaign-category-item label,
-.campaign-category-children label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    color: #405246;
-    font-size: 12px;
-}
-
-.campaign-category-item input,
-.campaign-category-children input {
-    accent-color: var(--forest);
-    width: 15px;
-    height: 15px;
-    cursor: pointer;
-}
-
-.campaign-category-children {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-    padding-right: 20px;
-}
 
 /* Selected Products Toolbar */
 
@@ -1031,58 +973,6 @@
     color: #fff !important;
 }
 
-/* دکمه باز و بسته کردن دسته‌بندی */
-.campaign-category-toggle {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 14px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #fff;
-    border: 1px solid #dce7de;
-    border-radius: 9px;
-    color: #315f43;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.campaign-category-toggle > span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.campaign-category-arrow {
-    transition: transform .2s ease;
-}
-
-.campaign-category-arrow.is-open {
-    transform: rotate(180deg);
-}
-
-/* منوی دسته‌بندی */
-.campaign-category-list[hidden] {
-    display: none !important;
-}
-
-.campaign-category-list:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    margin-top: 12px;
-    max-height: 280px;
-    overflow-y: auto;
-}
-
-.campaign-category-item.is-selected {
-    border-color: #315f43;
-    background: #eaf2ec;
-}
 
 /* نتایج جستجو */
 .campaign-search-dropdown:not([hidden]) {
@@ -1130,37 +1020,1239 @@
     }
 }
 
-/* مخفی بودن پنجره دسته‌بندی تا زمان کلیک */
+
+/* =====================================
+   Custom Category Modal
+===================================== */
+
 #campaign-category-modal {
-    display: none;
+    --category-green: #315f43;
+    --category-dark: #244b34;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
 }
 
-#campaign-category-modal.show {
-    display: block;
+#campaign-category-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
-#campaign-category-modal .campaign-category-list {
+/* Backdrop */
+
+.campaign-category-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 35, 23, .55);
+    backdrop-filter: blur(3px);
+}
+
+/* Dialog */
+
+.campaign-category-modal-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    max-height: min(560px, 85vh);
+    background: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    transform: translateY(12px) scale(.98);
+    transition: transform .2s ease;
+}
+
+#campaign-category-modal.is-open .campaign-category-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+/* Header */
+
+.campaign-category-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 17px;
+    background: var(--forest, #315f43);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.campaign-category-modal-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.campaign-category-modal-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .15);
+    font-size: 17px;
+}
+
+.campaign-category-modal-heading h5 {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.campaign-category-modal-heading small {
+    color: rgba(255, 255, 255, .78);
+    font-size: 10px;
+}
+
+/* Close Button */
+
+.campaign-category-modal-close {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.campaign-category-modal-close:hover {
+    background: #fff;
+    color: var(--category-dark);
+}
+
+/* Body */
+
+.campaign-category-modal-body {
+    padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+}
+
+.campaign-category-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    max-height: 60vh;
-    overflow-y: auto;
+    gap: 9px;
+    width: 100%;
 }
 
-#campaign-category-modal .campaign-category-children {
-    margin-top: 10px;
-    padding-right: 20px;
-}
-
-#campaign-category-modal .campaign-category-item {
-    padding: 12px;
-    border: 1px solid #dce7de;
+.campaign-category-item {
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #e1e9e2;
     border-radius: 9px;
+    background: #fbfdfb;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.campaign-category-item:hover {
+    border-color: #9ab6a0;
+    background: #f2f7f3;
+}
+
+.campaign-category-item label,
+.campaign-category-children label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #405246;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1.8;
+}
+
+.campaign-category-parent {
+    font-weight: 700;
+}
+
+.campaign-category-children {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+    padding-right: 14px;
+}
+
+.campaign-category-item input,
+.campaign-category-children input {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    margin: 0;
+    accent-color: #315f43;
+    cursor: pointer;
+}
+
+/* Selected State */
+
+.campaign-category-item:has(input:checked) {
+    border-color: #315f43;
+    background: #edf5ef;
+}
+
+.campaign-category-item label:has(input:checked) {
+    color: #244b34;
+}
+
+/* Footer */
+
+.campaign-category-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 12px 15px;
+    border-top: 1px solid #edf1ed;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.campaign-category-modal-footer button {
+    min-height: 36px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.campaign-category-modal-cancel {
+    border: 1px solid #dce5dd;
+    background: #fff;
+    color: #647267;
+}
+
+.campaign-category-modal-cancel:hover {
+    background: #f3f6f3;
+}
+
+.campaign-category-modal-confirm {
+    border: 1px solid #315f43;
+    background: #315f43;
+    color: #fff;
+}
+
+.campaign-category-modal-confirm:hover {
+    background: #244b34;
+}
+
+/* Scrollbar */
+
+.campaign-category-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.campaign-category-modal-body::-webkit-scrollbar-thumb {
+    background: #c4d4c8;
+    border-radius: 10px;
+}
+
+/* Mobile */
+
+@media (max-width: 500px) {
+    #campaign-category-modal {
+        padding: 12px;
+    }
+
+    .campaign-category-modal-dialog {
+        max-width: 100%;
+        max-height: 85vh;
+    }
+
+    .campaign-category-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Category Selection Button */
+.campaign-category-browser {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+}
+
+.campaign-category-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 190px;
+    height: 46px;
+    padding: 0 20px;
+    border: 1px solid #315f43;
+    border-radius: 12px;
+    background: #315f43;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(49, 95, 67, 0.12);
+}
+
+.campaign-category-toggle i {
+    font-size: 17px;
+}
+
+.campaign-category-toggle:hover {
+    background: #244b34;
+    border-color: #244b34;
+    box-shadow: 0 5px 12px rgba(49, 95, 67, 0.2);
+    transform: translateY(-1px);
+}
+
+.campaign-category-toggle:active {
+    transform: translateY(0);
+}
+
+.campaign-category-toggle:focus-visible {
+    outline: 3px solid rgba(49, 95, 67, 0.2);
+    outline-offset: 3px;
+}
+
+@media (max-width: 576px) {
+    .campaign-category-toggle {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .campaign-category-browser {
+        width: 100%;
+    }
+}
+
+/* چیدمان چهار فیلد اطلاعات حراج در یک ردیف */
+.campaign-info-card .campaign-card-body > .row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.campaign-info-card .campaign-card-body > .row > div {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+}
+
+.campaign-info-card .campaign-field {
+    width: 100%;
+    min-width: 0;
+}
+
+.campaign-info-card .campaign-field input,
+.campaign-info-card .campaign-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.campaign-info-card .campaign-input-with-suffix {
+    width: 100%;
+}
+
+/* نمایش در تبلت */
+@media (max-width: 991.98px) {
+    .campaign-info-card .campaign-card-body > .row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* نمایش در موبایل */
+@media (max-width: 575.98px) {
+    .campaign-info-card .campaign-card-body > .row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.campaign-max-discount-field[hidden] {
+    display: none !important;
+}
+
+/* فاصله دکمه‌های انتخاب سریع */
+.campaign-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.campaign-shortcuts button {
+    margin: 0;
+}
+
+/* فاصله عنوان انتخاب سریع از دکمه‌ها */
+.campaign-shortcuts-label {
+    margin-left: 8px;
+}
+
+/* فاصله فیلدهای تاریخ و ساعت از انتخاب سریع */
+.campaign-schedule-card .campaign-form-grid,
+.campaign-schedule-card .campaign-datetime-fields {
+    margin-top: 20px;
+}
+
+/* فاصله عنوان فیلدهای تاریخ */
+.campaign-schedule-card .campaign-field label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* دکمه ایجاد حراج در انتهای فرم */
+.campaign-bottom-bar {
+    position: static !important;
+    bottom: auto !important;
+    z-index: auto !important;
+    margin-top: 24px;
+}
+
+.campaign-bottom-actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+#campaign-activate {
+    color: #fff !important;
+}
+
+#campaign-activate i {
+    color: #fff !important;
+}
+
+.invalid-feedback {
+    display: block;
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.is-invalid:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15) !important;
+}
+
+
+.campaign-products-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    color: #dc3545;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campaign-date-error {
+    margin-top: 10px;
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campaign-shortcuts button.is-active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+}
+
+
+
+
+/* =========================================
+   پیش‌نمایش محصولات حراج
+========================================= */
+
+.campaign-preview-summary {
+    margin-top: 24px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+}
+
+.campaign-preview-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.campaign-preview-summary-header strong {
+    color: #263445;
+    font-size: 14px;
+}
+
+.campaign-preview-summary-header > span {
+    color: #8491a2;
+    font-size: 12px;
+}
+
+.campaign-preview-summary-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 16px;
+}
+
+.campaign-preview-summary-content > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.campaign-summary-label {
+    color: #7b8796;
+    font-size: 12px;
+}
+
+.campaign-preview-discount strong,
+.campaign-preview-dates strong {
+    color: #263445;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#campaign-selected-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.campaign-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #e9f1ff;
+    color: #2864b4;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.campaign-summary-empty {
+    color: #9aa4b2;
+    font-size: 12px;
+}
+
+/* =========================================
+   جدول پیش‌نمایش
+========================================= */
+
+.campaign-products-preview {
+    margin-top: 22px;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    overflow: hidden;
     background: #fff;
 }
 
-@media (max-width: 600px) {
-    #campaign-category-modal .campaign-category-list {
+.campaign-products-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.campaign-products-preview-header strong {
+    display: block;
+    color: #293548;
+    font-size: 14px;
+}
+
+.campaign-products-preview-header p {
+    margin: 5px 0 0;
+    color: #8993a1;
+    font-size: 12px;
+}
+
+#campaign-preview-product-count {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #f0f4f9;
+    color: #53657b;
+    font-size: 12px;
+}
+
+.campaign-products-preview-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.campaign-products-preview-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.campaign-products-preview-table thead {
+    background: #f8fafc;
+}
+
+.campaign-products-preview-table th {
+    padding: 13px 16px;
+    color: #788597;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.campaign-products-preview-table td {
+    padding: 14px 16px;
+    color: #344256;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f2f5;
+    vertical-align: middle;
+}
+
+.campaign-preview-product-row {
+    transition: background .2s ease;
+}
+
+.campaign-preview-product-row:hover {
+    background: #fafcff;
+}
+
+.campaign-preview-product-row td:first-child {
+    font-weight: 700;
+    color: #263445;
+}
+
+.campaign-preview-empty {
+    text-align: center !important;
+    padding: 35px 15px !important;
+    color: #98a2b0 !important;
+    font-size: 13px !important;
+}
+
+/* =========================================
+   دکمه‌های ردیف محصول
+========================================= */
+
+.campaign-variant-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #48627f;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.campaign-variant-toggle:hover {
+    background: #f0f6ff;
+    border-color: #b8d1f3;
+    color: #2464ad;
+}
+
+.campaign-product-remove {
+    margin-right: 7px;
+    padding: 6px 9px;
+    border: 1px solid #f1d8d8;
+    border-radius: 7px;
+    background: #fff;
+    color: #d14d4d;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.campaign-product-remove:hover {
+    background: #fff2f2;
+    border-color: #e8b5b5;
+}
+
+/* =========================================
+   بخش بازشونده تنوع‌ها
+========================================= */
+
+.campaign-variant-details-row > td {
+    padding: 0 !important;
+    background: #f8fafc;
+}
+
+.campaign-variants-wrapper {
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.campaign-variant-item {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 10px;
+}
+
+.campaign-variant-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+}
+
+.campaign-variant-info strong {
+    color: #344256;
+    font-size: 13px;
+    min-width: 90px;
+}
+
+.campaign-variant-price,
+.campaign-variant-final-price {
+    color: #7e8a9a;
+    font-size: 12px;
+}
+
+.campaign-variant-final-price {
+    color: #15966b;
+    font-weight: 700;
+}
+
+.campaign-variant-discount-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding-top: 12px;
+    border-top: 1px dashed #e6ebf1;
+}
+
+.campaign-variant-discount-controls label {
+    color: #687789;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.campaign-variant-discount-controls select,
+.campaign-variant-discount-controls input {
+    height: 36px;
+    min-width: 120px;
+    padding: 0 10px;
+    border: 1px solid #dfe5ed;
+    border-radius: 7px;
+    background: #fff;
+    color: #344256;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+.campaign-variant-discount-controls select:focus,
+.campaign-variant-discount-controls input:focus {
+    border-color: #7ba9e5;
+}
+
+.campaign-variant-discount-controls input {
+    width: 145px;
+}
+
+.campaign-variant-clear {
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid #e5eaf0;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #62748a;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.campaign-variant-clear:hover {
+    background: #edf3fa;
+    color: #315d91;
+}
+
+.campaign-variant-discount-status {
+    color: #8491a1;
+    font-size: 11px;
+}
+
+.campaign-variants-empty {
+    margin: 0;
+    padding: 15px;
+    text-align: center;
+    color: #929dac;
+    font-size: 12px;
+}
+
+/* =========================================
+   جستجوی محصول
+========================================= */
+
+.campaign-suggestion-item:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.campaign-search-dropdown {
+    z-index: 100;
+}
+
+/* =========================================
+   واکنش‌گرایی
+========================================= */
+
+@media (max-width: 768px) {
+    .campaign-preview-summary-content {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .campaign-preview-categories {
+        grid-column: 1 / -1;
+    }
+
+    .campaign-preview-summary-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .campaign-products-preview-header {
+        padding: 13px;
+    }
+
+    .campaign-variant-item {
+        padding: 12px;
+    }
+
+    .campaign-variant-info {
+        gap: 9px;
+    }
+
+    .campaign-variant-discount-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .campaign-variant-discount-controls select,
+    .campaign-variant-discount-controls input,
+    .campaign-variant-clear {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .campaign-preview-summary-content {
         grid-template-columns: 1fr;
+    }
+
+    .campaign-preview-categories {
+        grid-column: auto;
+    }
+}
+
+
+
+/* =========================================
+   Preview Table - Site Theme
+========================================= */
+
+.campaign-products-preview-table thead th {
+    background: #315f43 !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    border-color: #315f43 !important;
+}
+
+.campaign-products-preview-table tbody tr:hover {
+    background: #f5f8f6;
+}
+
+/* =========================================
+   Campaign Summary - Site Theme
+========================================= */
+
+.campaign-preview-summary {
+    background: #ffffff !important;
+    border: 1px solid #315f43 !important;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.campaign-preview-summary-header {
+    background: #315f43 !important;
+    border-bottom: 1px solid #315f43 !important;
+    padding: 14px 18px;
+}
+
+.campaign-preview-summary-header strong {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+.campaign-preview-summary-header span {
+    color: #ffffff !important;
+    opacity: 0.85;
+}
+
+.campaign-preview-summary-content {
+    background: #ffffff !important;
+}
+
+.campaign-summary-label {
+    color: #315f43 !important;
+    font-weight: 700;
+}
+
+.campaign-preview-categories,
+.campaign-preview-discount,
+.campaign-preview-dates {
+    background: #ffffff !important;
+    border: 1px solid #e2e8e4;
+    border-radius: 8px;
+}
+
+.campaign-preview-discount strong,
+.campaign-preview-dates strong {
+    color: #315f43 !important;
+    font-weight: 700;
+}
+
+.campaign-summary-empty {
+    color: #888888;
+}
+
+
+/* گرد کردن گوشه‌های جدول */
+.campaign-products-preview-table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.campaign-products-preview-table thead th:first-child {
+    border-top-right-radius: 12px;
+}
+
+.campaign-products-preview-table thead th:last-child {
+    border-top-left-radius: 12px;
+}
+
+/* گرد کردن کادر خلاصه حراج */
+.campaign-preview-summary {
+    border-radius: 14px !important;
+    overflow: hidden;
+}
+
+/* گرد کردن کادرهای داخلی خلاصه */
+.campaign-preview-categories,
+.campaign-preview-discount,
+.campaign-preview-dates {
+    border-radius: 10px !important;
+}
+
+/* گرد کردن کامل خلاصه حراج */
+.campaign-preview-summary {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1px solid #315f43 !important;
+}
+
+/* گرد شدن سربرگ سبز خلاصه */
+.campaign-preview-summary-header {
+    border-radius: 15px 15px 0 0;
+}
+
+/* فاصله و گردی محتوای داخلی */
+.campaign-preview-summary-content {
+    border-radius: 0 0 15px 15px;
+}
+
+
+/* =====================================
+   Campaign Summary - Layout Fix
+===================================== */
+
+.campaign-preview-summary {
+    width: 100%;
+    background: #fff !important;
+    border: 1px solid #315f43 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin-top: 20px;
+}
+
+/* Header */
+.campaign-preview-summary-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 16px 20px !important;
+    background: #315f43 !important;
+    border-radius: 0 !important;
+}
+
+.campaign-preview-summary-header strong {
+    color: #fff !important;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.campaign-preview-summary-header span {
+    color: #fff !important;
+    font-size: 12px;
+    opacity: .9;
+}
+
+/* Content */
+.campaign-preview-summary-content {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px !important;
+    padding: 18px !important;
+    background: #fff !important;
+}
+
+/* Each summary item */
+.campaign-preview-categories,
+.campaign-preview-discount,
+.campaign-preview-dates {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px !important;
+    min-width: 0;
+    padding: 16px !important;
+    background: #fff !important;
+    border: 1px solid #e1e8e3 !important;
+    border-radius: 10px !important;
+}
+
+/* Labels */
+.campaign-summary-label {
+    display: block;
+    color: #315f43 !important;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+/* Values */
+.campaign-preview-discount strong,
+.campaign-preview-dates strong {
+    display: block;
+    color: #315f43 !important;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+/* Selected categories */
+#campaign-selected-categories {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    width: 100%;
+}
+
+.campaign-summary-empty {
+    color: #888 !important;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .campaign-preview-summary-content {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .campaign-preview-summary-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* =====================================
+   Variant Box - Green Theme
+===================================== */
+
+.campaign-variant-item {
+    position: relative;
+    background: #fff !important;
+    border: 1px solid #e3e9e5 !important;
+    border-radius: 12px !important;
+    padding: 18px 22px 18px 16px !important;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color .2s ease,
+                box-shadow .2s ease;
+}
+
+/* نوار سبز سمت راست هر تنوع */
+.campaign-variant-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 6px;
+    background: #315f43;
+    border-radius: 0 12px 12px 0;
+}
+
+.campaign-variant-item:hover {
+    border-color: #315f43 !important;
+    box-shadow: 0 3px 12px rgba(49, 95, 67, .08);
+}
+
+/* اطلاعات تنوع */
+.campaign-variant-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    margin-bottom: 16px;
+}
+
+.campaign-variant-name {
+    color: #315f43 !important;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* قیمت قبل از تخفیف */
+.campaign-variant-price {
+    color: #999 !important;
+    font-size: 13px;
+}
+
+.campaign-variant-price-value {
+    color: #c66b6b !important;
+    font-weight: 800;
+    text-decoration: line-through;
+    text-decoration-color: #d88b8b;
+    text-decoration-thickness: 1.5px;
+}
+
+/* قیمت نهایی */
+.campaign-variant-final-price {
+    color: #315f43 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.campaign-variant-final-price-value {
+    color: #315f43 !important;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+/* تنظیمات تخفیف */
+.campaign-variant-discount-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.campaign-variant-discount-controls label {
+    color: #315f43 !important;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.campaign-variant-discount-controls select,
+.campaign-variant-discount-controls input {
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #fff;
+    color: #333;
+    outline: none;
+}
+
+.campaign-variant-discount-controls select:focus,
+.campaign-variant-discount-controls input:focus {
+    border-color: #315f43;
+    box-shadow: 0 0 0 3px rgba(49, 95, 67, .1);
+}
+
+/* وضعیت تخفیف */
+.campaign-variant-discount-status {
+    display: block;
+    margin-top: 12px;
+    color: #315f43 !important;
+    font-size: 12px;
+}
+
+/* موبایل */
+@media (max-width: 768px) {
+    .campaign-variant-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .campaign-variant-discount-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .campaign-variant-discount-controls select,
+    .campaign-variant-discount-controls input {
+        width: 100%;
     }
 }
