@@ -28,9 +28,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 
     // مدیریت حراج‌ها و کمپین‌های تخفیف
-   Route::resource('discount-campaigns', DiscountCampaignController::class)
-    ->parameters(['discount-campaigns' => 'discountCampaign'])
-    ->except(['show']);
+ Route::resource('discount-campaigns', DiscountCampaignController::class)
+    ->parameters(['discount-campaigns' => 'discountCampaign']);
 
     Route::patch(
         'discount-campaigns/{discountCampaign}/toggle-status',

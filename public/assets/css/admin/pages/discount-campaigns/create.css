@@ -2521,3 +2521,10 @@
         min-width: 650px !important;
     }
 }
+
+.campaign-edit-page .campaign-variant-original-price {
+    color: #222;
+    text-decoration: line-through;
+    text-decoration-color: #a84f4f;
+    text-decoration-thickness: 1.5px;
+}

@@ -1,5 +1,4 @@
-﻿
-@extends('admin.layouts.app')
+﻿@extends('admin.layouts.app')
 
 @section('title', 'مدیریت حراج‌ها')
 
@@ -9,6 +8,41 @@
 
 @section('content')
     <div class="container-fluid py-4 discount-campaigns-index" dir="rtl">
+        {{-- Success Message --}}
+        @if (session('success'))
+            <div class="campaign-success-alert" role="alert">
+                <div class="campaign-success-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+
+                <div class="campaign-success-content">
+                    <strong>عملیات موفق</strong>
+                    <span>{{ session('success') }}</span>
+                </div>
+
+                <button type="button" class="campaign-success-close" data-bs-dismiss="alert" aria-label="بستن">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        @endif
+
+        {{-- Delete Message --}}
+        @if (session('deleted'))
+            <div class="campaign-delete-alert" role="alert">
+                <div class="campaign-delete-icon">
+                    <i class="fas fa-trash-alt"></i>
+                </div>
+
+                <div class="campaign-delete-content">
+                    <strong>حذف حراج</strong>
+                    <span>{{ session('deleted') }}</span>
+                </div>
+
+                <button type="button" class="campaign-delete-close" data-bs-dismiss="alert" aria-label="بستن">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        @endif
 
         {{-- Header --}}
         <div class="page-header">
@@ -25,14 +59,13 @@
 
         {{-- Statistics --}}
         @php
-            $totalCampaigns = $campaigns->count();
-            $activeCampaigns = $campaigns->where('is_active', true)->count();
-            $inactiveCampaigns = $campaigns->where('is_active', false)->count();
+            $totalCampaigns = $campaigns->total();
+            $activeCampaigns = $campaigns->getCollection()->where('is_active', true)->count();
+            $inactiveCampaigns = $campaigns->getCollection()->where('is_active', false)->count();
         @endphp
 
         <div class="row g-3 mb-4">
 
-            {{-- Total --}}
             <div class="col-md-4">
                 <div class="stats-card h-100">
                     <div class="card-body d-flex align-items-center gap-3">
@@ -47,7 +80,6 @@
                 </div>
             </div>
 
-            {{-- Active --}}
             <div class="col-md-4">
                 <div class="stats-card h-100">
                     <div class="card-body d-flex align-items-center gap-3">
@@ -55,14 +87,13 @@
                             <i class="bi bi-check-circle"></i>
                         </div>
                         <div>
-                            <div class="stats-label">حراج‌های فعال</div>
+                            <div class="stats-label">حراج‌های فعال در این صفحه</div>
                             <h4 class="stats-number">{{ $activeCampaigns }}</h4>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Inactive --}}
             <div class="col-md-4">
                 <div class="stats-card h-100">
                     <div class="card-body d-flex align-items-center gap-3">
@@ -70,7 +101,7 @@
                             <i class="bi bi-pause-circle"></i>
                         </div>
                         <div>
-                            <div class="stats-label">غیرفعال / پیش‌نویس</div>
+                            <div class="stats-label">حراج‌های غیرفعال در این صفحه</div>
                             <h4 class="stats-number">{{ $inactiveCampaigns }}</h4>
                         </div>
                     </div>
@@ -101,6 +132,9 @@
                             <thead>
                                 <tr>
                                     <th class="px-4">عنوان حراج</th>
+                                    <th>دسته‌بندی‌ها</th>
+                                    <th>تعداد محصولات</th>
+                                    <th>مقدار تخفیف</th>
                                     <th>تاریخ شروع</th>
                                     <th>تاریخ پایان</th>
                                     <th>وضعیت</th>
@@ -110,7 +144,27 @@
 
                             <tbody>
                                 @foreach ($campaigns as $campaign)
+                                    @php
+
+                                        $categories = $campaign->categories
+                                            ->map(fn($item) => $item->category?->name)
+                                            ->filter()
+                                            ->unique()
+                                            ->values();
+
+                                        $jalaliDate = function ($date) {
+                                            if (!$date) {
+                                                return '—';
+                                            }
+
+                                            return \Morilog\Jalali\Jalalian::fromCarbon(
+                                                \Carbon\Carbon::parse($date),
+                                            )->format('d F Y');
+                                        };
+                                    @endphp
+
                                     <tr>
+                                        {{-- Title --}}
                                         <td class="px-4">
                                             <div class="campaign-title">
                                                 {{ $campaign->title }}
@@ -123,75 +177,143 @@
                                             @endif
                                         </td>
 
+                                        {{-- Categories --}}
                                         <td>
-                                            <span class="campaign-description">
-                                                {{ $campaign->starts_at ? \Carbon\Carbon::parse($campaign->starts_at)->format('Y/m/d H:i') : '—' }}
+                                            <div class="campaign-category-list">
+                                                @forelse($categories as $category)
+                                                    <span class="campaign-category-badge">
+                                                        {{ $category }}
+                                                    </span>
+                                                @empty
+                                                    <span class="campaign-description">بدون دسته‌بندی</span>
+                                                @endforelse
+                                            </div>
+                                        </td>
+
+                                        {{-- Products Count --}}
+                                        <td>
+                                            <span class="campaign-products-count">
+                                                {{ number_format($campaign->products_count) }}
+                                                <small>محصول</small>
                                             </span>
                                         </td>
 
+                                        {{-- Global Campaign Discount --}}
                                         <td>
-                                            <span class="campaign-description">
-                                                {{ $campaign->ends_at ? \Carbon\Carbon::parse($campaign->ends_at)->format('Y/m/d H:i') : '—' }}
-                                            </span>
-                                        </td>
+                                            @php
+                                                $globalDiscount =
+                                                    $campaign->categories->first() ?? $campaign->products->first();
+                                            @endphp
 
-                                        <td>
-                                            @if ($campaign->is_active)
-                                                <span class="status-badge status-active">
-                                                    فعال
-                                                </span>
+                                            @if ($globalDiscount)
+                                                <div class="campaign-discount-list">
+                                                    <div class="campaign-discount-item">
+                                                        <strong>
+                                                            @if ($globalDiscount->discount_type === 'percent')
+                                                                {{ number_format($globalDiscount->discount_value) }}٪
+                                                            @elseif ($globalDiscount->discount_type === 'fixed')
+                                                                {{ number_format($globalDiscount->discount_value) }} تومان
+                                                            @else
+                                                                —
+                                                            @endif
+                                                        </strong>
+                                                    </div>
+                                                </div>
                                             @else
-                                                <span class="status-badge status-inactive">
-                                                    غیرفعال
-                                                </span>
+                                                <span class="campaign-description">—</span>
                                             @endif
                                         </td>
 
+                                        {{-- Start Date --}}
                                         <td>
-                                            <div class="action-buttons">
+                                            <span class="campaign-description">
+                                                {{ $jalaliDate($campaign->starts_at) }}
+                                            </span>
+                                        </td>
 
-                                                <a href="{{ route('admin.discount-campaigns.edit', $campaign) }}"
-                                                   class="btn btn-sm btn-outline-primary"
-                                                   title="ویرایش">
-                                                    <i class="bi bi-pencil"></i>
-                                                </a>
+                                        {{-- End Date --}}
+                                        <td>
+                                            <span class="campaign-description">
+                                                {{ $jalaliDate($campaign->ends_at) }}
+                                            </span>
+                                        </td>
 
-                                                <form action="{{ route('admin.discount-campaigns.toggle-status', $campaign) }}"
-                                                      method="POST">
-                                                    @csrf
-                                                    @method('PATCH')
+                                        {{-- Status Toggle --}}
+                                        <td>
+                                            <form action="{{ route('admin.discount-campaigns.toggle-status', $campaign) }}"
+                                                method="POST" class="campaign-status-form js-campaign-status-form"
+                                                data-title="{{ $campaign->title }}"
+                                                data-status="{{ $campaign->is_active ? 'فعال' : 'غیرفعال' }}">
+                                                @csrf
+                                                @method('PATCH')
 
-                                                    <button type="submit"
-                                                            class="btn btn-sm btn-outline-warning"
-                                                            title="تغییر وضعیت">
-                                                        <i class="bi bi-arrow-repeat"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button"
+                                                    class="campaign-status-switch {{ $campaign->is_active ? 'is-active' : 'is-inactive' }}"
+                                                    title="تغییر وضعیت">
+                                                    <span class="campaign-status-switch-knob"></span>
+                                                </button>
+                                            </form>
+                                        </td>
 
-                                                <form action="{{ route('admin.discount-campaigns.destroy', $campaign) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('از حذف این حراج مطمئن هستید؟')">
-                                                    @csrf
-                                                    @method('DELETE')
 
-                                                    <button type="submit"
-                                                            class="btn btn-sm btn-outline-danger"
-                                                            title="حذف">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-                                                </form>
+                                        {{-- Actions --}}
+                                        <td class="campaign-actions-cell">
+                                            <div class="campaign-actions">
+
+                                                <button type="button" class="campaign-actions-trigger"
+                                                    aria-expanded="false" aria-haspopup="true"
+                                                    aria-label="عملیات حراج {{ $campaign->title }}" title="عملیات">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+
+                                                <div class="campaign-actions-menu" role="menu">
+
+                                                    {{-- مشاهده --}}
+                                                    <a href="{{ route('admin.discount-campaigns.show', $campaign) }}"
+                                                        class="campaign-menu-item" role="menuitem">
+                                                        <i class="bi bi-eye"></i>
+                                                        <span>مشاهده جزئیات</span>
+                                                    </a>
+
+                                                    {{-- ویرایش --}}
+                                                    <a href="{{ route('admin.discount-campaigns.edit', $campaign) }}"
+                                                        class="campaign-menu-item" role="menuitem">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                        <span>ویرایش حراج</span>
+                                                    </a>
+
+                                                    <div class="campaign-menu-divider"></div>
+
+                                                    {{-- حذف --}}
+
+                                                    <form
+                                                        action="{{ route('admin.discount-campaigns.destroy', $campaign) }}"
+                                                        method="POST"
+                                                        class="campaign-delete-form js-campaign-delete-form"
+                                                        data-title="{{ $campaign->title }}">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit" class="campaign-menu-item delete-item"
+                                                            role="menuitem">
+                                                            <i class="bi bi-trash3"></i>
+                                                            <span>حذف حراج</span>
+                                                        </button>
+                                                    </form>
+
+                                                </div>
 
                                             </div>
                                         </td>
+
+
                                     </tr>
                                 @endforeach
                             </tbody>
 
                         </table>
                     </div>
-
                 @else
-
                     <div class="empty-state">
                         <div class="empty-state-icon">
                             <i class="bi bi-tags"></i>
@@ -203,8 +325,7 @@
                             برای شروع، اولین کمپین تخفیف خود را ایجاد کنید.
                         </p>
 
-                        <a href="{{ route('admin.discount-campaigns.create') }}"
-                           class="btn-create-campaign">
+                        <a href="{{ route('admin.discount-campaigns.create') }}" class="btn-create-campaign">
                             ایجاد اولین حراج
                         </a>
                     </div>
@@ -222,6 +343,9 @@
         </div>
 
     </div>
+
+
+
 @endsection
 
 @push('scripts')

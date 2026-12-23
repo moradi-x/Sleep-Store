@@ -44,6 +44,7 @@
         validationMessage: document.getElementById('campaign-validation-message')
     };
 
+
     const state = {
         products: Array.isArray(window.campaignProducts)
             ? window.campaignProducts
@@ -53,21 +54,21 @@
             ? window.campaignCategories
             : [],
 
-        // انتخاب دستی محصولات
+        // محصولات انتخاب‌شده دستی
         manualProducts: new Set(),
 
-        // انتخاب دسته‌بندی‌ها
+        // دسته‌بندی‌های انتخاب‌شده
         selectedCategories: new Set(),
 
-        // محصولاتی که مدیر از پیش‌نمایش حذف کرده است
+        // محصولات حذف‌شده از دسته‌بندی
         excludedProducts: new Set(),
 
-        // تنوع‌هایی که مدیر برای آن‌ها تخفیف اختصاصی تنظیم کرده
+        // تخفیف اختصاصی تنوع‌ها
         variantOverrides: new Map(),
 
+        // محصولات بازشده در پیش‌نمایش
         expandedProducts: new Set()
     };
-
     // --------------------------------------------------
     // ابزارهای عمومی
     // --------------------------------------------------
@@ -124,21 +125,31 @@
         return [...ids].filter(id => findProduct(id));
     }
 
-    function getCategoryTreeIds(categoryId) {
-        const ids = new Set([String(categoryId)]);
+   function getCategoryTreeIds(categoryId) {
+    const ids = new Set();
+
+    function collect(id) {
+        id = String(id);
+
+        if (ids.has(id)) return;
+
+        ids.add(id);
 
         const category = state.categories.find(
-            item => String(item.id) === String(categoryId)
+            item => String(item.id) === id
         );
 
-        if (category?.children) {
+        if (Array.isArray(category?.children)) {
             category.children.forEach(child => {
-                ids.add(String(child.id));
+                collect(child.id);
             });
         }
-
-        return ids;
     }
+
+    collect(categoryId);
+
+    return ids;
+}
 
     function getCategoryName(id) {
         for (const category of state.categories) {
@@ -231,15 +242,14 @@
     }
 
     function getEffectiveDiscount(product, variant) {
-        const override = getVariantOverride(variant.id);
+        const variantOverride = getVariantOverride(variant.id);
 
-        if (override) {
-            return override;
+        if (variantOverride) {
+            return variantOverride;
         }
 
         return getCommonDiscount();
     }
-
     function getVariantFinalPrice(product, variant) {
         const price = Number(variant.price) || 0;
         const discount = getEffectiveDiscount(product, variant);
@@ -777,18 +787,20 @@
 
         const nameCell = createCell(product.name || 'محصول بدون نام');
 
-    const variantCell = createCell('', 'campaign-variant-count-cell');
+        const variantCell = createCell('', 'campaign-variant-count-cell');
 
-const variantBadge = document.createElement('span');
-variantBadge.className = 'campaign-variant-count';
-variantBadge.textContent = `${variants.length} رنگ`;
+        const variantBadge = document.createElement('span');
+        variantBadge.className = 'campaign-variant-count';
+        variantBadge.textContent = `${variants.length} رنگ`;
 
-variantCell.appendChild(variantBadge);
+        variantCell.appendChild(variantBadge);
+
+        const productDiscount = getCommonDiscount();
 
         const discountCell = createCell(
-            getCommonDiscount().type === 'percent'
-                ? `${getCommonDiscount().value || 0}٪`
-                : `${formatMoney(getCommonDiscount().value)} تومان`
+            productDiscount.type === 'percent'
+                ? `${productDiscount.value || 0}٪`
+                : `${formatMoney(productDiscount.value)} تومان`
         );
 
         const actionCell = document.createElement('td');
@@ -1179,26 +1191,24 @@ variantCell.appendChild(variantBadge);
 
         // محصولات انتخاب‌شده
         getSelectedProductIds().forEach((id, index) => {
-            addHidden(
-                `products[${index}][product_id]`,
-                id
-            );
+            const productDiscount = common;
 
-            // تخفیف مشترک برای محصول
+            addHidden(`products[${index}][product_id]`, id);
+
             addHidden(
                 `products[${index}][discount_type]`,
-                common.type
+                productDiscount.type
             );
 
             addHidden(
                 `products[${index}][discount_value]`,
-                common.value
+                productDiscount.value
             );
 
-            if (common.max && common.type === 'percent') {
+            if (productDiscount.max && productDiscount.type === 'percent') {
                 addHidden(
                     `products[${index}][max_discount_amount]`,
-                    common.max
+                    productDiscount.max
                 );
             }
         });
@@ -1231,7 +1241,26 @@ variantCell.appendChild(variantBadge);
         // تخفیف‌های اختصاصی تنوع‌ها
         let variantIndex = 0;
 
+        const selectedProductIds = new Set(
+            getSelectedProductIds().map(String)
+        );
+
         state.variantOverrides.forEach((override, variantId) => {
+            const variant = state.products
+                .flatMap(product => getProductVariants(product))
+                .find(item => String(item.id) === String(variantId));
+
+            if (!variant) return;
+
+            const parentProduct = state.products.find(product =>
+                getProductVariants(product).some(item =>
+                    String(item.id) === String(variantId)
+                )
+            );
+
+            if (!parentProduct || !selectedProductIds.has(getProductId(parentProduct))) {
+                return;
+            }
             addHidden(
                 `variant_overrides[${variantIndex}][product_variant_id]`,
                 variantId
@@ -1258,18 +1287,34 @@ variantCell.appendChild(variantBadge);
         });
 
         // اطمینان از ذخیره مقدار عددی فیلدهای اصلی
-        el.discountValue.value = common.value;
-        el.maxDiscount.value = common.max || '';
+        if (el.discountValue) {
+            el.discountValue.value = common.value;
+        }
+
+        if (el.maxDiscount) {
+            el.maxDiscount.value = common.max || '';
+        }
 
         return true;
     }
 
+    let isSubmitting = false;
+
     function submitCampaign() {
+        if (!el.form || isSubmitting) return;
+
         if (!validateForm()) return;
 
-        if (!prepareFormData()) return;
-
-        el.form.submit();
+        if (typeof el.form.requestSubmit === 'function') {
+            el.form.requestSubmit();
+        } else {
+            el.form.dispatchEvent(
+                new Event('submit', {
+                    bubbles: true,
+                    cancelable: true
+                })
+            );
+        }
     }
 
     // --------------------------------------------------
@@ -1356,9 +1401,17 @@ variantCell.appendChild(variantBadge);
         });
 
         el.form?.addEventListener('submit', event => {
+            if (isSubmitting) {
+                event.preventDefault();
+                return;
+            }
+
             if (!validateForm() || !prepareFormData()) {
                 event.preventDefault();
+                return;
             }
+
+            isSubmitting = true;
         });
     }
 

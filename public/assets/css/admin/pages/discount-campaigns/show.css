@@ -1,0 +1,880 @@
+.campaign-show {
+    --campaign-theme: #3F5846;
+    --campaign-border: #e8ece9;
+    --campaign-muted: #77827b;
+}
+
+.campaign-show .page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.campaign-show .page-heading h4 {
+    color: var(--campaign-theme);
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.campaign-show .page-heading p {
+    color: var(--campaign-muted);
+    margin: 0;
+    font-size: 13px;
+}
+
+.campaign-show .detail-card {
+    background: #fff;
+    border: 1px solid var(--campaign-border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.campaign-show .card-heading {
+    min-height: 56px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--campaign-border);
+    background: #fff;
+}
+
+.campaign-show .card-heading h6 {
+    color: var(--campaign-theme);
+    font-weight: 800;
+    font-size: 14px;
+    margin: 0;
+}
+
+.campaign-show .card-heading h6 i {
+    color: var(--campaign-theme);
+}
+
+.campaign-show .card-content {
+    padding: 18px;
+}
+
+.campaign-show .info-item {
+    height: 100%;
+    min-height: 82px;
+    padding: 12px;
+    border: 1px solid var(--campaign-border);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.campaign-show .info-label {
+    display: block;
+    color: var(--campaign-theme);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.campaign-show .info-value {
+    color: #343c37;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.campaign-show .status-badge,
+.campaign-show .section-count,
+.campaign-show .discount-kind,
+.campaign-show .discount-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+}
+
+.campaign-show .status-active {
+    color: #176b3a;
+    background: #e7f5eb;
+}
+
+.campaign-show .status-inactive {
+    color: #a33a3a;
+    background: #fbeaea;
+}
+
+.campaign-show .status-scheduled {
+    color: #926b16;
+    background: #fff5d9;
+}
+
+.campaign-show .status-ended {
+    color: #626b65;
+    background: #edf0ee;
+}
+
+.campaign-show .section-count {
+    color: var(--campaign-theme);
+    background: #edf1ee;
+}
+
+.campaign-show .table-responsive {
+    width: 100%;
+}
+
+.campaign-show .discount-unified-table {
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.campaign-show .discount-unified-table thead th {
+    color: var(--campaign-theme);
+    background: #f1f4f2;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--campaign-border);
+    white-space: nowrap;
+}
+
+.campaign-show .discount-unified-table tbody td {
+    padding: 13px;
+    color: #465149;
+    font-size: 12px;
+    border-bottom: 1px solid #edf0ee;
+    white-space: nowrap;
+}
+
+.campaign-show .discount-unified-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.campaign-show .discount-unified-table tbody tr:hover {
+    background: #fafcfb;
+}
+
+.campaign-show .item-name {
+    color: var(--campaign-theme) !important;
+    font-weight: 700;
+}
+
+.campaign-show .kind-category {
+    color: #315c43;
+    background: #e8f1eb;
+}
+
+.campaign-show .kind-product {
+    color: #315a78;
+    background: #e9f1f8;
+}
+
+.campaign-show .kind-variant {
+    color: #805b21;
+    background: #fbf1df;
+}
+
+.campaign-show .discount-badge {
+    color: var(--campaign-theme);
+    background: #edf2ee;
+}
+
+.campaign-show .variant-details {
+    position: relative;
+}
+
+.campaign-show .variant-details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--campaign-theme);
+    background: #f0f4f1;
+    border: 1px solid #dfe7e1;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.campaign-show .variant-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.campaign-show .variant-details[open] summary i {
+    transform: rotate(180deg);
+}
+
+.campaign-show .variant-details summary i {
+    transition: transform .2s ease;
+}
+
+.campaign-show .variant-details-content {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 7px);
+    right: 0;
+    width: 190px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--campaign-border);
+    border-radius: 9px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .09);
+    display: grid;
+    gap: 9px;
+}
+
+.campaign-show .variant-details-content div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+}
+
+.campaign-show .variant-details-content span {
+    color: var(--campaign-muted);
+}
+
+.campaign-show .variant-details-content strong {
+    color: var(--campaign-theme);
+}
+
+.campaign-show .empty-message {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--campaign-muted);
+    font-size: 13px;
+}
+
+.campaign-show .discount-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 18px;
+    border-top: 1px solid var(--campaign-border);
+}
+
+.campaign-show .pagination-info {
+    color: var(--campaign-muted);
+    font-size: 12px;
+}
+
+.campaign-show .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.campaign-show .pagination-controls button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--campaign-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--campaign-theme);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.campaign-show .pagination-controls button.active {
+    background: var(--campaign-theme);
+    color: #fff;
+    border-color: var(--campaign-theme);
+}
+
+.campaign-show .pagination-controls button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 767.98px) {
+    .campaign-show .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .campaign-show .page-heading > div:last-child {
+        width: 100%;
+    }
+
+    .campaign-show .card-content {
+        padding: 12px;
+    }
+
+    .campaign-show .info-item {
+        min-height: 95px;
+        padding: 10px;
+    }
+
+    .campaign-show .info-value {
+        font-size: 11px;
+    }
+
+    .campaign-show .card-heading {
+        padding: 13px;
+    }
+
+    .campaign-show .discount-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 380px) {
+    .campaign-show .info-item {
+        padding: 8px;
+    }
+
+    .campaign-show .info-label {
+        font-size: 11px;
+    }
+
+    .campaign-show .info-value {
+        font-size: 10px;
+    }
+}
+
+/* =====================================
+   Campaign Information
+===================================== */
+
+.campaign-show .campaign-info-card {
+    border: 1px solid #e2e9e3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(41, 58, 48, 0.05);
+}
+
+/* Heading */
+.campaign-show .campaign-info-card .card-heading {
+    background: #3F5846;
+    border: none;
+    min-height: 62px;
+    padding: 16px 22px;
+}
+
+.campaign-show .campaign-info-card .card-heading h6 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.campaign-show .campaign-info-card .card-heading h6 i {
+    color: #c9d9cd;
+}
+
+/* Content */
+.campaign-show .campaign-info-card .card-content {
+    padding: 22px;
+    background: #f8faf8;
+}
+
+/* Four fields in one row */
+.campaign-show .campaign-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Each field */
+.campaign-show .campaign-info-grid .info-item {
+    position: relative;
+    min-width: 0;
+    min-height: 112px;
+    padding: 17px 15px;
+    background: #fff;
+    border: 1px solid #e3eae4;
+    border-radius: 11px;
+    overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+/* Green accent */
+.campaign-show .campaign-info-grid .info-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: #3F5846;
+    border-radius: 0 11px 11px 0;
+}
+
+.campaign-show .campaign-info-grid .info-item:hover {
+    border-color: #aebeb2;
+    box-shadow: 0 5px 14px rgba(41, 58, 48, 0.07);
+}
+
+/* Field title */
+.campaign-show .campaign-info-grid .info-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 13px;
+    color: #738078;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.campaign-show .campaign-info-grid .info-label i {
+    color: #3F5846;
+    font-size: 14px;
+}
+
+/* Field value */
+.campaign-show .campaign-info-grid .info-value {
+    color: #3F5846;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+/* Mobile: exactly two columns */
+@media (max-width: 767.98px) {
+    .campaign-show .campaign-info-card .card-content {
+        padding: 13px;
+    }
+
+    .campaign-show .campaign-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .campaign-show .campaign-info-grid .info-item {
+        min-height: 105px;
+        padding: 13px 11px;
+    }
+
+    .campaign-show .campaign-info-grid .info-label {
+        font-size: 11px;
+        margin-bottom: 10px;
+    }
+
+    .campaign-show .campaign-info-grid .info-value {
+        font-size: 11px;
+    }
+}
+
+/* =====================================
+   Discounts Heading - Desktop & Mobile
+===================================== */
+
+.campaign-show .detail-card:not(.campaign-info-card) .card-heading {
+    background: #3F5846 !important;
+    border-bottom: none !important;
+    min-height: 62px;
+    padding: 16px 22px;
+}
+
+.campaign-show .detail-card:not(.campaign-info-card) .card-heading h6 {
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.campaign-show .detail-card:not(.campaign-info-card) .card-heading h6 i {
+    color: #d0dfd3 !important;
+}
+
+.campaign-show .detail-card:not(.campaign-info-card) .section-count {
+    background: #405648 !important;
+    color: #fff !important;
+    border: 1px solid #607666;
+}
+
+/* =====================================
+   Back Button
+===================================== */
+
+.campaign-show .page-heading a.btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 17px;
+    min-height: 36px;
+    border: 1px solid #3F5846 !important;
+    border-radius: 8px;
+    background: #3F5846 !important;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(41, 58, 48, .12);
+    transition: none !important;
+}
+
+.campaign-show .page-heading a.btn-light i {
+    color: #fff !important;
+}
+
+.campaign-show .page-heading a.btn-light:hover,
+.campaign-show .page-heading a.btn-light:focus,
+.campaign-show .page-heading a.btn-light:active {
+    background: #3F5846 !important;
+    color: #fff !important;
+    border-color: #3F5846 !important;
+    box-shadow: 0 3px 8px rgba(41, 58, 48, .12) !important;
+    transform: none !important;
+}
+
+/* Mobile */
+@media (max-width: 767.98px) {
+    .campaign-show .detail-card:not(.campaign-info-card) .card-heading {
+        padding: 14px 13px;
+        min-height: 55px;
+    }
+
+    .campaign-show .detail-card:not(.campaign-info-card) .card-heading h6 {
+        font-size: 13px;
+    }
+
+    .campaign-show .page-heading a.btn-light {
+        min-height: 38px;
+        padding: 8px 16px;
+    }
+}
+
+/* Discount Table */
+.campaign-show .discount-list-card {
+    overflow: hidden;
+}
+
+.campaign-show .discount-unified-table {
+    width: 100%;
+    min-width: 1050px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.campaign-show .discount-unified-table thead th {
+    padding: 16px 13px;
+    background: #f1f5f2;
+    color: #293A30;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border-bottom: 1px solid #dfe7e0;
+}
+
+.campaign-show .discount-unified-table tbody td {
+    padding: 15px 13px;
+    color: #46534a;
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf0ed;
+    white-space: nowrap;
+}
+
+.campaign-show .discount-unified-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Parent Product */
+.campaign-show .product-parent-row {
+    background: #f7faf7;
+}
+
+.campaign-show .product-parent-row td:first-child {
+    text-align: right;
+}
+
+.campaign-show .product-parent-name {
+    color: #293A30;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.campaign-show .product-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    margin-left: 8px;
+    border: 1px solid #d8e2d9;
+    border-radius: 7px;
+    background: #fff;
+    color: #293A30;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.campaign-show .product-toggle:hover {
+    background: #eaf0eb;
+}
+
+.campaign-show .product-toggle i {
+    font-size: 11px;
+    transition: transform .2s ease;
+}
+
+.campaign-show .product-toggle[aria-expanded="true"] i {
+    transform: rotate(-90deg);
+}
+
+/* Variant Rows */
+.campaign-show .variant-child-row {
+    background: #fff;
+}
+
+.campaign-show .variant-child-row[hidden] {
+    display: none !important;
+}
+
+.campaign-show .variant-child-row td {
+    background: #fcfdfc;
+}
+
+.campaign-show .variant-child-row td:first-child {
+    text-align: right;
+}
+
+.campaign-show .variant-product-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-right: 35px;
+    color: #657269;
+    font-size: 12px;
+}
+
+.campaign-show .variant-tree-line {
+    width: 15px;
+    height: 19px;
+    border-right: 2px solid #c8d6ca;
+    border-bottom: 2px solid #c8d6ca;
+    border-radius: 0 0 7px 0;
+    margin-top: -9px;
+}
+
+.campaign-show .variant-label {
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #eef3ef;
+    color: #607466;
+    font-size: 10px;
+}
+
+.campaign-show .variant-color {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #f2f5f2;
+    color: #536358;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.campaign-show .product-sku {
+    direction: ltr;
+    display: inline-block;
+    color: #66736a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Discount Badge */
+.campaign-show .discount-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #edf4ee;
+    border: 1px solid #dce9de;
+    border-radius: 7px;
+    color: #293A30;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Prices */
+.campaign-show .price-before {
+    color: #c47b7b;
+    text-decoration: line-through;
+    text-decoration-color: #d98d8d;
+    text-decoration-thickness: 1.5px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.campaign-show .price-after {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #edf4ee;
+    color: #293A30;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+/* Category */
+.campaign-show .category-discount-row {
+    background: #fff;
+}
+
+.campaign-show .kind-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #65766a;
+    font-weight: 800;
+}
+
+/* Mobile */
+@media (max-width: 767.98px) {
+    .campaign-show .discount-unified-table {
+        min-width: 1000px;
+    }
+
+    .campaign-show .discount-unified-table thead th {
+        padding: 13px 10px;
+        font-size: 11px;
+    }
+
+    .campaign-show .discount-unified-table tbody td {
+        padding: 12px 10px;
+        font-size: 11px;
+    }
+
+    .campaign-show .product-parent-name {
+        font-size: 12px;
+    }
+
+    .campaign-show .variant-product-name {
+        padding-right: 20px;
+    }
+
+    .campaign-show .price-after {
+        font-size: 11px;
+    }
+}
+
+/* Product Variant Toggle Button */
+.campaign-show .product-toggle {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 9px;
+
+    background: #293A30 !important;
+    border: 1px solid #293A30 !important;
+    border-radius: 8px;
+
+    color: #fff !important;
+    cursor: pointer;
+
+    box-shadow: 0 2px 6px rgba(41, 58, 48, 0.18);
+    transition: background .2s ease, box-shadow .2s ease;
+}
+
+.campaign-show .product-toggle i {
+    color: #fff !important;
+    font-size: 12px;
+}
+
+.campaign-show .product-toggle:hover {
+    background: #405648 !important;
+    border-color: #405648 !important;
+    box-shadow: 0 3px 9px rgba(41, 58, 48, 0.25);
+}
+
+.campaign-show .product-toggle:focus-visible {
+    outline: 2px solid #8da995;
+    outline-offset: 3px;
+}
+
+.campaign-show .product-toggle[aria-expanded="true"] {
+    background: #405648 !important;
+    border-color: #405648 !important;
+}
+
+.campaign-show .product-toggle[aria-expanded="true"] i {
+    transform: rotate(-90deg);
+}
+
+/* Product Variant Tree - Theme Color */
+.campaign-show .variant-tree-line {
+    border-right: 2px solid #293A30 !important;
+    border-bottom: 2px solid #293A30 !important;
+    opacity: .75;
+}
+
+.campaign-show .variant-label {
+    background: #edf2ee !important;
+    color: #293A30 !important;
+    border: 1px solid #d5e0d7;
+}
+
+
+/* Stronger Column Separation */
+.campaign-show .discount-unified-table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+}
+
+/* Header Columns */
+.campaign-show .discount-unified-table thead th:nth-child(odd) {
+    background: #dce8de !important;
+    color: #293A30 !important;
+}
+
+.campaign-show .discount-unified-table thead th:nth-child(even) {
+    background: #cbdccc !important;
+    color: #293A30 !important;
+}
+
+/* Body Columns */
+.campaign-show .discount-unified-table tbody td:nth-child(odd) {
+    background: #f0f5f0 !important;
+}
+
+.campaign-show .discount-unified-table tbody td:nth-child(even) {
+    background: #e2ece3 !important;
+}
+
+/* Parent Product Row */
+.campaign-show .discount-unified-table tbody .product-parent-row td:nth-child(odd) {
+    background: #dce9de !important;
+}
+
+.campaign-show .discount-unified-table tbody .product-parent-row td:nth-child(even) {
+    background: #ccdece !important;
+}
+
+/* Variant Rows */
+.campaign-show .discount-unified-table tbody .variant-child-row td:nth-child(odd) {
+    background: #f1f5f1 !important;
+}
+
+.campaign-show .discount-unified-table tbody .variant-child-row td:nth-child(even) {
+    background: #e3ede4 !important;
+}
+
+/* Column Dividers */
+.campaign-show .discount-unified-table th,
+.campaign-show .discount-unified-table td {
+    border-left: 2px solid #d0ddd1 !important;
+}
+
+.campaign-show .discount-unified-table th:last-child,
+.campaign-show .discount-unified-table td:last-child {
+    border-left: none !important;
+}

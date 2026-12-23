@@ -4,7 +4,8 @@
 @section('title', 'افزودن دسته‌بندی')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/admin/pages/categories.css') }}">@endpush
+    <link rel="stylesheet" href="{{ asset('assets/css/admin/pages/categories.css') }}">
+@endpush
 
 @section('content')
 <div class="category-page" dir="rtl">
@@ -12,7 +13,7 @@
     <div class="category-heading">
         <div>
             <h1>افزودن دسته‌بندی</h1>
-            <p>اطلاعات دسته‌بندی جدید را وارد کنید.</p>
+            <p>اطلاعات و تصویر دسته‌بندی جدید را وارد کنید.</p>
         </div>
 
         <a href="{{ route('admin.categories.index') }}" class="category-btn category-btn-light">
@@ -40,3 +41,7 @@
 
 </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/admin/pages/categories.js') }}"></script>
+@endpush

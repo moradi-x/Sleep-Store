@@ -19,12 +19,16 @@ class DiscountCampaignController extends Controller
 {
     public function __construct(
         protected DiscountCampaignConflictService $conflictService
-    ) {
-    }
+    ) {}
 
     public function index()
     {
         $campaigns = DiscountCampaign::query()
+            ->with([
+                'categories.category',
+                'products',
+                'variantOverrides',
+            ])
             ->withCount([
                 'categories',
                 'products',
@@ -35,7 +39,6 @@ class DiscountCampaignController extends Controller
 
         return view('admin.discount-campaigns.index', compact('campaigns'));
     }
-
     public function create()
     {
         $categories = Category::query()
@@ -73,8 +76,22 @@ class DiscountCampaignController extends Controller
 
         return redirect()
             ->route('admin.discount-campaigns.index')
-            ->with('success', 'حراج با موفقیت ایجاد شد.');
+            ->with('success', "حراج «{$data['title']}» با موفقیت ایجاد شد.");
     }
+public function show(DiscountCampaign $discountCampaign)
+{
+    $discountCampaign->load([
+        'categories.category',
+        'products.product.variants.color',
+        'variantOverrides.variant.product.variants.color',
+        'variantOverrides.variant.color',
+    ]);
+
+    return view('admin.discount-campaigns.show', compact('discountCampaign'));
+}
+
+
+
 
     public function edit(DiscountCampaign $discountCampaign)
     {
@@ -88,7 +105,7 @@ class DiscountCampaignController extends Controller
             ->get();
 
         $discountCampaign->load([
-            'categories',
+            'categories.category',
             'products',
             'variantOverrides',
         ]);
@@ -122,16 +139,18 @@ class DiscountCampaignController extends Controller
 
         return redirect()
             ->route('admin.discount-campaigns.index')
-            ->with('success', 'حراج با موفقیت ویرایش شد.');
+            ->with('success', "حراج «{$data['title']}» با موفقیت ویرایش شد.");
     }
 
     public function destroy(DiscountCampaign $discountCampaign)
     {
+        $title = $discountCampaign->title;
+
         $discountCampaign->delete();
 
         return redirect()
             ->route('admin.discount-campaigns.index')
-            ->with('success', 'حراج با موفقیت حذف شد.');
+            ->with('success', "حراج «{$title}» با موفقیت حذف شد.");
     }
 
     public function toggleStatus(DiscountCampaign $discountCampaign)
@@ -336,14 +355,14 @@ class DiscountCampaignController extends Controller
             if ($type === 'percent' && (int) $value > 100) {
                 throw ValidationException::withMessages([
                     "{$key}.{$index}.discount_value" =>
-                        'درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد.',
+                    'درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد.',
                 ]);
             }
 
             if ($type === 'fixed' && !empty($max)) {
                 throw ValidationException::withMessages([
                     "{$key}.{$index}.max_discount_amount" =>
-                        'برای تخفیف مبلغ ثابت، سقف تخفیف قابل تعیین نیست.',
+                    'برای تخفیف مبلغ ثابت، سقف تخفیف قابل تعیین نیست.',
                 ]);
             }
         }
@@ -358,12 +377,12 @@ class DiscountCampaignController extends Controller
     ): void {
         $selectedProductIds = collect($data['products'] ?? [])
             ->pluck('product_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->all();
 
         $categoryIds = collect($data['categories'] ?? [])
             ->pluck('category_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->all();
 
         $categoryTreeIds = $this->conflictService
@@ -372,10 +391,10 @@ class DiscountCampaignController extends Controller
         $categoryProductIds = empty($categoryTreeIds)
             ? []
             : Product::query()
-                ->whereIn('category_id', $categoryTreeIds)
-                ->pluck('id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
+            ->whereIn('category_id', $categoryTreeIds)
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->all();
 
         $allProductIds = array_values(array_unique(array_merge(
             $selectedProductIds,
@@ -390,14 +409,14 @@ class DiscountCampaignController extends Controller
 
         $variantIds = collect($data['variant_overrides'] ?? [])
             ->pluck('product_variant_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->all();
 
         if (!empty($variantIds)) {
             $validVariantProductIds = ProductVariant::query()
                 ->whereIn('id', $variantIds)
                 ->pluck('product_id')
-                ->map(fn ($id) => (int) $id)
+                ->map(fn($id) => (int) $id)
                 ->all();
 
             $invalidVariants = array_diff(
@@ -408,7 +427,7 @@ class DiscountCampaignController extends Controller
             if (!empty($invalidVariants)) {
                 throw ValidationException::withMessages([
                     'variant_overrides' =>
-                        'واریانت انتخاب‌شده متعلق به محصولات این حراج نیست.',
+                    'واریانت انتخاب‌شده متعلق به محصولات این حراج نیست.',
                 ]);
             }
 
@@ -419,7 +438,7 @@ class DiscountCampaignController extends Controller
             if ($foundVariantCount !== count(array_unique($variantIds))) {
                 throw ValidationException::withMessages([
                     'variant_overrides' =>
-                        'یکی از واریانت‌های انتخاب‌شده معتبر نیست.',
+                    'یکی از واریانت‌های انتخاب‌شده معتبر نیست.',
                 ]);
             }
         }
@@ -439,7 +458,7 @@ class DiscountCampaignController extends Controller
 
             throw ValidationException::withMessages([
                 'products' =>
-                    "برخی محصولات در بازه زمانی انتخاب‌شده در حراج فعال دیگری قرار دارند: {$titles}",
+                "برخی محصولات در بازه زمانی انتخاب‌شده در حراج فعال دیگری قرار دارند: {$titles}",
             ]);
         }
     }
@@ -461,7 +480,7 @@ class DiscountCampaignController extends Controller
 
         $categoryIds = collect($data['categories'] ?? [])
             ->pluck('category_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->unique()
             ->values()
             ->all();
@@ -482,17 +501,17 @@ class DiscountCampaignController extends Controller
         $categoryProductIds = empty($categoryTreeIds)
             ? []
             : Product::query()
-                ->whereIn('category_id', $categoryTreeIds)
-                ->pluck('id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
+            ->whereIn('category_id', $categoryTreeIds)
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->all();
 
         $selectedProducts = collect($data['products'] ?? [])
-            ->keyBy(fn ($row) => (int) $row['product_id']);
+            ->keyBy(fn($row) => (int) $row['product_id']);
 
         $allProductIds = array_values(array_unique(array_merge(
             $categoryProductIds,
-            $selectedProducts->keys()->map(fn ($id) => (int) $id)->all()
+            $selectedProducts->keys()->map(fn($id) => (int) $id)->all()
         )));
 
         foreach ($allProductIds as $productId) {

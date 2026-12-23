@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Feature;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
@@ -44,13 +45,23 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+
             'parent_id' => [
                 'nullable',
                 'integer',
                 Rule::exists('categories', 'id')->whereNull('parent_id'),
             ],
+
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
+
             'features' => ['nullable', 'array'],
             'features.*' => [
                 'required',
@@ -61,9 +72,17 @@ class CategoryController extends Controller
         ]);
 
         $featureIds = $validated['features'] ?? [];
+
         unset($validated['features']);
 
+        // ذخیره تصویر دسته‌بندی
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')
+                ->store('categories', 'public');
+        }
+
         $category = Category::create($validated);
+
         $category->features()->sync($featureIds);
 
         return redirect()
@@ -94,13 +113,25 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+
+            'remove_image' => ['nullable', 'boolean'],
+
             'parent_id' => [
                 'nullable',
                 'integer',
                 Rule::exists('categories', 'id')->whereNull('parent_id'),
             ],
+
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
+
             'features' => ['nullable', 'array'],
             'features.*' => [
                 'required',
@@ -135,9 +166,37 @@ class CategoryController extends Controller
         }
 
         $featureIds = $validated['features'] ?? [];
-        unset($validated['features']);
+
+        unset(
+            $validated['features'],
+            $validated['remove_image']
+        );
+
+        // اگر تصویر جدید انتخاب شده باشد
+        if ($request->hasFile('image')) {
+
+            // حذف تصویر قبلی
+            if ($category->image) {
+                Storage::disk('public')->delete($category->image);
+            }
+
+            // ذخیره تصویر جدید
+            $validated['image'] = $request->file('image')
+                ->store('categories', 'public');
+        }
+
+        // اگر تصویر جدید انتخاب نشده و درخواست حذف تصویر وجود داشته باشد
+        elseif ($request->boolean('remove_image')) {
+
+            if ($category->image) {
+                Storage::disk('public')->delete($category->image);
+            }
+
+            $validated['image'] = null;
+        }
 
         $category->update($validated);
+
         $category->features()->sync($featureIds);
 
         return redirect()
@@ -173,6 +232,11 @@ class CategoryController extends Controller
         }
 
         $categoryName = $category->name;
+
+        // حذف تصویر دسته‌بندی
+        if ($category->image) {
+            Storage::disk('public')->delete($category->image);
+        }
 
         $category->delete();
 
