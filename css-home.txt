@@ -1,0 +1,15 @@
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\app.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\announcement.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\benefits.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\brands.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\categories.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\footer.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\header.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\hero.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\navigation.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\product-section.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\promo-banners.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\recommendations.css
+C:\Users\Asus\Desktop\sleep-store\public\assets\css\home\components\home\special-offer.css

@@ -140,3 +140,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
         'show'
     ])->name('store-sales.show');
 });
+
+Route::view('/products', 'home.products.index');

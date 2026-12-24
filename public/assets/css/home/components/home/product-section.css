@@ -1,0 +1,1151 @@
+/* =========================================
+   HERMES - BESTSELLERS BOX
+========================================= */
+
+.home-bestsellers {
+    padding: 45px 0;
+    background: #fff;
+    direction: rtl;
+}
+
+.home-bestsellers__container {
+    width: min(1320px, calc(100% - 40px));
+    margin-inline: auto;
+}
+
+/* Main Box */
+
+.home-bestsellers__box {
+    padding: 28px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #72513e;
+    box-shadow: 0 12px 35px rgba(65, 43, 29, .10);
+}
+
+/* Header */
+
+.home-bestsellers__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.home-bestsellers__title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.home-bestsellers__symbol {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(240, 215, 185, .5);
+    border-radius: 50%;
+    color: #f0d7b9;
+    font-size: 24px;
+}
+
+.home-bestsellers__eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: #e4c5a5;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.home-bestsellers__header h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.home-bestsellers__view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #f0d7b9;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Slider */
+
+.home-bestsellers__slider {
+    position: relative;
+}
+
+.home-bestsellers__track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    direction: rtl;
+    -webkit-overflow-scrolling: touch;
+}
+
+.home-bestsellers__track::-webkit-scrollbar {
+    display: none;
+}
+
+/* Product Cards */
+
+.home-product-card {
+    flex: 0 0 calc((100% - 45px) / 4);
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #fff;
+    scroll-snap-align: start;
+}
+
+.home-product-card__image {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 4.5;
+    overflow: hidden;
+    background: #f5f1ec;
+}
+
+.home-product-card__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
+}
+
+.home-product-card:hover .home-product-card__image img {
+    transform: scale(1.05);
+}
+
+.home-product-card__badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 6px 12px;
+    border-radius: 3px;
+    background: #72513e;
+    color: #fff;
+    font-size: 10px;
+}
+
+.home-product-card__info {
+    padding: 14px;
+}
+
+.home-product-card__category {
+    display: block;
+    margin-bottom: 7px;
+    color: #a98264;
+    font-size: 11px;
+}
+
+.home-product-card__info h3 {
+    min-height: 42px;
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.8;
+}
+
+.home-product-card__info h3 a {
+    color: #302820;
+}
+
+.home-product-card__price strong {
+    color: #72513e;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* Controls */
+
+.home-bestsellers__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.home-bestsellers__controls button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.home-bestsellers__controls button:hover:not(:disabled) {
+    background: #f0d7b9;
+    color: #493426;
+}
+
+.home-bestsellers__controls button:disabled {
+    cursor: default;
+}
+
+.home-bestsellers__progress {
+    width: 110px;
+    height: 3px;
+    overflow: hidden;
+    background: rgba(255,255,255,.25);
+}
+
+.home-bestsellers__progress span {
+    display: block;
+    width: 5%;
+    height: 100%;
+    background: #f0d7b9;
+    transition: width .2s ease;
+}
+
+/* Tablet */
+
+@media (max-width: 991.98px) {
+    .home-product-card {
+        flex-basis: 230px;
+    }
+
+    .home-bestsellers__box {
+        padding: 22px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .home-bestsellers {
+        padding: 28px 0;
+    }
+
+    .home-bestsellers__container {
+        width: calc(100% - 20px);
+    }
+
+    .home-bestsellers__box {
+        padding: 17px 12px;
+        border-radius: 9px;
+    }
+
+    .home-bestsellers__header {
+        margin-bottom: 17px;
+    }
+
+    .home-bestsellers__symbol {
+        width: 37px;
+        height: 37px;
+        font-size: 19px;
+    }
+
+    .home-bestsellers__eyebrow {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .home-bestsellers__header h2 {
+        font-size: 16px;
+    }
+
+    .home-bestsellers__view-all {
+        font-size: 10px;
+        gap: 5px;
+    }
+
+    .home-bestsellers__track {
+        gap: 10px;
+    }
+
+    .home-product-card {
+        flex: 0 0 155px;
+        border-radius: 5px;
+    }
+
+    .home-product-card__info {
+        padding: 10px;
+    }
+
+    .home-product-card__info h3 {
+        font-size: 11px;
+        min-height: 38px;
+    }
+
+    .home-product-card__category {
+        font-size: 9px;
+    }
+
+    .home-product-card__price strong {
+        font-size: 10px;
+    }
+
+    .home-product-card__badge {
+        top: 8px;
+        right: 8px;
+        padding: 5px 8px;
+        font-size: 9px;
+    }
+
+    .home-bestsellers__controls {
+        margin-top: 12px;
+        gap: 10px;
+    }
+
+    .home-bestsellers__controls button {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   COMPACT PRODUCT CARDS & PRICING
+========================================= */
+
+/* جمع‌وجور کردن قاب اصلی */
+
+.home-bestsellers {
+    padding: 32px 0;
+}
+
+.home-bestsellers__box {
+    padding: 22px;
+}
+
+.home-bestsellers__header {
+    margin-bottom: 18px;
+}
+
+.home-bestsellers__header h2 {
+    font-size: 21px;
+}
+
+/* کارت محصولات */
+
+.home-product-card {
+    flex-basis: calc((100% - 60px) / 5);
+}
+
+.home-product-card__image {
+    aspect-ratio: 1 / 1.05;
+}
+
+.home-product-card__info {
+    padding: 10px 11px;
+}
+
+.home-product-card__info h3 {
+    font-size: 12px;
+    min-height: 36px;
+    margin-bottom: 9px;
+}
+
+/* تخفیف و قیمت */
+
+.home-product-card__pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    direction: rtl;
+}
+
+.home-product-card__discount-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-product-card__discount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: #b94b45;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.home-product-card__discount-row del {
+    color: #999;
+    font-size: 10px;
+    text-decoration: line-through;
+}
+
+.home-product-card__price {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 4px;
+    direction: ltr;
+    text-align: left;
+}
+
+.home-product-card__price strong {
+    color: #72513e;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.home-product-card__price > span {
+    color: #81776e;
+    font-size: 10px;
+}
+
+/* Tablet */
+
+@media (max-width: 991.98px) {
+    .home-bestsellers__box {
+        padding: 18px;
+    }
+
+    .home-product-card {
+        flex-basis: 185px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .home-bestsellers {
+        padding: 22px 0;
+    }
+
+    .home-bestsellers__container {
+        width: calc(100% - 16px);
+    }
+
+    .home-bestsellers__box {
+        padding: 13px 10px;
+        border-radius: 8px;
+    }
+
+    .home-bestsellers__header {
+        margin-bottom: 13px;
+    }
+
+    .home-bestsellers__header h2 {
+        font-size: 15px;
+    }
+
+    .home-bestsellers__symbol {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .home-bestsellers__track {
+        gap: 8px;
+    }
+
+    .home-product-card {
+        flex: 0 0 132px;
+    }
+
+    .home-product-card__info {
+        padding: 8px;
+    }
+
+    .home-product-card__info h3 {
+        font-size: 10px;
+        min-height: 32px;
+        margin-bottom: 7px;
+    }
+
+    .home-product-card__category {
+        font-size: 9px;
+        margin-bottom: 5px;
+    }
+
+    .home-product-card__discount {
+        font-size: 9px;
+        padding: 2px 5px;
+    }
+
+    .home-product-card__discount-row {
+        gap: 5px;
+    }
+
+    .home-product-card__discount-row del {
+        font-size: 8px;
+    }
+
+    .home-product-card__price strong {
+        font-size: 11px;
+    }
+
+    .home-product-card__price > span {
+        font-size: 9px;
+    }
+
+    .home-bestsellers__controls {
+        margin-top: 10px;
+    }
+}
+
+/* نسخه جمع‌وجورتر */
+.home-bestsellers {
+    padding: 20px 0;
+}
+
+.home-bestsellers__box {
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.home-bestsellers__header {
+    margin-bottom: 10px;
+}
+
+.home-bestsellers__header h2 {
+    font-size: 17px;
+}
+
+.home-product-card {
+    flex: 0 0 170px;
+}
+
+.home-product-card__image {
+    aspect-ratio: 1 / 1;
+}
+
+.home-product-card__info {
+    padding: 8px;
+}
+
+.home-product-card__info h3 {
+    font-size: 11px;
+    min-height: 30px;
+    margin-bottom: 6px;
+}
+
+.home-product-card__category {
+    font-size: 9px;
+    margin-bottom: 4px;
+}
+
+.home-product-card__discount {
+    font-size: 9px;
+    padding: 2px 5px;
+}
+
+.home-product-card__discount-row {
+    gap: 5px;
+}
+
+.home-product-card__discount-row del {
+    font-size: 9px;
+}
+
+.home-product-card__price strong {
+    font-size: 12px;
+}
+
+.home-product-card__price > span {
+    font-size: 9px;
+}
+
+@media (max-width: 576px) {
+    .home-bestsellers {
+        padding: 15px 0;
+    }
+
+    .home-bestsellers__container {
+        width: calc(100% - 12px);
+    }
+
+    .home-bestsellers__box {
+        padding: 10px 8px;
+    }
+
+    .home-bestsellers__header h2 {
+        font-size: 14px;
+    }
+
+    .home-product-card {
+        flex: 0 0 118px;
+    }
+
+    .home-product-card__info {
+        padding: 6px;
+    }
+
+    .home-product-card__info h3 {
+        font-size: 9px;
+        min-height: 27px;
+    }
+
+    .home-product-card__category {
+        font-size: 8px;
+    }
+
+    .home-product-card__discount {
+        font-size: 8px;
+        padding: 2px 4px;
+    }
+
+    .home-product-card__discount-row del {
+        font-size: 7px;
+    }
+
+    .home-product-card__price strong {
+        font-size: 10px;
+    }
+
+    .home-product-card__price > span {
+        font-size: 8px;
+    }
+}
+
+
+.home-product-card__pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    direction: rtl;
+}
+
+.home-product-card__discount-row {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.home-product-card__discount-row--empty {
+    visibility: hidden;
+}
+
+.home-product-card__price {
+    min-height: 22px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: baseline;
+    direction: ltr;
+    text-align: left;
+}
+
+.home-product-card__pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    direction: rtl;
+    min-height: 47px;
+}
+
+.home-product-card__discount-row {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.home-product-card__discount-row--empty {
+    visibility: hidden;
+}
+
+.home-product-card__price {
+    height: 22px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    direction: ltr;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.home-product-card__price strong {
+    color: #72513e;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.home-product-card__price span {
+    color: #81776e;
+    font-size: 9px;
+}
+
+.home-product-card__discount {
+    background: #b94b45;
+    color: #fff;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 3px;
+}
+
+.home-product-card__discount-row del {
+    color: #999;
+    font-size: 9px;
+}
+
+/* ثابت نگه داشتن جای قیمت اصلی در تمام کارت‌ها */
+
+.home-product-card__pricing {
+    display: grid !important;
+    grid-template-rows: 20px 22px;
+    row-gap: 5px;
+    direction: rtl;
+    align-items: center;
+    min-height: 47px;
+}
+
+.home-product-card__discount-row {
+    grid-row: 1;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.home-product-card__discount-row--empty {
+    visibility: hidden;
+}
+
+.home-product-card__price {
+    grid-row: 2;
+    height: 22px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    direction: ltr;
+    text-align: left;
+    white-space: nowrap;
+    margin: 0;
+}
+
+/* استایل قیمت اصلی و قیمت قبلی */
+
+.home-product-card__price strong {
+    color: #222 !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+}
+
+.home-product-card__price span {
+    color: #333 !important;
+    font-size: 10px !important;
+    font-weight: 600;
+}
+
+.home-product-card__discount-row del {
+    color: #888;
+    font-size: 12px !important;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+
+    /* عرض بیشتر کارت محصولات */
+    .home-product-card {
+        flex: 0 0 135px !important;
+    }
+
+    /* کمی افزایش ارتفاع تصویر */
+    .home-product-card__image {
+        aspect-ratio: 1 / 1.12 !important;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    /* نام دسته‌بندی */
+    .home-product-card__category {
+        font-size: 10px !important;
+    }
+
+    /* نام محصول */
+    .home-product-card__info h3 {
+        font-size: 11px !important;
+        line-height: 1.8;
+        min-height: 40px;
+        height: 40px;
+        margin-bottom: 7px;
+
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .home-product-card__info h3 a {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+    }
+}
+
+
+/* کارت مشاهده همه محصولات */
+
+.home-product-card--view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3ece5;
+    border: 1px solid #e4d5c8;
+    text-align: center;
+    text-decoration: none;
+    color: #72513e;
+    min-height: 100%;
+    transition: all .3s ease;
+}
+
+.home-product-card--view-all:hover {
+    background: #eadbce;
+    color: #493426;
+}
+
+.home-product-card--view-all__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 8px;
+}
+
+.home-product-card--view-all__icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #b99a80;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+.home-product-card--view-all__content strong {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.home-product-card--view-all__content small {
+    font-size: 10px;
+    color: #81776e;
+}
+
+@media (max-width: 576px) {
+    .home-product-card--view-all__content {
+        gap: 9px;
+        padding: 10px 5px;
+    }
+
+    .home-product-card--view-all__icon {
+        width: 34px;
+        height: 34px;
+        font-size: 19px;
+    }
+
+    .home-product-card--view-all__content strong {
+        font-size: 11px;
+    }
+
+    .home-product-card--view-all__content small {
+        font-size: 9px;
+    }
+}
+
+/* افزایش جزئی عرض کارت محصولات پرفروش */
+
+/* دسکتاپ */
+.home-bestsellers .home-product-card {
+    flex: 0 0 185px !important;
+}
+
+/* تبلت */
+@media (max-width: 991.98px) {
+    .home-bestsellers .home-product-card {
+        flex: 0 0 200px !important;
+    }
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+    .home-bestsellers .home-product-card {
+        flex: 0 0 145px !important;
+    }
+}
+
+/* =========================================
+   HERMES - DISCOUNTS LIGHT THEME
+========================================= */
+
+/* قاب اصلی تخفیف‌ها */
+#discounts.home-bestsellers {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+#discounts .home-bestsellers__box {
+    background: #F3ECE3;
+    border: 1px solid #E8DBCD;
+    box-shadow: 0 8px 25px rgba(65, 43, 29, .06);
+}
+
+/* عنوان و نماد */
+#discounts .home-bestsellers__symbol {
+    color: #A98264;
+    border-color: #D8C2AD;
+}
+
+#discounts .home-bestsellers__header h2 {
+    color: #493426;
+}
+
+/* لینک مشاهده همه */
+#discounts .home-bestsellers__view-all {
+    color: #72513E;
+}
+
+/* کارت‌ها */
+#discounts .home-product-card {
+    background: #fff;
+}
+
+/* نشان تخفیف */
+#discounts .home-product-card__badge {
+    background: #A98264;
+}
+
+/* کارت مشاهده همه */
+#discounts .home-product-card--view-all {
+    background: #E9DED2;
+    border-color: #D8C2AD;
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+    #discounts.home-bestsellers {
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    #discounts .home-bestsellers__box {
+        padding: 10px 8px;
+    }
+}
+
+/* افزایش عرض کارت محصولات در دسکتاپ */
+@media (min-width: 992px) {
+    .home-bestsellers .home-product-card {
+        flex: 0 0 210px !important;
+    }
+}
+
+/* یکسان‌سازی رنگ نشان تخفیف با نشان پرفروش */
+#discounts .home-product-card__badge {
+    background: #72513e !important;
+    color: #fff !important;
+}
+
+/* بهبود نمایش کارت محصولات در دسکتاپ */
+@media (min-width: 992px) {
+
+    /* کاهش ارتفاع تصویر */
+    .home-bestsellers .home-product-card__image {
+        aspect-ratio: 1.15 / 1;
+    }
+
+    .home-bestsellers .home-product-card__image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* ضخیم‌تر شدن دسته‌بندی */
+    .home-bestsellers .home-product-card__category {
+        font-weight: 800 !important;
+    }
+
+    /* ضخیم‌تر شدن نام محصول */
+    .home-bestsellers .home-product-card__info h3,
+    .home-bestsellers .home-product-card__info h3 a {
+        font-weight: 800 !important;
+    }
+
+    /* بزرگ‌تر شدن درصد تخفیف */
+    .home-bestsellers .home-product-card__discount {
+        font-size: 14px !important;
+        font-weight: 900 !important;
+    }
+}
+
+/* بزرگ‌تر شدن متن دسته‌بندی و نام محصول در دسکتاپ */
+@media (min-width: 992px) {
+
+    .home-bestsellers .home-product-card__category {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+    }
+
+    .home-bestsellers .home-product-card__info h3,
+    .home-bestsellers .home-product-card__info h3 a {
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        line-height: 1.8 !important;
+    }
+}
+
+/* تنظیم متعادل فضای عمودی اطلاعات محصولات در دسکتاپ */
+@media (min-width: 992px) {
+
+    .home-bestsellers .home-product-card__info {
+        padding-top: 9px !important;
+        padding-bottom: 9px !important;
+    }
+
+    .home-bestsellers .home-product-card__category {
+        display: inline-block;
+        margin-bottom: 7px !important;
+    }
+
+    .home-bestsellers .home-product-card__info h3 {
+        margin-top: 0 !important;
+        margin-bottom: 13px !important;
+        min-height: 48px;
+    }
+
+    .home-bestsellers .home-product-card__pricing {
+        margin-top: 7px !important;
+        min-height: 46px;
+    }
+}
+
+/* آیکون اختصاصی تخفیف */
+#discounts .discounts-symbol {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: #d62828 !important;
+    border: none !important;
+    font-size: 30px !important;
+}
+
+#discounts .discounts-symbol > i {
+    font-size: 30px;
+    line-height: 1;
+}
+
+#discounts .discounts-symbol__percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+
+/* آیکون بزرگ و صاف تخفیف */
+#discounts .discounts-symbol {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: #d62828 !important;
+    border: none !important;
+    transform: none !important;
+}
+
+#discounts .discounts-symbol > i {
+    font-size: 42px !important;
+    line-height: 1;
+    transform: none !important;
+}
+
+#discounts .discounts-symbol__percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 17px !important;
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* تم روشن بخش جدیدترین محصولات */
+#latest-products .home-bestsellers__box {
+    background: #F3ECE3;
+    border: 1px solid #E8DBCD;
+    box-shadow: 0 8px 25px rgba(65, 43, 29, .06);
+}
+
+#latest-products .home-bestsellers__symbol {
+    color: #A98264;
+    border-color: #D8C2AD;
+}
+
+#latest-products .home-bestsellers__header h2 {
+    color: #493426;
+}
+
+#latest-products .home-bestsellers__view-all {
+    color: #72513E;
+}
+
+#latest-products .home-product-card {
+    background: #fff;
+}
+
+#latest-products .home-product-card__badge {
+    background: #72513E;
+    color: #fff;
+}
+
+#latest-products .home-product-card--view-all {
+    background: #E9DED2;
+    border-color: #D8C2AD;
+}
+
+
+/* آیکون اختصاصی جدیدترین محصولات */
+#latest-products .latest-products-symbol {
+    color: #A98264 !important;
+    font-size: 30px !important;
+    border-color: #D8C2AD !important;
+}
+
+#latest-products .latest-products-symbol i {
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1;
+}
+

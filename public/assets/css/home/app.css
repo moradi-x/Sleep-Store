@@ -1,1 +1,63 @@
-@import 'bootstrap/dist/css/bootstrap.rtl.min.css'; 
+
+@import url("../vendor/bootstrap.rtl.min.css");
+
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap");
+
+@import url("./components/home/announcement.css");
+@import url("./components/home/header.css");
+@import url("./components/home/navigation.css");
+@import url("./components/home/hero.css");
+@import url("./components/home/categories.css");
+@import url("./components/home/product-section.css");
+@import url("./components/home/promo-banners.css");
+@import url("./components/home/special-offer.css");
+@import url("./components/home/recommendations.css");
+@import url("./components/home/benefits.css");
+@import url("./components/home/footer.css");
+@import url("./components/home/brands.css");
+
+:root {
+    --home-font: "Vazirmatn", sans-serif;
+    --home-primary: #72513e;
+    --home-secondary: #a98264;
+    --home-background: #f8f6f2;
+    --home-text: #302820;
+    --home-muted: #81776e;
+    --home-border: #e9e2da;
+}
+
+html {
+    direction: rtl;
+    scroll-behavior: smooth;
+}
+
+body {
+    direction: rtl;
+    font-family: var(--home-font);
+    background-color: #fff;
+    color: var(--home-text);
+    margin: 0;
+    padding: 0;
+    text-align: right;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+}
+
+.home-container {
+    width: min(1320px, calc(100% - 40px));
+    margin-inline: auto;
+}
