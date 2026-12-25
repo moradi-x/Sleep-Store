@@ -1,25 +1,28 @@
+
 /* =========================================
    HERMES - BRANDS
 ========================================= */
 
 .home-brands {
-    padding: 25px 0 30px;
+    width: 100%;
+    margin-top: 18px;
+    padding: 18px 0 12px;
     direction: rtl;
-    background: #fff;
+    background: #fffdfa;
 }
 
 .home-brands__heading {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 800;
     color: #302820;
     text-align: right;
-    margin: 0 0 22px;
+    margin: 0 0 18px;
 }
 
 .home-brands__container {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 20px;
+    gap: 14px;
 }
 
 .home-brand {
@@ -33,31 +36,34 @@
 }
 
 .home-brand__image {
-    width: 125px;
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50%;
     overflow: hidden;
-    background: #f8f6f2;
-    border: 1px solid #e9e2da;
+    background: #fff;
+    border: 1px solid #eee3d7;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 10px;
-    transition: transform .25s ease;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(56, 43, 33, 0.06);
+    transition: transform .25s ease, box-shadow .25s ease;
 }
 
 .home-brand__image img {
+    display: block;
     width: 75%;
     height: 75%;
     object-fit: contain;
 }
 
 .home-brand:hover .home-brand__image {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px rgba(56, 43, 33, 0.1);
 }
 
 .home-brand__title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #493426;
     margin: 0;
@@ -67,33 +73,35 @@
 /* تبلت */
 @media (max-width: 991.98px) {
     .home-brands__container {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
     }
 
     .home-brand__image {
-        width: 100px;
+        width: 95px;
     }
 }
 
 /* موبایل */
 @media (max-width: 576px) {
     .home-brands {
-        padding: 15px 0 18px;
+        margin-top: 14px;
+        padding: 14px 0 8px;
     }
 
     .home-brands__heading {
         font-size: 15px;
-        margin: 0 12px 14px;
+        margin: 0 12px 12px;
     }
 
     .home-brands__container {
         display: flex;
+        width: 100%;
         gap: 12px;
+        padding: 2px 12px 4px;
         overflow-x: auto;
         overflow-y: hidden;
-        padding: 0 12px 8px;
         scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
     }
@@ -103,17 +111,20 @@
     }
 
     .home-brand {
-        flex: 0 0 22%;
+        flex: 0 0 21%;
+        min-width: 0;
         scroll-snap-align: start;
     }
 
     .home-brand__image {
         width: 100%;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
+        border-width: 1px;
     }
 
     .home-brand__title {
-        font-size: 10px;
+        font-size: 9px;
+        line-height: 1.7;
     }
 }
 
@@ -123,31 +134,6 @@
     }
 
     .home-brand__title {
-        font-size: 9px;
-    }
-}
-
-/* بزرگ‌تر شدن برندها در موبایل */
-@media (max-width: 576px) {
-    .home-brands__container {
-        gap: 14px;
-    }
-
-    .home-brand {
-        flex: 0 0 27%;
-    }
-
-    .home-brand__title {
-        font-size: 11px;
-    }
-}
-
-@media (max-width: 360px) {
-    .home-brand {
-        flex-basis: 27%;
-    }
-
-    .home-brand__title {
-        font-size: 10px;
+        font-size: 8px;
     }
 }

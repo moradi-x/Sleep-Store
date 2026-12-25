@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+const initHeroSlider = () => {
 
     const slider = document.querySelector('[data-hero-slider]');
 
@@ -83,25 +83,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     };
 
-    // شروع حرکت خودکار
-    const startAutoplay = () => {
+ // شروع حرکت خودکار
+const startAutoplay = () => {
 
-        stopAutoplay();
+    stopAutoplay();
 
-        if (
-            reducedMotion.matches ||
-            document.hidden ||
-            slides.length <= 1
-        ) {
-            return;
-        }
+    if (document.hidden || slides.length <= 1) {
+        return;
+    }
 
-        sliderInterval = setInterval(
-            nextSlide,
-            intervalTime
-        );
+    sliderInterval = setInterval(
+        nextSlide,
+        intervalTime
+    );
 
-    };
+};
 
     // دکمه قبلی
     prevButton?.addEventListener('click', () => {
@@ -195,4 +191,10 @@ document.addEventListener('DOMContentLoaded', () => {
     showSlide(0);
     startAutoplay();
 
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroSlider, { once: true });
+} else {
+    initHeroSlider();
+}

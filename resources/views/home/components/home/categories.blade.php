@@ -10,7 +10,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">روتختی و سرویس خواب</h3>
-            <p class="home-category__subtitle">روتختی <span>›</span> سرویس کامل</p>
         </a>
 
         <a href="{{ url('/category/sheets') }}" class="home-category">
@@ -20,7 +19,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">ملحفه و روبالشی</h3>
-            <p class="home-category__subtitle">ملحفه ساده <span>›</span> روبالشی</p>
         </a>
 
         <a href="{{ url('/category/blankets') }}" class="home-category">
@@ -30,7 +28,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">لحاف و پتو</h3>
-            <p class="home-category__subtitle">لحاف سبک <span>›</span> پتو مسافرتی</p>
         </a>
 
         <a href="{{ url('/category/pillows') }}" class="home-category">
@@ -40,7 +37,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">بالش و تشک</h3>
-            <p class="home-category__subtitle">بالش طبی <span>›</span> تشک خوشخواب</p>
         </a>
 
         <a href="{{ url('/category/kids') }}" class="home-category">
@@ -50,7 +46,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">کالای خواب نوزاد و کودک</h3>
-            <p class="home-category__subtitle">ست کودک <span>›</span> پتوی کودک</p>
         </a>
 
         <a href="{{ url('/category/bath') }}" class="home-category">
@@ -60,7 +55,6 @@
                      loading="lazy">
             </div>
             <h3 class="home-category__title">حوله و محصولات حمام</h3>
-            <p class="home-category__subtitle">حوله دستی <span>›</span> حوله تن‌پوش</p>
         </a>
 
     </div>

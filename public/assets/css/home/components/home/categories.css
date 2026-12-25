@@ -307,3 +307,138 @@
         font-size: 7px;
     }
 }
+
+/* فاصله از اسلایدر هیرو */
+.home-categories {
+    margin-top: 30px;
+    padding-top: 24px;
+    background: #fffdfa;
+}
+
+/* ظاهر اسلایدر دسته‌بندی در موبایل */
+@media (max-width: 576px) {
+
+    .home-categories {
+        margin-top: 26px;
+        padding: 20px 0 24px;
+        overflow: hidden;
+        border-top: 1px solid #eee6dc;
+        border-bottom: 1px solid #eee6dc;
+    }
+
+    .home-categories__container {
+        display: flex;
+        width: 100%;
+        gap: 14px;
+        padding: 4px 14px 14px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+
+        scrollbar-width: thin;
+        scrollbar-color: #98704d #eee6dc;
+    }
+
+    /* نوار حرکت اسلایدر */
+    .home-categories__container::-webkit-scrollbar {
+        display: block;
+        height: 4px;
+    }
+
+    .home-categories__container::-webkit-scrollbar-track {
+        background: #eee6dc;
+        border-radius: 10px;
+    }
+
+    .home-categories__container::-webkit-scrollbar-thumb {
+        background: #98704d;
+        border-radius: 10px;
+    }
+
+    .home-category {
+        flex: 0 0 25%;
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+
+    .home-category__image {
+        width: 100%;
+        aspect-ratio: 1;
+        height: auto;
+        border: 2px solid #eee3d7;
+        padding: 3px;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(56, 43, 33, 0.08);
+        transition: border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .home-category:active .home-category__image {
+        border-color: #98704d;
+        box-shadow: 0 4px 14px rgba(56, 43, 33, 0.15);
+    }
+
+    .home-category__title {
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.8;
+    }
+}
+
+/* دسته‌بندی‌ها */
+.home-categories {
+    margin-top: 20px;
+    margin-bottom: 0;
+    padding: 14px 0 8px;
+    background: #fffdfa;
+}
+
+@media (max-width: 576px) {
+
+    .home-categories {
+        margin-top: 18px;
+        padding: 12px 0 6px;
+        border: none;
+    }
+
+    .home-categories__container {
+        display: flex;
+        width: 100%;
+        gap: 12px;
+        padding: 2px 12px 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+
+        scrollbar-width: none;
+    }
+
+    .home-categories__container::-webkit-scrollbar {
+        display: none;
+    }
+
+    .home-category {
+        flex: 0 0 21%;
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+
+    .home-category__image {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        padding: 2px;
+        margin-bottom: 5px;
+        border: 1px solid #eee3d7;
+        box-shadow: 0 2px 7px rgba(56, 43, 33, 0.06);
+    }
+
+    .home-category__title {
+        font-size: 9px;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+}

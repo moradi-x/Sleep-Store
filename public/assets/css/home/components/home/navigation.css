@@ -1,88 +1,208 @@
-
+/* منوی اصلی هرمس */
 .home-navigation {
-    position: relative;
-    z-index: 90;
+    width: 100%;
     background: #fbf7f1;
-    border-bottom: 1px solid #eee6dc;
+    border-top: 1px solid #eee5db;
+    border-bottom: 1px solid #eee5db;
+    position: relative;
+    z-index: 100;
 }
 
 .home-navigation__inner {
     width: min(1320px, calc(100% - 40px));
     margin-inline: auto;
+    display: flex;
+    justify-content: flex-start;
 }
 
 .home-navigation__list {
-    min-height: 43px;
-    margin: 0;
-    padding: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    justify-content: flex-start;
+    gap: 30px;
     list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.home-navigation__item {
+    position: relative;
 }
 
 .home-navigation__link {
-    min-height: 43px;
     display: inline-flex;
     align-items: center;
-    position: relative;
+    gap: 7px;
+    padding: 15px 0;
+    border: 0;
+    background: transparent;
     color: #382b21;
-    font-size: 12px;
-    font-weight: 500;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition: color .2s ease;
 }
 
-.home-navigation__link::after {
-    content: "";
+.home-navigation__link:hover {
+    color: #98704d;
+}
+
+.home-navigation__link--discount {
+    color: #a45b42;
+}
+
+/* مگامنو */
+.home-mega-menu {
     position: absolute;
-    bottom: 0;
-    inset-inline: 0;
-    height: 2px;
-    background: #98734f;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform .2s ease;
+    top: 100%;
+    right: 0;
+    width: 680px;
+    max-width: calc(100vw - 30px);
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #eee5db;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 12px 30px rgba(56, 43, 33, .10);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: .25s ease;
+    z-index: 1000;
 }
 
-.home-navigation__link:hover,
-.home-navigation__link[aria-current="page"] {
-    color: #98734f;
+/* باز شدن با هاور */
+.home-navigation__item--mega:hover .home-mega-menu,
+
+/* باز ماندن بعد از کلیک */
+.home-navigation__item--mega.is-open .home-mega-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
-.home-navigation__link:hover::after,
-.home-navigation__link[aria-current="page"]::after {
-    transform: scaleX(1);
+/* چرخش فلش */
+.home-navigation__item--mega:hover .home-navigation__arrow,
+.home-navigation__item--mega.is-open .home-navigation__arrow {
+    transform: rotate(180deg);
 }
 
-.home-navigation__mobile-head {
-    display: none;
+.home-mega-menu__inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+    direction: rtl;
 }
 
-.home-navigation__overlay {
-    display: none;
+.home-mega-menu__category {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
 }
 
-@media (max-width: 991.98px) {
-    .home-navigation {
-        position: fixed;
-        z-index: 1200;
-        top: 0;
-        right: 0;
-        width: min(330px, 86vw);
-        height: 100dvh;
-        overflow-y: auto;
-        background: #fbf7f1;
-        box-shadow: -10px 0 35px rgba(40, 30, 20, .12);
-        transform: translateX(110%);
-        visibility: hidden;
-        transition: transform .25s ease, visibility .25s ease;
+.home-mega-menu__category h3 {
+    margin: 0 0 5px;
+    color: #49372b;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.home-mega-menu__category a {
+    color: #75685d;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.home-mega-menu__category a:hover {
+    color: #98704d;
+}
+
+/* موبایل */
+@media (max-width: 768px) {
+    .home-navigation__inner {
+        width: 100%;
     }
 
-    html[dir="rtl"] .home-navigation {
+    .home-navigation__list {
+        display: none;
+    }
+
+    .home-mega-menu {
+        display: none;
+    }
+}
+
+/* وضعیت باز مگامنو */
+.home-navigation__item--mega.is-open .home-mega-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* موبایل */
+@media (max-width: 768px) {
+    .home-navigation.is-mobile-open .home-navigation__list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 20px;
+    }
+
+    .home-navigation__item {
+        width: 100%;
+    }
+
+    .home-navigation__link {
+        width: 100%;
+        justify-content: space-between;
+        padding: 13px 0;
+    }
+
+    .home-navigation .home-mega-menu {
+        position: static;
+        display: none;
+        width: 100%;
+        max-width: 100%;
+        padding: 15px;
+        border: 0;
+        border-radius: 8px;
+        box-shadow: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .home-navigation__item--mega.is-open .home-mega-menu {
+        display: block;
+    }
+
+    .home-mega-menu__inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+}
+
+/* وضعیت باز منوی موبایل */
+@media (max-width: 991px) {
+
+    .home-navigation {
+        position: fixed;
+        top: 0;
         right: 0;
-        left: auto;
+        width: 280px;
+        max-width: 85%;
+        height: 100vh;
+        background: #fbf7f1;
+        z-index: 10001;
+        overflow-y: auto;
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform .3s ease, visibility .3s ease;
     }
 
     .home-navigation.is-open {
@@ -94,66 +214,310 @@
         width: 100%;
     }
 
-    .home-navigation__mobile-head {
-        min-height: 60px;
-        padding: 0 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid #e9e0d5;
-        color: #49372b;
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .home-navigation__mobile-head button {
-        border: 0;
-        background: transparent;
-        color: #49372b;
-        font-size: 28px;
-        cursor: pointer;
-    }
-
     .home-navigation__list {
-        padding: 10px 20px 25px;
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 0;
+        padding: 20px;
     }
 
     .home-navigation__item {
-        border-bottom: 1px solid #eee6dc;
+        width: 100%;
+        border-bottom: 1px solid #eee5db;
     }
 
     .home-navigation__link {
         width: 100%;
-        min-height: 49px;
-        font-size: 13px;
-        white-space: normal;
+        justify-content: space-between;
+        padding: 15px 0;
     }
 
-    .home-navigation__link::after {
+    .home-navigation .home-mega-menu {
+        position: static;
         display: none;
-    }
-
-    .home-navigation__overlay {
-        position: fixed;
-        z-index: 1100;
-        inset: 0;
-        display: block;
-        background: rgba(25, 19, 14, .45);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity .25s ease, visibility .25s ease;
-    }
-
-    .home-navigation__overlay.is-visible {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px 10px;
+        border: 0;
+        box-shadow: none;
         opacity: 1;
         visibility: visible;
+        transform: none;
     }
 
-    body.home-menu-open {
-        overflow: hidden;
+    .home-navigation__item--mega.is-open .home-mega-menu {
+        display: block;
+    }
+
+    .home-mega-menu__inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+/* پس‌زمینه هنگام باز بودن منوی موبایل */
+.home-menu-open {
+    overflow: hidden;
+}
+
+/* ظاهر بهتر گزینه‌های منوی اصلی */
+.home-navigation__list {
+    gap: 42px;
+}
+
+.home-navigation__link {
+    font-size: 14px;
+    font-weight: 700;
+    color: #382b21;
+    gap: 9px;
+}
+
+/* تنظیم موبایل */
+@media (max-width: 991px) {
+    .home-navigation__list {
+        gap: 0;
+    }
+
+    .home-navigation__link {
+        font-size: 14px;
+    }
+}
+
+/* آیکون‌های دسته‌بندی */
+.home-navigation__category-icon {
+    font-size: 15px;
+}
+
+.home-navigation__arrow {
+    display: inline-block;
+    font-size: 11px;
+    transition: transform .3s ease;
+}
+
+/* چرخش فلش هنگام باز شدن */
+.home-navigation__item--mega.is-open .home-navigation__arrow {
+    transform: rotate(180deg);
+}
+
+
+/* اصلاح نهایی نمایش منوی دسکتاپ */
+@media (min-width: 992px) {
+
+    .home-navigation {
+        display: block !important;
+        position: relative !important;
+
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+
+        width: 100% !important;
+        height: auto !important;
+
+        margin-top: 90px !important;
+        transform: none !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+
+        z-index: 100 !important;
+
+        background: #fbf7f1 !important;
+    }
+
+    .home-navigation__inner {
+        display: flex !important;
+    }
+
+    .home-navigation__list {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+
+        width: auto !important;
+        gap: 30px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .home-navigation__item {
+        display: block !important;
+        width: auto !important;
+    }
+
+    .home-navigation__link {
+        display: inline-flex !important;
+        width: auto !important;
+    }
+
+    .home-navigation__close {
+        display: none !important;
+    }
+}
+
+/* =====================================
+   MOBILE: منوی باز روی هدر قرار بگیرد
+===================================== */
+
+@media (max-width: 991px) {
+
+    .home-header {
+        position: fixed !important;
+        z-index: 10001 !important;
+    }
+
+    .home-navigation {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+
+        width: 280px !important;
+        max-width: 85% !important;
+        height: 100vh !important;
+
+        z-index: 10010 !important;
+
+        background: #fbf7f1 !important;
+
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
+
+        overflow-y: auto;
+    }
+
+    .home-navigation.is-open {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+}
+
+
+/* =====================================
+   DESKTOP: منو و مگامنو روی فیلترها
+===================================== */
+
+@media (min-width: 992px) {
+
+    .home-navigation {
+        position: relative !important;
+        z-index: 99999 !important;
+        margin-top: 90px !important;
+    }
+
+    .home-navigation__item {
+        position: relative;
+    }
+
+    .home-mega-menu {
+        position: absolute !important;
+        z-index: 100000 !important;
+    }
+}
+
+/* =====================================
+   MOBILE MENU - COMPACT DESIGN
+===================================== */
+
+@media (max-width: 991px) {
+
+    /* بدنه منوی موبایل */
+    .home-navigation {
+        padding: 0 !important;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    /* محتوای داخلی */
+    .home-navigation__inner {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* لیست گزینه‌ها */
+    .home-navigation__list {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 0 !important;
+        padding: 8px 18px 20px !important;
+        margin: 0 !important;
+    }
+
+    /* هر گزینه */
+    .home-navigation__item {
+        width: 100%;
+        margin: 0;
+        border-bottom: 1px solid #eee5db;
+    }
+
+    /* لینک و دکمه گزینه‌ها */
+    .home-navigation__link {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 2px !important;
+        font-size: 13px !important;
+    }
+
+    /* =====================================
+       CLOSE BUTTON - ضربدر
+    ===================================== */
+
+    .home-navigation__close {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        margin: 12px 16px 4px auto;
+        padding: 0;
+        border: 1px solid #e8ded2;
+        border-radius: 10px;
+        background: #fff;
+        color: #49372b;
+        font-size: 17px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .home-navigation__close:hover {
+        background: #49372b;
+        color: #fff;
+    }
+
+    .home-navigation__close i {
+        line-height: 1;
+    }
+
+    /* مگامنو */
+    .home-navigation .home-mega-menu {
+        padding: 10px 8px !important;
+        margin-bottom: 8px;
+    }
+
+    .home-mega-menu__inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px !important;
+    }
+}
+@media (max-width: 991px) {
+    .home-navigation__item--mega > .home-navigation__link {
+        justify-content: flex-start !important;
+        text-align: right !important;
+        font-weight: 800 !important;
     }
 }

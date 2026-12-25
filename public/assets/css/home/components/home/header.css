@@ -1,7 +1,10 @@
-
 .home-header {
-    position: relative;
-    z-index: 100;
+    position: fixed;
+    top: 50px;
+    right: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10001;
     background: #fbf7f1;
     border-bottom: 1px solid #eee6dc;
 }
@@ -499,4 +502,186 @@
         justify-content: flex-start;
     }
 
+}
+
+@media (max-width: 991.98px) {
+    .home-header {
+        top: 35px;
+    }
+}
+@media (min-width: 992px) {
+    .home-header__search {
+        transform: translateY(5px);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .home-header__inner {
+        padding-bottom: 0 !important;
+    }
+
+    .home-header {
+        padding-bottom: 0 !important;
+    }
+
+    .home-header__search {
+        margin-bottom: -8px !important;
+    }
+}
+
+/* =================================
+   لایه‌بندی منوی موبایل
+================================= */
+
+@media (max-width: 991.98px) {
+
+    /* هدر زیر لایه منو */
+    .home-header {
+        z-index: 10001 !important;
+    }
+
+    /* لایه تاریک روی هدر */
+    .home-menu-overlay {
+        z-index: 10009 !important;
+    }
+
+    /* پنل منو بالاتر از همه */
+    .home-navigation {
+        z-index: 10010 !important;
+    }
+
+    /* ظرف دکمه همبرگری */
+    .home-header__mobile-menu {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    /* خود دکمه همبرگری */
+    .home-header__menu-toggle {
+        width: 42px;
+        height: 42px;
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-around;
+
+        border: 1px solid #e8ded2;
+        border-radius: 11px;
+        background: #fbf7f1;
+
+        cursor: pointer;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+    .home-header__menu-toggle span {
+        width: 22px;
+        height: 2px;
+        border-radius: 5px;
+        background: #49372b;
+        transition: .2s ease;
+    }
+
+    .home-header__menu-toggle:hover {
+        background: #eee5db;
+        border-color: #cbb69f;
+    }
+
+    .home-header__menu-toggle:active {
+        transform: scale(.95);
+    }
+
+    .home-header__menu-toggle:focus-visible {
+        outline: 2px solid #98704d;
+        outline-offset: 3px;
+    }
+}
+
+
+@media (max-width: 991.98px) {
+
+    .home-header button.home-header__mobile-menu {
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        background: #f0e9df !important;
+        border: 1px solid #dfd0bf !important;
+        border-radius: 12px !important;
+
+        color: #49372b !important;
+        font-size: 29px !important;
+        line-height: 1 !important;
+
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .home-header button.home-header__mobile-menu i {
+        font-size: 27px;
+        line-height: 1;
+    }
+
+    .home-header button.home-header__mobile-menu:active {
+        transform: scale(.94);
+        background: #e8ded2 !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+
+    /* هدر زیر لایه منو قرار بگیرد */
+    .home-header {
+        z-index: 10001 !important;
+    }
+
+    /* لایه تاریک روی هدر */
+    .home-menu-overlay {
+        z-index: 10009 !important;
+    }
+
+    /* منوی کشویی بالاتر از هدر */
+    .home-navigation {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        height: 100dvh !important;
+        z-index: 10010 !important;
+    }
+}
+/* Mobile Hamburger */
+.home-header__mobile-menu-wrapper {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .home-header__mobile-menu-wrapper {
+        grid-column: 3;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        position: relative;
+        z-index: 1;
+    }
+
+    .home-header button.home-header__mobile-menu {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid #e8ded2;
+        border-radius: 12px;
+        background: #fff;
+        color: #49382d;
+        font-size: 25px;
+        cursor: pointer;
+    }
 }

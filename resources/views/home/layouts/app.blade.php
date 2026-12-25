@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 
 <head>
@@ -32,11 +32,22 @@
 
     @yield('content')
 
-    {{-- Bootstrap فقط یک بار بارگذاری می‌شود --}}
+    {{-- Bootstrap --}}
     <script src="{{ asset('assets/js/vendor/bootstrap.bundle.min.js') }}" defer></script>
 
-    {{-- فایل اصلی JS و تمام ماژول‌های کامپوننت‌ها --}}
+    {{-- فایل اصلی جاوااسکریپت صفحه اصلی --}}
     <script type="module" src="{{ asset('assets/js/home/app.js') }}"></script>
+
+    {{-- منوی سایت --}}
+    <script src="{{ asset('assets/js/home/components/home/navigation.js') }}?v={{ time() }}"></script>
+     <script src="{{ asset('assets/js/home/components/home/hero.js') }}?v={{ time() }}"></script>
+
+      <script src="{{ asset('assets/js/home/components/home/navigation.js') }}?v={{ time() }}"></script>
+
+    @stack('scripts')
+
+
+    </script>
 
     @stack('scripts')
 

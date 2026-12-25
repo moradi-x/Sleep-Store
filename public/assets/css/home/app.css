@@ -61,3 +61,20 @@ img {
     width: min(1320px, calc(100% - 40px));
     margin-inline: auto;
 }
+
+/* اصلاح فاصله بالای اسلایدر در موبایل */
+@media (max-width: 991.98px) {
+
+    body.home-page {
+        padding-top: 101px !important;
+    }
+
+    .home-navigation {
+        position: fixed !important;
+        top: 0 !important;
+    }
+
+    .home-hero {
+        margin-top: 0 !important;
+    }
+}

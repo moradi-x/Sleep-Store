@@ -125,11 +125,16 @@
 /* Tablet */
 
 @media (max-width: 991.98px) {
+    body.home-page {
+        padding-top: 101px;
+    }
+
     .home-hero {
+        margin-top: 0;
+        width: 100%;
         height: 240px;
     }
 }
-
 /* Mobile */
 
 @media (max-width: 576px) {
@@ -179,3 +184,4 @@
         scroll-behavior: auto !important;
     }
 }
+
