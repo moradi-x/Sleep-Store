@@ -1,8 +1,6 @@
-
 @extends('home.layouts.app')
 
 @section('content')
-
     @push('styles')
         <link rel="stylesheet" href="{{ asset('assets/css/home/auth.css') }}">
     @endpush
@@ -18,26 +16,20 @@
             <h1>ساخت حساب کاربری</h1>
             <p>برای ثبت‌نام، شماره موبایلت را وارد کن.</p>
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    {{ $errors->first() }}
-                </div>
-            @endif
+        
 
             <form method="POST" action="{{ route('register.requestOtp') }}">
                 @csrf
 
                 <label for="phone">شماره موبایل</label>
 
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value="{{ old('phone') }}"
-                    placeholder="09123456789"
-                    required
-                    dir="ltr"
-                >
+                <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="09123456789"
+                    inputmode="numeric" autocomplete="tel" maxlength="11" dir="ltr"
+                    class="{{ $errors->has('phone') ? 'is-invalid' : '' }}" >
+
+                @error('phone')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
 
                 <button type="submit">دریافت کد تأیید</button>
             </form>
@@ -51,5 +43,4 @@
     </div>
 
     <script src="{{ asset('assets/js/home/auth.js') }}"></script>
-
 @endsection

@@ -31,7 +31,7 @@
 
     @include('home.components.home.mobile-bottom-nav')
     {{-- Bootstrap --}}
-    <script src="{{ asset('assets/js/vendor/bootstrap.bundle.min.js') }}" defer></script>
+   <script src="{{ asset('assets/js/vendor/sweetalert2.all.min.js') }}" defer></script>
 
     {{-- فایل اصلی جاوااسکریپت صفحه اصلی --}}
     <script type="module" src="{{ asset('assets/js/home/app.js') }}"></script>
@@ -44,6 +44,7 @@
     <script src="{{ asset('assets/js/home/components/home/navigation.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('assets/js/home/components/home/header.js') }}"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
 
 

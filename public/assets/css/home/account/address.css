@@ -1,0 +1,539 @@
+
+/* ==============================
+   HERMES ACCOUNT ADDRESS
+============================== */
+
+.account-address {
+    --address-primary: #49372b;
+    --address-secondary: #98704d;
+    --address-bg: #fbf7f1;
+    --address-text: #302820;
+    --address-muted: #81776e;
+    --address-border: #eee5da;
+    --address-gold: #d6ad75;
+
+    color: var(--address-text);
+}
+
+/* Heading */
+
+.address-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+}
+
+.address-eyebrow {
+    display: inline-block;
+    color: var(--address-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.address-heading h1 {
+    color: var(--address-primary);
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.address-heading p {
+    color: var(--address-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.address-heading__icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--address-primary);
+    color: var(--address-gold);
+    font-size: 25px;
+}
+
+/* Alerts */
+
+.address-alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.address-alert--success {
+    color: #276344;
+    background: #edf7f0;
+    border: 1px solid #d5ebdc;
+}
+
+.address-alert--error {
+    color: #a33b32;
+    background: #fff1ef;
+    border: 1px solid #f4d8d4;
+}
+
+/* Address Card */
+
+.address-card,
+.address-form-card {
+    background: #fff;
+    border: 1px solid var(--address-border);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.address-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--address-border);
+    margin-bottom: 20px;
+}
+
+.address-card__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.address-card__icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--address-bg);
+    color: var(--address-secondary);
+    font-size: 20px;
+}
+
+.address-card__title h2 {
+    color: var(--address-primary);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.address-card__title span:not(.address-card__icon) {
+    color: var(--address-muted);
+    font-size: 11px;
+}
+
+.address-status {
+    color: #397650;
+    background: #eef7f0;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Details */
+
+.address-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 22px;
+}
+
+.address-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.address-detail span {
+    color: var(--address-muted);
+    font-size: 12px;
+}
+
+.address-detail strong {
+    color: var(--address-text);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.address-detail--full {
+    grid-column: 1 / -1;
+    padding-top: 15px;
+    border-top: 1px solid var(--address-border);
+}
+
+/* Card Footer */
+
+.address-card__footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--address-border);
+    padding-top: 18px;
+    margin-top: 22px;
+}
+
+.address-card__footer form {
+    margin: 0;
+}
+
+.address-edit-btn,
+.address-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.address-edit-btn {
+    color: #fff;
+    background: var(--address-primary);
+    border: 1px solid var(--address-primary);
+}
+
+.address-edit-btn:hover {
+    background: var(--address-secondary);
+}
+
+.address-delete-btn {
+    color: #a33b32;
+    background: #fff;
+    border: 1px solid #efd8d5;
+}
+
+.address-delete-btn:hover {
+    background: #fff3f1;
+}
+
+/* Empty State */
+
+.address-empty {
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #d9c8b7;
+    border-radius: 15px;
+    padding: 35px 20px;
+    margin-bottom: 22px;
+}
+
+.address-empty__icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 20px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--address-bg);
+    color: var(--address-secondary);
+    font-size: 27px;
+}
+
+.address-empty h2 {
+    color: var(--address-primary);
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.address-empty p {
+    color: var(--address-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Form */
+
+.address-form-card {
+    display: none;
+}
+
+.address-form-card.address-form--visible {
+    display: block;
+}
+
+.address-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 17px;
+    border-radius: 10px;
+    background: var(--address-primary);
+    margin-bottom: 23px;
+}
+
+.address-form-heading__icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.1);
+    color: var(--address-gold);
+    font-size: 19px;
+}
+
+.address-form-heading h2 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.address-form-heading p {
+    color: rgba(255,255,255,.75);
+    font-size: 11px;
+    margin: 0;
+}
+
+.address-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 16px;
+}
+
+.address-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.address-field--full {
+    grid-column: 1 / -1;
+}
+
+.address-field label {
+    color: var(--address-text);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.address-field label span {
+    color: #bd5548;
+}
+
+.address-field input,
+.address-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--address-border);
+    border-radius: 9px;
+    background: #fdfbf8;
+    color: var(--address-text);
+    padding: 12px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.address-field input {
+    height: 45px;
+}
+
+.address-field textarea {
+    resize: vertical;
+    min-height: 95px;
+    line-height: 1.9;
+}
+
+.address-field input:focus,
+.address-field textarea:focus {
+    border-color: var(--address-secondary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(152,112,77,.09);
+}
+
+.address-field input::placeholder,
+.address-field textarea::placeholder {
+    color: #aaa097;
+    font-size: 12px;
+}
+
+.address-field small {
+    color: #bd5548;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* Submit */
+
+.address-form-footer {
+    display: flex;
+    justify-content: flex-start;
+    border-top: 1px solid var(--address-border);
+    padding-top: 20px;
+    margin-top: 23px;
+}
+
+.address-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 155px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--address-primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.address-submit-btn:hover {
+    background: var(--address-secondary);
+}
+
+/* Tablet */
+
+@media (max-width: 991px) {
+    .address-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .address-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+    .address-heading {
+        margin-bottom: 20px;
+    }
+
+    .address-heading h1 {
+        font-size: 20px;
+    }
+
+    .address-heading__icon {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+        border-radius: 14px;
+    }
+
+    .address-card,
+    .address-form-card {
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    .address-card__header {
+        gap: 10px;
+    }
+
+    .address-card__title h2 {
+        font-size: 13px;
+    }
+
+    .address-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 12px;
+    }
+
+    .address-detail strong {
+        font-size: 12px;
+    }
+
+    .address-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 11px;
+    }
+
+    .address-field label {
+        font-size: 11px;
+    }
+
+    .address-field input {
+        height: 43px;
+    }
+
+    .address-field input,
+    .address-field textarea {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .address-card__footer {
+        flex-wrap: wrap;
+    }
+
+    .address-edit-btn,
+    .address-delete-btn {
+        padding: 10px 12px;
+        font-size: 11px;
+    }
+}
+
+/* Small Mobile */
+
+@media (max-width: 380px) {
+    .address-card,
+    .address-form-card {
+        padding: 13px;
+    }
+
+    .address-status {
+        font-size: 10px;
+        padding: 6px 8px;
+    }
+
+    .address-form-heading {
+        padding: 12px;
+    }
+
+    .address-form-grid {
+        gap: 15px 8px;
+    }
+}
+
+.address-field select {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    border: 1px solid var(--address-border);
+    border-radius: 9px;
+    background: #fdfbf8;
+    color: var(--address-text);
+    padding: 10px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.address-field select:focus {
+    border-color: var(--address-secondary);
+}
+
+.address-field select:disabled {
+    background: #f1ede8;
+    color: #aaa097;
+    cursor: not-allowed;
+}

@@ -42,7 +42,7 @@
                                 سفارش‌های من
                             </a>
 
-                            <form action="{{ route('logout') }}" method="POST">
+                            <form action="{{ route('account.logout') }}" method="POST">
                                 @csrf
                                 <button type="submit">
                                     <i class="bi bi-box-arrow-right"></i>
@@ -117,11 +117,9 @@
                 </a>
             @endauth
 
-            <a href="{{ url('/cart') }}"
-    class="home-header__mobile-cart"
-    aria-label="سبد خرید">
-    <i class="bi bi-cart3" aria-hidden="true"></i>
-</a>
+            <a href="{{ url('/cart') }}" class="home-header__mobile-cart" aria-label="سبد خرید">
+                <i class="bi bi-cart3" aria-hidden="true"></i>
+            </a>
 
 
         </div>

@@ -270,3 +270,32 @@ body.home-page:has(.auth-page) .auth-page {
 .auth-back-home i {
     font-size: 16px;
 }
+
+.field-error {
+    display: block;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: -8px;
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+.auth-card input.is-invalid {
+    border-color: #dc3545;
+}
+
+.auth-card input.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.field-error {
+    display: block;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    padding-right: 2px;
+    text-align: right;
+    line-height: 1.8;
+}

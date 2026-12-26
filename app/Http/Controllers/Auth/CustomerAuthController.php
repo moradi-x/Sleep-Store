@@ -351,18 +351,5 @@ return response()->json([
         ]);
     }
 
-    /**
-     * خروج مشتری از حساب کاربری
-     */
-    public function logout(Request $request)
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return response()->json([
-            'message' => 'با موفقیت از حساب کاربری خارج شدید.',
-        ]);
-    }
+   
 }

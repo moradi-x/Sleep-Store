@@ -16,6 +16,13 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Admin\Auth\AdminAuthController;
 use App\Http\Controllers\Home\AccountController;
+use App\Http\Controllers\Home\AddressController;
+
+
+
+
+
+
 
 Route::get('/', function () {
     return view('home.index');
@@ -183,13 +190,32 @@ Route::post('/logout', [CustomerAuthController::class, 'logout'])
 
 
 
-Route::middleware(['auth', 'role:user'])->group(function () {
 
-  
+
+Route::middleware(['auth', 'role:user'])->group(function () {
 
     Route::get('/account', [AccountController::class, 'dashboard'])
         ->name('account.dashboard');
 
+    Route::get('/account/profile', [AccountController::class, 'profile'])
+        ->name('account.profile');
+
+    Route::patch('/account/profile', [AccountController::class, 'updateProfile'])
+        ->name('account.profile.update');
+
+   
+
+    Route::get('/account/address', [AddressController::class, 'index'])
+        ->name('account.address');
+
+    Route::post('/account/address', [AddressController::class, 'store'])
+        ->name('account.address.store');
+
+    Route::delete('/account/address', [AddressController::class, 'destroy'])
+        ->name('account.address.destroy');
+
+        Route::post('/account/logout', [AccountController::class, 'logout'])
+    ->name('account.logout');
 });
 
 

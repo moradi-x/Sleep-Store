@@ -5,10 +5,10 @@
         <link rel="stylesheet" href="{{ asset('assets/css/home/auth.css') }}">
     @endpush <div class="auth-page" dir="rtl">
         <div class="auth-card">
-             <a href="{{ url('/') }}" class="auth-back-home">
-        <i class="bi bi-arrow-right"></i>
-        <span>بازگشت به صفحه اصلی</span>
-    </a>
+            <a href="{{ url('/') }}" class="auth-back-home">
+                <i class="bi bi-arrow-right"></i>
+                <span>بازگشت به صفحه اصلی</span>
+            </a>
             <h1>ورود به حساب کاربری</h1>
             <p>برای ورود به حساب خود شماره موبایلت را وارد کن.</p>
 
@@ -17,10 +17,20 @@
 
                 <label for="phone">شماره موبایل</label>
                 <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="09123456789"
-                    required>
+                    inputmode="numeric" autocomplete="tel" maxlength="11" dir="ltr"
+                    class="{{ $errors->has('phone') ? 'is-invalid' : '' }}" >
+
+                @error('phone')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
 
                 <label for="password">رمز عبور</label>
-                <input type="password" id="password" name="password" placeholder="رمز عبور" required>
+                <input type="password" id="password" name="password" placeholder="رمز عبور" autocomplete="current-password"
+                    class="{{ $errors->has('password') ? 'is-invalid' : '' }}" >
+
+                @error('password')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
 
                 <button type="submit">ورود</button>
             </form>

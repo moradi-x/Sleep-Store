@@ -59,40 +59,6 @@
 
     </div>
 
-    {{-- Quick Access --}}
-    <div class="account-section">
-
-        <div class="account-section__heading">
-            <h2>دسترسی سریع</h2>
-            <p>بخش مورد نظرت را انتخاب کن.</p>
-        </div>
-
-        <div class="account-shortcuts">
-
-            <a href="{{ url('/account/profile') }}" class="account-shortcut">
-                <i class="bi bi-person-vcard"></i>
-                <strong>اطلاعات حساب کاربری</strong>
-                <span>مشاهده و ویرایش اطلاعات</span>
-                <i class="bi bi-arrow-left"></i>
-            </a>
-
-            <a href="{{ url('/account/address') }}" class="account-shortcut">
-                <i class="bi bi-geo-alt"></i>
-                <strong>نشانی من</strong>
-                <span>مدیریت نشانی تحویل سفارش</span>
-                <i class="bi bi-arrow-left"></i>
-            </a>
-
-            <a href="{{ url('/account/orders') }}" class="account-shortcut">
-                <i class="bi bi-bag"></i>
-                <strong>سفارش‌های من</strong>
-                <span>مشاهده و پیگیری سفارش‌ها</span>
-                <i class="bi bi-arrow-left"></i>
-            </a>
-
-        </div>
-
-    </div>
 
     {{-- Latest Orders --}}
     <div class="account-section account-latest-orders">
