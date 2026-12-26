@@ -1241,3 +1241,486 @@
         border-radius: 0;
     }
 }
+
+/* =================================
+   Mobile Products Filter
+================================= */
+
+@media (max-width: 991.98px) {
+
+    .products-sidebar {
+        position: sticky !important;
+        top: 150px !important;
+        align-self: flex-start !important;
+        height: fit-content !important;
+        z-index: 20 !important;
+        overflow: visible !important;
+    }
+
+    .products-sidebar__inner {
+        position: relative !important;
+        top: auto !important;
+        z-index: 20 !important;
+    }
+
+}
+
+
+/* =====================================
+   MOBILE FILTER - HERMES
+===================================== */
+
+@media (max-width: 768px) {
+
+    /* جایگاه کلی فیلتر */
+    .products-sidebar {
+        position: sticky !important;
+        top: 125px !important;
+        width: 100% !important;
+        margin: 0 0 8px !important;
+        z-index: 1000 !important;
+        background: transparent !important;
+        transform: none !important;
+    }
+
+    /* باکس اصلی */
+    .products-sidebar__inner {
+        width: 100%;
+        padding: 10px !important;
+        background: #fff !important;
+        border: 1px solid #eee7df !important;
+        border-radius: 12px !important;
+        box-shadow: 0 3px 12px rgba(56, 43, 33, .08) !important;
+        overflow: visible !important;
+    }
+
+    /* عنوان فیلتر */
+    .products-filter-heading {
+        display: none !important;
+    }
+
+    /* ردیف فیلترها */
+    #productsFilterForm {
+        width: 100%;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+        padding: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        white-space: nowrap !important;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #productsFilterForm::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* هر فیلتر */
+    .filter-dropdown {
+        position: relative !important;
+        flex: 0 0 auto !important;
+        min-width: max-content;
+        border: 1px solid #e8ded2 !important;
+        border-radius: 9px !important;
+        background: #fbf7f1 !important;
+        overflow: visible !important;
+    }
+
+    /* عنوان هر فیلتر */
+    .filter-dropdown summary {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 10px 13px !important;
+        color: #49372b !important;
+        font-family: inherit;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        white-space: nowrap;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .filter-dropdown summary::-webkit-details-marker {
+        display: none;
+    }
+
+    /* فلش */
+    .filter-dropdown summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-left: 1.5px solid #98704d;
+        border-bottom: 1.5px solid #98704d;
+        transform: rotate(-45deg);
+        flex-shrink: 0;
+    }
+
+    .filter-dropdown[open] summary::after {
+        transform: rotate(135deg);
+    }
+
+    /* محتوای بازشونده */
+    .filter-dropdown__content {
+        position: fixed !important;
+        top: auto;
+        right: 12px;
+        width: min(280px, calc(100vw - 24px)) !important;
+        max-height: 55vh !important;
+        overflow-y: auto !important;
+        padding: 15px !important;
+        display: flex;
+        flex-direction: column;
+        gap: 13px !important;
+        white-space: normal !important;
+        background: #fff !important;
+        border: 1px solid #eee7df !important;
+        border-radius: 12px !important;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, .14) !important;
+        z-index: 10010 !important;
+    }
+
+    /* گزینه‌ها */
+    .filter-dropdown__content label {
+        display: flex !important;
+        align-items: center !important;
+        gap: 9px !important;
+        font-size: 12px !important;
+        color: #382b21 !important;
+        line-height: 1.8;
+    }
+
+    .filter-dropdown__content input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #49372b;
+        flex-shrink: 0;
+    }
+
+    /* فیلدهای قیمت */
+    .filter-price {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .filter-price input {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid #eee7df;
+        border-radius: 8px;
+        font-family: inherit;
+    }
+
+}
+
+@media (max-width: 768px) {
+    .products-sidebar {
+        top: 150px !important;
+        z-index: 10002 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-dropdown {
+        position: relative !important;
+    }
+
+    .filter-dropdown__content {
+        position: fixed !important;
+        top: 0;
+        right: 0;
+        width: min(280px, calc(100vw - 24px)) !important;
+        max-height: 55vh !important;
+        overflow-y: auto !important;
+        z-index: 10010 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-dropdown__content {
+        width: 190px !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 45vh !important;
+        padding: 10px !important;
+        gap: 9px !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    .filter-dropdown__content label {
+        font-size: 11px !important;
+        gap: 7px !important;
+    }
+
+    .filter-dropdown__content input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+    }
+
+    .filter-dropdown__content input:not([type="checkbox"]) {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-dropdown__content {
+        width: max-content !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+        right: auto !important;
+        padding: 10px 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    .filter-dropdown__content label {
+        width: max-content;
+        max-width: 100%;
+        white-space: nowrap;
+    }
+}
+@media (max-width: 768px) {
+    .filter-dropdown__content {
+        position: fixed !important;
+        width: max-content !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 45vh !important;
+        box-sizing: border-box !important;
+        z-index: 10010 !important;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .filter-dropdown__content {
+        position: fixed !important;
+        top: auto !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 65vh !important;
+
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+
+        padding: 24px 20px 35px !important;
+
+        background: #fff !important;
+        border-radius: 20px 20px 0 0 !important;
+        border: none !important;
+
+        box-shadow: 0 -5px 25px rgba(0, 0, 0, .15) !important;
+
+        z-index: 10020 !important;
+    }
+
+    .filter-dropdown[open] .filter-dropdown__content {
+        animation: filterSheetUp .25s ease-out;
+    }
+
+    @keyframes filterSheetUp {
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (max-width: 768px) {
+
+    .filter-dropdown__content {
+        min-height: 45vh !important;
+        max-height: 80vh !important;
+        padding: 30px 22px 45px !important;
+
+        border-radius: 24px 24px 0 0 !important;
+        border: 1px solid #e5d8ca !important;
+        border-bottom: none !important;
+
+        box-shadow: 0 -10px 35px rgba(45, 30, 20, .22) !important;
+    }
+
+    .filter-dropdown__content label {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        padding: 7px 0 !important;
+        line-height: 2 !important;
+    }
+
+    .filter-dropdown__content input[type="checkbox"] {
+        width: 19px !important;
+        height: 19px !important;
+    }
+
+    .filter-price {
+        gap: 16px !important;
+    }
+
+    .filter-price input {
+        min-height: 46px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+    }
+}
+
+/* Mobile Bottom Navigation */
+
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .mobile-bottom-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10030;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
+        height: 68px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+
+        background: #fff;
+        border-top: 1px solid #eee5dc;
+        box-shadow: 0 -4px 18px rgba(56, 43, 33, .09);
+    }
+
+    .mobile-bottom-nav__item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        color: #8b7969;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .mobile-bottom-nav__item i {
+        font-size: 21px;
+        line-height: 1;
+    }
+
+    .mobile-bottom-nav__item.active {
+        color: #49372b;
+        font-weight: 700;
+    }
+
+    body {
+        padding-bottom: 75px;
+    }
+}
+
+@media (max-width: 991px) {
+    .home-navigation.is-open {
+        border-radius: 30px !important;
+        overflow: hidden !important;
+        clip-path: inset(0 round 30px) !important;
+    }
+}
+
+
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        position: fixed;
+        right: 12px;
+        left: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 10030;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
+        height: 68px;
+        padding: 6px 8px;
+
+        background: #fff;
+        border: 1px solid #eee5dc;
+        border-radius: 22px;
+
+        box-shadow: 0 5px 25px rgba(56, 43, 33, .13);
+        box-sizing: border-box;
+    }
+
+    .mobile-bottom-nav__item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        color: #8b7969;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 500;
+        transition: color .2s ease;
+    }
+
+    .mobile-bottom-nav__item i {
+        font-size: 21px;
+        line-height: 1;
+    }
+
+    .mobile-bottom-nav__item.active {
+        color: #49372b;
+        font-weight: 700;
+    }
+
+    body {
+        padding-bottom: 95px;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        border-radius: 50px !important;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        right: 20px;
+        left: 20px;
+        height: 58px;
+        border-radius: 50px;
+        padding: 4px;
+    }
+
+    .mobile-bottom-nav__item {
+        gap: 3px;
+        font-size: 10px;
+    }
+
+    .mobile-bottom-nav__item i {
+        font-size: 18px;
+    }
+}

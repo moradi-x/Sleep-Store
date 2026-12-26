@@ -1,0 +1,229 @@
+
+/* ==============================
+   HERMES CUSTOMER ACCOUNT
+============================== */
+
+.account-page {
+    --account-primary: #49372b;
+    --account-secondary: #98704d;
+    --account-bg: #fbf7f1;
+    --account-text: #302820;
+    --account-muted: #81776e;
+    --account-border: #eee7df;
+
+    min-height: 100vh;
+    /* padding: 45px 20px; */
+    padding: 15px 20px;
+    background: var(--account-bg);
+    color: var(--account-text);
+    font-family: var(--home-font, "Vazirmatn", sans-serif);
+    box-sizing: border-box;
+}
+
+.account-page *,
+.account-page *::before,
+.account-page *::after {
+    box-sizing: border-box;
+}
+
+.account-container {
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+/* Sidebar */
+
+.account-sidebar {
+    background: #fff;
+    border: 1px solid var(--account-border);
+    border-radius: 18px;
+    padding: 20px 15px;
+    box-shadow: 0 8px 30px rgba(56, 43, 33, .04);
+}
+
+.account-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 5px 20px;
+    border-bottom: 1px solid var(--account-border);
+    margin-bottom: 15px;
+}
+
+.account-user__avatar {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3ece4;
+    border-radius: 13px;
+    color: var(--account-primary);
+    font-size: 23px;
+}
+
+.account-user__info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.account-user__info strong {
+    color: var(--account-text);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.account-user__info span {
+    color: var(--account-muted);
+    font-size: 11px;
+    direction: ltr;
+    text-align: right;
+}
+
+/* Menu */
+
+.account-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-menu > a,
+.account-menu form button {
+    width: 100%;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #66594f;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: right;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.account-menu > a i,
+.account-menu form button i {
+    width: 20px;
+    font-size: 17px;
+    text-align: center;
+}
+
+.account-menu > a:hover,
+.account-menu form button:hover {
+    background: #fbf7f1;
+    color: var(--account-primary);
+}
+
+.account-menu > a.active {
+    background: #f2e9df;
+    color: var(--account-primary);
+    font-weight: 800;
+}
+
+.account-menu form {
+    border-top: 1px solid var(--account-border);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.account-menu form button {
+    color: #a64b3f;
+}
+
+/* Main Content */
+
+.account-main {
+    min-width: 0;
+    min-height: 500px;
+}
+
+/* Responsive */
+
+@media (max-width: 991.98px) {
+    .account-page {
+        padding: 20px 14px;
+    }
+
+    .account-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .account-sidebar {
+        padding: 14px;
+    }
+
+    .account-user {
+        padding-bottom: 13px;
+        margin-bottom: 10px;
+    }
+
+    .account-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .account-menu > a,
+    .account-menu form button {
+        min-height: 42px;
+        padding: 9px;
+        font-size: 11px;
+        gap: 7px;
+    }
+
+    .account-menu form {
+        border: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .account-main {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 380px) {
+    .account-menu > a,
+    .account-menu form button {
+        font-size: 10px;
+        gap: 5px;
+    }
+}
+
+/* پنل کاربری بدون فاصله رزروشده هدر */
+
+html:has(.account-page),
+body.home-page:has(.account-page) {
+    margin: 0 !important;
+    padding-top: 0 !important;
+}
+
+body.home-page:has(.account-page) .account-page {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 15px 20px !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    z-index: 999;
+}

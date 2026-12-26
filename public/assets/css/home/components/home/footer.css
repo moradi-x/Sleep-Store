@@ -329,3 +329,24 @@ a.site-footer__contact-item:hover {
         grid-column: auto;
     }
 }
+
+/* اصلاح فضای اضافه زیر فوتر صفحه محصولات */
+.products-page {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.products-page > .site-footer {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.products-page > .site-footer::after {
+    content: none !important;
+}
+
+body {
+    margin-bottom: 0;
+}

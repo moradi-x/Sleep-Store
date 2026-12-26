@@ -1186,3 +1186,49 @@
     font-size: 14px !important;
     font-weight: 700 !important;
 }
+
+/* =====================================
+   PRODUCTS FILTER - BELOW MEGA MENU
+===================================== */
+
+@media (min-width: 992px) {
+
+    /* لایه صفحه محصولات */
+    .products-page {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* بخش فیلترها */
+    .products-sidebar {
+        position: relative !important;
+        z-index: 1 !important;
+    }
+
+    .products-sidebar__inner {
+        position: relative;
+        z-index: 1 !important;
+    }
+
+    /* مگامنو بالاتر از فیلتر */
+    .home-navigation__item--mega .home-mega-menu {
+        z-index: 1000 !important;
+    }
+}
+
+@media (min-width: 992px) {
+
+    .products-sidebar {
+        position: sticky !important;
+        top: 150px !important;
+        align-self: flex-start;
+        height: fit-content;
+        z-index: 1 !important;
+    }
+
+    .products-sidebar__inner {
+        position: relative;
+        z-index: 1 !important;
+    }
+}
+

@@ -12,133 +12,194 @@ use App\Http\Controllers\Admin\StoreProductController;
 use App\Http\Controllers\Admin\StoreSaleController;
 use App\Http\Controllers\Admin\StoreSaleDashboardController;
 use App\Http\Controllers\Admin\DiscountCampaignController;
-
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Admin\Auth\AdminAuthController;
+use App\Http\Controllers\Home\AccountController;
 
 Route::get('/', function () {
     return view('home.index');
 });
 
-Route::get('/admin', function () {
-    return view('admin.dashboard');
-})->name('admin.dashboard');
+// Customer Authentication Pages
+Route::view('/login', 'home.auth.login')->name('login');
+Route::view('/register', 'home.auth.register')->name('register');
 
 // Admin Management
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'role:admin'])
+    ->group(function () {
+
+
+        Route::get('/', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+
+        // مدیریت حراج‌ها و کمپین‌های تخفیف
+        Route::resource('discount-campaigns', DiscountCampaignController::class)
+            ->parameters(['discount-campaigns' => 'discountCampaign']);
+
+        Route::patch(
+            'discount-campaigns/{discountCampaign}/toggle-status',
+            [DiscountCampaignController::class, 'toggleStatus']
+        )->name('discount-campaigns.toggle-status');
+
+
+        // Category Management
+        Route::resource('categories', CategoryController::class)
+            ->except(['show']);
+
+        // Brand Management
+        Route::resource('brands', BrandController::class)
+            ->except(['show']);
+
+        // Feature Management
+        Route::resource('features', FeatureController::class)
+            ->except(['show']);
+
+        // Product Management
+        Route::resource('products', ProductController::class)
+            ->except(['show']);
+
+        Route::resource('colors', ColorController::class)->except(['show']);
+
+        // Product Image Management
+        Route::get('products/{product}/images', [ProductImageController::class, 'index'])
+            ->name('products.images.index');
+
+
+        Route::get('products/{product}', [ProductController::class, 'show'])
+            ->name('products.show');
+
+        Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])
+            ->name('products.toggle-status');
+
+        Route::post('products/{product}/images/main', [ProductImageController::class, 'updateMainImage'])
+            ->name('products.images.main.update');
+
+        Route::delete('products/{product}/images/main', [ProductImageController::class, 'destroyMainImage'])
+            ->name('products.images.main.destroy');
+
+        Route::post('products/{product}/images/gallery', [ProductImageController::class, 'storeGallery'])
+            ->name('products.images.gallery.store');
+
+        Route::delete('products/{product}/images/gallery/{image}', [ProductImageController::class, 'destroyGallery'])
+            ->name('products.images.gallery.destroy');
+
+
+        // داشبورد فروش حضوری
+        Route::get('store-sales/dashboard', [
+            StoreSaleDashboardController::class,
+            'index'
+        ])->name('store-sales.dashboard');
+
+        // مدیریت محصولات حضوری
+        Route::resource('store-products', StoreProductController::class)
+            ->parameters(['store-products' => 'storeProduct'])
+            ->except(['show']);
+
+        Route::patch('store-products/{storeProduct}/toggle-status', [
+            StoreProductController::class,
+            'toggleStatus'
+        ])->name('store-products.toggle-status');
+
+        Route::post('store-products/{storeProduct}/add-stock', [
+            StoreProductController::class,
+            'addStock'
+        ])->name('store-products.add-stock');
+
+        Route::get('store-products/{storeProduct}', [
+            StoreProductController::class,
+            'show'
+        ])->name('store-products.show');
+
+        // مدیریت فروش حضوری و فاکتورها
+
+        Route::get('store-sales', [
+            StoreSaleController::class,
+            'index'
+        ])->name('store-sales.index');
+
+        Route::get('store-sales/create', [
+            StoreSaleController::class,
+            'create'
+        ])->name('store-sales.create');
+
+        Route::post('store-sales', [
+            StoreSaleController::class,
+            'store'
+        ])->name('store-sales.store');
+
+        // جستجوی محصولات برای افزودن به فاکتور
+        Route::get('store-sales/search-products', [
+            StoreSaleController::class,
+            'searchProducts'
+        ])->name('store-sales.search-products');
+
+        // لغو فاکتور
+        Route::patch('store-sales/{storeSale}/cancel', [
+            StoreSaleController::class,
+            'cancel'
+        ])->name('store-sales.cancel');
+
+        // نمایش فاکتور
+        Route::get('store-sales/{storeSale}', [
+            StoreSaleController::class,
+            'show'
+        ])->name('store-sales.show');
+
+        // مدیریت بنرها
+        Route::resource('banners', BannerController::class)->except(['show']);
+    });
 
 
 
-    // مدیریت حراج‌ها و کمپین‌های تخفیف
- Route::resource('discount-campaigns', DiscountCampaignController::class)
-    ->parameters(['discount-campaigns' => 'discountCampaign']);
+Route::post('/register/request-otp', [CustomerAuthController::class, 'requestRegisterOtp'])
+    ->name('register.requestOtp');
 
-    Route::patch(
-        'discount-campaigns/{discountCampaign}/toggle-status',
-        [DiscountCampaignController::class, 'toggleStatus']
-    )->name('discount-campaigns.toggle-status');
+Route::post('/register/verify-otp', [CustomerAuthController::class, 'verifyRegisterOtp'])
+    ->name('register.verifyOtp');
 
+Route::post('/login/request-otp', [CustomerAuthController::class, 'requestLoginOtp'])
+    ->name('login.requestOtp');
 
-    // Category Management
-    Route::resource('categories', CategoryController::class)
-        ->except(['show']);
-
-    // Brand Management
-    Route::resource('brands', BrandController::class)
-        ->except(['show']);
-
-    // Feature Management
-    Route::resource('features', FeatureController::class)
-        ->except(['show']);
-
-    // Product Management
-    Route::resource('products', ProductController::class)
-        ->except(['show']);
-
-    Route::resource('colors', ColorController::class)->except(['show']);
-
-    // Product Image Management
-    Route::get('products/{product}/images', [ProductImageController::class, 'index'])
-        ->name('products.images.index');
+Route::post('/login/verify-otp', [CustomerAuthController::class, 'verifyLoginOtp'])
+    ->name('login.verifyOtp');
 
 
-    Route::get('products/{product}', [ProductController::class, 'show'])
-        ->name('products.show');
+Route::post('/login/password', [CustomerAuthController::class, 'loginWithPassword'])
+    ->name('login.password');
 
-    Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])
-        ->name('products.toggle-status');
+Route::post('/password/request-otp', [CustomerAuthController::class, 'requestPasswordResetOtp'])
+    ->name('password.requestOtp');
 
-    Route::post('products/{product}/images/main', [ProductImageController::class, 'updateMainImage'])
-        ->name('products.images.main.update');
+Route::post('/password/reset', [CustomerAuthController::class, 'resetPassword'])
+    ->name('password.reset');
 
-    Route::delete('products/{product}/images/main', [ProductImageController::class, 'destroyMainImage'])
-        ->name('products.images.main.destroy');
-
-    Route::post('products/{product}/images/gallery', [ProductImageController::class, 'storeGallery'])
-        ->name('products.images.gallery.store');
-
-    Route::delete('products/{product}/images/gallery/{image}', [ProductImageController::class, 'destroyGallery'])
-        ->name('products.images.gallery.destroy');
+Route::post('/logout', [CustomerAuthController::class, 'logout'])
+    ->name('logout');
 
 
-    // داشبورد فروش حضوری
-    Route::get('store-sales/dashboard', [
-        StoreSaleDashboardController::class,
-        'index'
-    ])->name('store-sales.dashboard');
 
-    // مدیریت محصولات حضوری
-    Route::resource('store-products', StoreProductController::class)
-        ->parameters(['store-products' => 'storeProduct'])
-        ->except(['show']);
 
-    Route::patch('store-products/{storeProduct}/toggle-status', [
-        StoreProductController::class,
-        'toggleStatus'
-    ])->name('store-products.toggle-status');
+Route::middleware(['auth', 'role:user'])->group(function () {
 
-    Route::post('store-products/{storeProduct}/add-stock', [
-        StoreProductController::class,
-        'addStock'
-    ])->name('store-products.add-stock');
+  
 
-    Route::get('store-products/{storeProduct}', [
-        StoreProductController::class,
-        'show'
-    ])->name('store-products.show');
+    Route::get('/account', [AccountController::class, 'dashboard'])
+        ->name('account.dashboard');
 
-    // مدیریت فروش حضوری و فاکتورها
-
-    Route::get('store-sales', [
-        StoreSaleController::class,
-        'index'
-    ])->name('store-sales.index');
-
-    Route::get('store-sales/create', [
-        StoreSaleController::class,
-        'create'
-    ])->name('store-sales.create');
-
-    Route::post('store-sales', [
-        StoreSaleController::class,
-        'store'
-    ])->name('store-sales.store');
-
-    // جستجوی محصولات برای افزودن به فاکتور
-    Route::get('store-sales/search-products', [
-        StoreSaleController::class,
-        'searchProducts'
-    ])->name('store-sales.search-products');
-
-    // لغو فاکتور
-    Route::patch('store-sales/{storeSale}/cancel', [
-        StoreSaleController::class,
-        'cancel'
-    ])->name('store-sales.cancel');
-
-    // نمایش فاکتور
-    Route::get('store-sales/{storeSale}', [
-        StoreSaleController::class,
-        'show'
-    ])->name('store-sales.show');
 });
+
+
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])
+    ->name('admin.login');
+
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->name('admin.login.submit');
+
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
+    ->name('admin.logout');
 
 Route::view('/products', 'home.products.index');

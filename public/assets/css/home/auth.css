@@ -1,0 +1,272 @@
+
+:root {
+    --auth-dark: #382b21;
+    --auth-primary: #49372b;
+    --auth-secondary: #98704d;
+    --auth-background: #fbf7f1;
+    --auth-white: #ffffff;
+    --auth-text: #302820;
+    --auth-muted: #81776e;
+    --auth-border: #eee7df;
+    --auth-radius: 16px;
+    --auth-shadow: 0 12px 40px rgba(56, 43, 33, .08);
+}
+
+.auth-page {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: var(--auth-background);
+    z-index: 999;
+}
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 42px 38px;
+    background: var(--auth-white);
+    border: 1px solid var(--auth-border);
+    border-radius: 22px;
+    box-shadow: var(--auth-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--auth-secondary), var(--auth-primary));
+}
+
+.auth-card h1 {
+    margin: 0 0 12px;
+    color: var(--auth-dark);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.7;
+}
+
+.auth-card > p {
+    margin: 0 0 30px;
+    color: var(--auth-muted);
+    font-size: 13px;
+    line-height: 2;
+}
+
+.auth-card label {
+    display: block;
+    margin: 18px 0 9px;
+    color: var(--auth-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-card input {
+    width: 100%;
+    height: 51px;
+    padding: 0 15px;
+    border: 1px solid var(--auth-border);
+    border-radius: 10px;
+    background: #fdfbf8;
+    color: var(--auth-text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.auth-card input:focus {
+    border-color: var(--auth-secondary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(152,112,77,.10);
+}
+
+.auth-card input::placeholder {
+    color: #b6aaa0;
+}
+
+.auth-card button {
+    width: 100%;
+    min-height: 51px;
+    margin-top: 27px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--auth-primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.auth-card button:hover {
+    background: var(--auth-dark);
+    box-shadow: 0 7px 18px rgba(56,43,33,.17);
+    transform: translateY(-2px);
+}
+
+.auth-card button:disabled {
+    opacity: .7;
+    cursor: wait;
+    transform: none;
+}
+
+.auth-card a {
+    color: var(--auth-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.auth-card a:hover {
+    color: var(--auth-dark);
+    text-decoration: underline;
+}
+
+.auth-card form + a,
+.auth-card form + p {
+    display: block;
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.auth-card .alert {
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.auth-card .alert-danger {
+    background: #fff1ef;
+    border: 1px solid #f3d9d4;
+    color: #a34539;
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        min-height: 75vh;
+        padding: 30px 15px;
+    }
+
+    .auth-card {
+        padding: 34px 23px;
+        border-radius: 17px;
+    }
+
+    .auth-card h1 {
+        font-size: 21px;
+    }
+}
+
+/* اصلاح موقعیت صفحات ورود و ثبت‌نام در موبایل */
+@media (max-width: 768px) {
+
+    body.home-page:has(.auth-page) {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .auth-page {
+        width: 100%;
+        min-height: 100dvh;
+        padding: 20px 16px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 440px;
+        margin: auto;
+        box-sizing: border-box;
+    }
+
+    .mobile-bottom-nav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    body.home-page:has(.auth-page) .mobile-bottom-nav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-announcement {
+        display: none !important;
+    }
+}
+
+/* حذف کامل فضای بنر و هدر در صفحات احراز هویت */
+body.home-page:has(.auth-page) {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+}
+
+body.home-page:has(.auth-page) #homeAnnouncement {
+    display: none !important;
+    height: 0 !important;
+}
+
+body.home-page:has(.auth-page) .home-header {
+    top: 0 !important;
+}
+
+body.home-page:has(.auth-page) .auth-page {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .auth-page {
+        padding-top: 0 !important;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .auth-card {
+        transform: translateY(-25px);
+    }
+}
+
+.auth-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #78604d;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 22px;
+    transition: color .2s ease;
+}
+
+.auth-back-home:hover {
+    color: #382b21;
+}
+
+.auth-back-home i {
+    font-size: 16px;
+}

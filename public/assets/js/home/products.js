@@ -48,3 +48,21 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const filters = document.querySelectorAll(
+        '.products-sidebar .filter-dropdown'
+    );
+
+    filters.forEach(function (filter) {
+        filter.addEventListener('toggle', function () {
+            if (!filter.open) return;
+
+            filters.forEach(function (other) {
+                if (other !== filter) {
+                    other.open = false;
+                }
+            });
+        });
+    });
+});
