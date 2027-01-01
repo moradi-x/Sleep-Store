@@ -41,50 +41,48 @@ class BannerController extends Controller
         ));
     }
 
+
     public function store(Request $request)
     {
-        // بررسی انتخاب دسته‌بندی یا برند
+        $validated = $request->validate([
+            'position' => 'required|in:top,hero,bottom',
+            'destination_type' => 'required|in:all_products,discounted,latest',
+
+            'categories' => 'nullable|array',
+            'categories.*' => 'required|integer|distinct|exists:categories,id',
+
+            'brands' => 'nullable|array',
+            'brands.*' => 'required|integer|distinct|exists:brands,id',
+
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'is_active' => 'nullable|boolean',
+            'link' => 'nullable|string|max:2048',
+        ], [
+            'position.required' => 'لطفاً جایگاه نمایش بنر را انتخاب کنید.',
+            'destination_type.required' => 'لطفاً نوع مقصد بنر را انتخاب کنید.',
+            'image.required' => 'لطفاً تصویر بنر را انتخاب کنید.',
+        ]);
+
+        // حداقل یکی از فیلترها باید انتخاب شده باشد
         if (
-            empty($request->input('categories')) &&
-            empty($request->input('brands'))
+            empty($validated['categories']) &&
+            empty($validated['brands']) &&
+            $validated['destination_type'] === 'all_products'
         ) {
             return back()
                 ->withInput()
                 ->withErrors([
-                    'categories' => 'حداقل یک دسته‌بندی یا یک برند باید انتخاب کنید.',
+                    'destination_type' => 'برای بنر باید دسته‌بندی، برند یا مقصدی غیر از همه محصولات انتخاب کنید.',
                 ]);
         }
 
-        $validated = $request->validate([
-            'position' => 'required|in:top,hero,bottom',
-
-            'categories' => 'nullable|array',
-            'categories.*' => 'exists:categories,id',
-
-            'brands' => 'nullable|array',
-            'brands.*' => 'exists:brands,id',
-
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-
-            'is_active' => 'nullable|boolean',
-        ], [
-            'position.required' => 'لطفاً جایگاه نمایش بنر را انتخاب کنید.',
-            'position.in' => 'جایگاه انتخاب‌شده معتبر نیست.',
-            'image.required' => 'لطفاً تصویر بنر را انتخاب کنید.',
-        ]);
-
-
-
         $limit = [
-            'top' => 1,
-            'bottom' => 2,
+            'top' => 3,
+            'bottom' => 4,
         ];
 
         if (isset($limit[$validated['position']])) {
-            $count = Banner::where(
-                'position',
-                $validated['position']
-            )->count();
+            $count = Banner::where('position', $validated['position'])->count();
 
             if ($count >= $limit[$validated['position']]) {
                 return back()
@@ -94,24 +92,18 @@ class BannerController extends Controller
         }
 
         $banner = DB::transaction(function () use ($request, $validated) {
-
-            $image = $request->file('image')
-                ->store('banners', 'public');
+            $image = $request->file('image')->store('banners', 'public');
 
             $banner = Banner::create([
                 'image' => $image,
                 'link' => $validated['link'] ?? null,
                 'position' => $validated['position'],
+                'destination_type' => $validated['destination_type'],
                 'is_active' => $request->boolean('is_active'),
             ]);
 
-            $banner->categories()->sync(
-                $validated['categories'] ?? []
-            );
-
-            $banner->brands()->sync(
-                $validated['brands'] ?? []
-            );
+            $banner->categories()->sync($validated['categories'] ?? []);
+            $banner->brands()->sync($validated['brands'] ?? []);
 
             return $banner;
         });
@@ -120,11 +112,10 @@ class BannerController extends Controller
             ->route('admin.banners.index')
             ->with(
                 'success',
-                'بنر جایگاه «' .
-                    $this->positionName($banner->position) .
-                    '» با موفقیت اضافه شد.'
+                'بنر جایگاه «' . $this->positionName($banner->position) . '» با موفقیت اضافه شد.'
             );
     }
+
 
     public function edit(Banner $banner)
     {
@@ -141,24 +132,14 @@ class BannerController extends Controller
     }
 
 
+
     public function update(Request $request, Banner $banner)
     {
-        // بررسی انتخاب دسته‌بندی یا برند
-        if (
-            empty($request->input('categories')) &&
-            empty($request->input('brands'))
-        ) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'categories' => 'حداقل یک دسته‌بندی یا یک برند باید انتخاب کنید.',
-                ]);
-        }
-
         $validated = $request->validate([
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'link' => 'nullable|string|max:2048',
             'position' => 'required|in:top,hero,bottom',
+            'destination_type' => 'required|in:all_products,discounted,latest',
             'is_active' => 'nullable|boolean',
 
             'categories' => 'nullable|array',
@@ -168,25 +149,35 @@ class BannerController extends Controller
             'brands.*' => 'required|integer|distinct|exists:brands,id',
         ], [
             'position.required' => 'لطفاً جایگاه نمایش بنر را انتخاب کنید.',
-            'position.in' => 'جایگاه انتخاب‌شده معتبر نیست.',
+            'destination_type.required' => 'لطفاً نوع مقصد بنر را انتخاب کنید.',
             'image.image' => 'فایل انتخاب‌شده باید تصویر باشد.',
             'image.mimes' => 'فرمت تصویر باید JPG، PNG، WEBP یا GIF باشد.',
             'image.max' => 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.',
         ]);
 
+        // حداقل یکی از فیلترها باید انتخاب شده باشد
+        if (
+            empty($validated['categories']) &&
+            empty($validated['brands']) &&
+            $validated['destination_type'] === 'all_products'
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'destination_type' => 'برای بنر باید دسته‌بندی، برند یا مقصدی غیر از همه محصولات انتخاب کنید.',
+                ]);
+        }
+
         $limit = [
-            'top' => 1,
-            'bottom' => 2,
+            'top' => 3,
+            'bottom' => 4,
         ];
 
         if (
             isset($limit[$validated['position']]) &&
             $validated['position'] !== $banner->position
         ) {
-            $count = Banner::where(
-                'position',
-                $validated['position']
-            )->count();
+            $count = Banner::where('position', $validated['position'])->count();
 
             if ($count >= $limit[$validated['position']]) {
                 return back()
@@ -195,33 +186,24 @@ class BannerController extends Controller
             }
         }
 
-        $oldImage = $banner->image;
+        $oldImage = $banner->image;   
 
-        DB::transaction(function () use (
-            $request,
-            $validated,
-            $banner
-        ) {
+        DB::transaction(function () use ($request, $validated, $banner) {
             $data = [
                 'link' => $validated['link'] ?? null,
                 'position' => $validated['position'],
+                'destination_type' => $validated['destination_type'],
                 'is_active' => $request->boolean('is_active'),
             ];
 
             if ($request->hasFile('image')) {
-                $data['image'] = $request->file('image')
-                    ->store('banners', 'public');
+                $data['image'] = $request->file('image')->store('banners', 'public');
             }
 
             $banner->update($data);
 
-            $banner->categories()->sync(
-                $validated['categories'] ?? []
-            );
-
-            $banner->brands()->sync(
-                $validated['brands'] ?? []
-            );
+            $banner->categories()->sync($validated['categories'] ?? []);
+            $banner->brands()->sync($validated['brands'] ?? []);
         });
 
         if ($request->hasFile('image')) {
@@ -232,11 +214,10 @@ class BannerController extends Controller
             ->route('admin.banners.index')
             ->with(
                 'success',
-                'بنر جایگاه «' .
-                    $this->positionName($banner->position) .
-                    '» با موفقیت ویرایش شد.'
+                'بنر جایگاه «' . $this->positionName($banner->position) . '» با موفقیت ویرایش شد.'
             );
     }
+
 
 
     public function destroy(Banner $banner)

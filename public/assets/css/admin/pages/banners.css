@@ -1484,3 +1484,101 @@
     color: #788276;
     font-size: 13px;
 }
+
+
+
+/* فیلد انتخاب نوع مقصد بنر */
+.banner-form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 38px 10px 12px;
+
+    border: 1px solid #e6ddd4;
+    border-radius: 8px;
+
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2398704d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+
+    color: #382b21;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    transition: border-color .2s ease, box-shadow .2s ease;
+    box-sizing: border-box;
+}
+
+.banner-form-group select:hover {
+    border-color: #c8b29e;
+}
+
+.banner-form-group select:focus {
+    outline: none;
+    border-color: #98704d;
+    box-shadow: 0 0 0 3px rgba(152, 112, 77, .1);
+}
+
+.banner-form-group select option {
+    padding: 10px;
+    background: #fff;
+    color: #382b21;
+    font-family: inherit;
+}
+
+.banner-form-group select option:checked {
+    background: #f5eee7;
+    color: #49372b;
+}
+
+
+.banner-top-image {
+    width: 100%;
+    height: 50px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.banner-top-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+@media (max-width: 768px) {
+    .banner-top-image {
+        height: 35px;
+    }
+}
+
+.banner-size-note {
+    margin-top: 24px;
+}
+
+
+.banner-bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+@media (max-width: 992px) {
+    .banner-bottom-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .banner-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}

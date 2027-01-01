@@ -9,11 +9,7 @@
 @section('content')
 
     @php
-        /*
-        |--------------------------------------------------------------------------
-        | اطلاعات اولیه حراج
-        |--------------------------------------------------------------------------
-        */
+    //   اطلاعات حراج
 
         $selectedCategoryIds = $discountCampaign->categories
             ->pluck('category_id')
@@ -21,32 +17,8 @@
             ->values();
 
         $selectedProductIds = $discountCampaign->products->pluck('product_id')->map(fn($id) => (string) $id)->values();
-
-        // استخراج تمام زیرمجموعه‌های دسته‌بندی‌های انتخاب‌شده
-        $categoryTreeIds = collect();
-
-        $collectCategoryIds = function ($category) use (&$collectCategoryIds, $categoryTreeIds) {
-            $categoryTreeIds->push((string) $category->id);
-
-            foreach ($category->children as $child) {
-                $collectCategoryIds($child);
-            }
-        };
-
-        foreach ($categories as $category) {
-            if ($selectedCategoryIds->contains((string) $category->id)) {
-                $collectCategoryIds($category);
-            }
-        }
-
-        // محصولاتی که مستقیماً انتخاب شده‌اند، نه از طریق دسته‌بندی
-        $manualProductIds = $selectedProductIds
-            ->reject(function ($productId) use ($products, $categoryTreeIds) {
-                $product = $products->firstWhere('id', (int) $productId);
-
-                return $product && $categoryTreeIds->contains((string) $product->category_id);
-            })
-            ->values();
+        // تمام محصولات موجود در جدول تخفیف محصول، انتخاب مستقیم مدیر هستند.
+        $manualProductIds = $selectedProductIds;
 
         // تخفیف پیش‌فرض از اولین دسته یا محصول
         $firstCampaignTarget = $discountCampaign->categories->first() ?? $discountCampaign->products->first();

@@ -11,6 +11,7 @@ class Banner extends Model
         'image',
         'link',
         'position',
+        'destination_type',
         'is_active',
     ];
 

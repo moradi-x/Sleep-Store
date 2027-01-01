@@ -24,23 +24,35 @@ class PhoneOtpService
             ]);
         }
 
-        // محدودیت حداکثر ۵ درخواست در یک ساعت
+        // محدودیت حداکثر 3 درخواست در یک ساعت
         $requests = Cache::get($key . ':hourly', []);
 
         $requests = array_values(array_filter(
             $requests,
-            fn ($timestamp) => $timestamp > now()->subHour()->timestamp
+            fn($timestamp) => $timestamp > now()->subHour()->timestamp
         ));
 
-        if (count($requests) >= 5) {
-            throw ValidationException::withMessages([
-                'phone' => 'تعداد درخواست کد شما به حد مجاز رسیده است. یک ساعت دیگر تلاش کنید.',
-            ]);
+        if (count($requests) >= 3) {
+
+            $retryAfter = max(
+                1,
+                min($requests) + 3600 - now()->timestamp
+            );
+
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                response()->json([
+                    'message' => 'به دلیل تلاش بیش از حد، بعداً دوباره تلاش کنید.',
+                    'error' => 'hourly_limit',
+                    'retry_after' => $retryAfter,
+                ], 429)
+            );
         }
 
+        // تولید کد تصادفی ۶ رقمی
         $code = (string) random_int(100000, 999999);
 
         DB::transaction(function () use ($phone, $purpose, $code) {
+
             PhoneOtp::where('phone', $phone)
                 ->where('purpose', $purpose)
                 ->delete();
@@ -50,7 +62,6 @@ class PhoneOtpService
                 'code' => Hash::make($code),
                 'purpose' => $purpose,
                 'expires_at' => now()->addMinutes(2),
-                'attempts' => 0,
             ]);
         });
 
@@ -63,13 +74,14 @@ class PhoneOtpService
             now()->addHour()
         );
 
-        // شروع زمان انتظار دو دقیقه‌ای
+        // محدودیت ارسال مجدد تا ۲ دقیقه
         Cache::put(
             $key . ':cooldown',
             true,
             now()->addMinutes(2)
         );
 
+        // ارسال کد اصلی برای ارسال پیامک
         return $code;
     }
 
@@ -94,15 +106,18 @@ class PhoneOtpService
                 return false;
             }
 
-            if ($otp->expires_at->isPast() || $otp->attempts >= 5) {
+            // بررسی انقضای کد
+            if ($otp->expires_at->isPast()) {
                 return false;
             }
 
+            // بررسی کد واردشده با هش دیتابیس
             if (!Hash::check($code, $otp->code)) {
                 $otp->increment('attempts');
                 return false;
             }
 
+            // تأیید موفق کد
             $otp->update([
                 'verified_at' => now(),
             ]);

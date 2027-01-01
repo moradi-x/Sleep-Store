@@ -13,6 +13,11 @@ return new class extends Migration
             $table->string('image');
             $table->string('link')->nullable();
             $table->enum('position', ['top', 'hero', 'bottom']);
+            $table->enum('destination_type', [
+                'all_products',
+                'discounted',
+                'latest',
+            ])->default('all_products');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

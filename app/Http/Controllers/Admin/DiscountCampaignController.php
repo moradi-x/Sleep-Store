@@ -78,19 +78,17 @@ class DiscountCampaignController extends Controller
             ->route('admin.discount-campaigns.index')
             ->with('success', "حراج «{$data['title']}» با موفقیت ایجاد شد.");
     }
-public function show(DiscountCampaign $discountCampaign)
-{
-    $discountCampaign->load([
-        'categories.category',
-        'products.product.variants.color',
-        'variantOverrides.variant.product.variants.color',
-        'variantOverrides.variant.color',
-    ]);
+    public function show(DiscountCampaign $discountCampaign)
+    {
+        $discountCampaign->load([
+            'categories.category',
+            'products.product.variants.color',
+            'variantOverrides.variant.product.variants.color',
+            'variantOverrides.variant.color',
+        ]);
 
-    return view('admin.discount-campaigns.show', compact('discountCampaign'));
-}
-
-
+        return view('admin.discount-campaigns.show', compact('discountCampaign'));
+    }
 
 
     public function edit(DiscountCampaign $discountCampaign)
@@ -466,10 +464,12 @@ public function show(DiscountCampaign $discountCampaign)
     /**
      * ذخیره دسته‌بندی‌ها، محصولات و تخفیف واریانت‌ها
      */
+
     protected function syncTargets(
         DiscountCampaign $campaign,
         array $data
     ): void {
+        // حذف اطلاعات قبلی کمپین برای ثبت مجدد
         $campaign->categories()->delete();
         $campaign->products()->delete();
         $campaign->variantOverrides()->delete();
@@ -478,12 +478,19 @@ public function show(DiscountCampaign $discountCampaign)
         $defaultValue = (int) $data['discount_value'];
         $defaultMax = $data['max_discount_amount'] ?? null;
 
+        /*
+    |--------------------------------------------------------------------------
+    | 1. ذخیره تخفیف دسته‌بندی
+    |--------------------------------------------------------------------------
+    | تخفیف دسته‌بندی فقط در جدول discount_campaign_categories ذخیره می‌شود.
+    | محصولات زیرمجموعه دسته‌بندی در جدول تخفیف محصول کپی نمی‌شوند.
+    */
+
         $categoryIds = collect($data['categories'] ?? [])
             ->pluck('category_id')
             ->map(fn($id) => (int) $id)
             ->unique()
-            ->values()
-            ->all();
+            ->values();
 
         foreach ($categoryIds as $categoryId) {
             DiscountCampaignCategory::create([
@@ -491,37 +498,25 @@ public function show(DiscountCampaign $discountCampaign)
                 'category_id' => $categoryId,
                 'discount_type' => $defaultType,
                 'discount_value' => $defaultValue,
-                'max_discount_amount' => $defaultMax,
+                'max_discount_amount' => $defaultType === 'fixed'
+                    ? null
+                    : $defaultMax,
             ]);
         }
 
-        $categoryTreeIds = $this->conflictService
-            ->getCategoryTreeIds($categoryIds);
+        /*
+    |--------------------------------------------------------------------------
+    | 2. ذخیره تخفیف محصولات انتخاب‌شده
+    |--------------------------------------------------------------------------
+    | فقط محصولاتی که مدیر مستقیماً انتخاب کرده در این جدول ذخیره می‌شوند.
+    */
 
-        $categoryProductIds = empty($categoryTreeIds)
-            ? []
-            : Product::query()
-            ->whereIn('category_id', $categoryTreeIds)
-            ->pluck('id')
-            ->map(fn($id) => (int) $id)
-            ->all();
-
-        $selectedProducts = collect($data['products'] ?? [])
-            ->keyBy(fn($row) => (int) $row['product_id']);
-
-        $allProductIds = array_values(array_unique(array_merge(
-            $categoryProductIds,
-            $selectedProducts->keys()->map(fn($id) => (int) $id)->all()
-        )));
-
-        foreach ($allProductIds as $productId) {
-            $row = $selectedProducts->get($productId, []);
-
+        foreach ($data['products'] ?? [] as $row) {
             $type = $row['discount_type'] ?? $defaultType;
-            $value = $row['discount_value'] ?? $defaultValue;
-            $max = $row['max_discount_amount'] ?? (
-                $type === $defaultType ? $defaultMax : null
-            );
+            $value = (int) ($row['discount_value'] ?? $defaultValue);
+
+            $max = $row['max_discount_amount']
+                ?? ($type === $defaultType ? $defaultMax : null);
 
             if ($type === 'fixed') {
                 $max = null;
@@ -529,21 +524,28 @@ public function show(DiscountCampaign $discountCampaign)
 
             DiscountCampaignProduct::create([
                 'campaign_id' => $campaign->id,
-                'product_id' => $productId,
+                'product_id' => (int) $row['product_id'],
                 'discount_type' => $type,
                 'discount_value' => $value,
                 'max_discount_amount' => $max,
             ]);
         }
 
+        /*
+    |--------------------------------------------------------------------------
+    | 3. ذخیره تخفیف تنوع‌های خاص
+    |--------------------------------------------------------------------------
+    | فقط تنوع‌هایی که مستقیماً انتخاب شده‌اند ذخیره می‌شوند.
+    */
+
         foreach ($data['variant_overrides'] ?? [] as $row) {
             $type = $row['discount_type'];
 
             DiscountCampaignVariantOverride::create([
                 'campaign_id' => $campaign->id,
-                'product_variant_id' => $row['product_variant_id'],
+                'product_variant_id' => (int) $row['product_variant_id'],
                 'discount_type' => $type,
-                'discount_value' => $row['discount_value'],
+                'discount_value' => (int) $row['discount_value'],
                 'max_discount_amount' => $type === 'fixed'
                     ? null
                     : ($row['max_discount_amount'] ?? null),

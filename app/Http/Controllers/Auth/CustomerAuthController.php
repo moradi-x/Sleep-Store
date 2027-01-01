@@ -9,6 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
+use App\Notifications\Sms\OtpSms;
+use Illuminate\Support\Facades\Notification;
+
 
 class CustomerAuthController extends Controller
 {
@@ -43,7 +47,11 @@ class CustomerAuthController extends Controller
             ]);
         }
 
-        $otpService->issue($phone, 'register');
+        // $otpService->issue($phone, 'register');
+
+        $code = $otpService->issue($phone, 'register');
+
+        Notification::route('sms', $phone)->notify(new OtpSms($code));
 
         return response()->json([
             'message' => 'درخواست کد تأیید ثبت شد.',
@@ -64,11 +72,15 @@ class CustomerAuthController extends Controller
         $validated = $request->validate([
             'phone' => ['required', 'regex:/^09[0-9]{9}$/'],
             'code' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'phone.required' => 'شماره موبایل را وارد کنید.',
             'phone.regex' => 'شماره موبایل معتبر نیست.',
             'code.required' => 'کد تأیید را وارد کنید.',
             'code.digits' => 'کد تأیید باید ۶ رقم باشد.',
+            'password.required' => 'رمز عبور را وارد کنید.',
+            'password.min' => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+            'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
         ]);
 
         if (User::where('phone', $validated['phone'])->exists()) {
@@ -91,16 +103,17 @@ class CustomerAuthController extends Controller
 
         $user = User::create([
             'phone' => $validated['phone'],
+            'password' => Hash::make($validated['password']),
             'role' => 'user',
             'is_active' => true,
         ]);
 
-       Auth::login($user);
-$request->session()->regenerate();
+        Auth::login($user);
+        $request->session()->regenerate();
 
-return response()->json([
-    'message' => 'ثبت‌نام با موفقیت انجام شد.',
-]);
+        return response()->json([
+            'message' => 'ثبت‌نام با موفقیت انجام شد.',
+        ]);
     }
     /**
      * یکسان‌سازی و استانداردسازی شماره موبایل
@@ -160,7 +173,13 @@ return response()->json([
             ]);
         }
 
-        $otpService->issue($validated['phone'], 'login');
+        // $otpService->issue($validated['phone'], 'login');
+
+        $phone = $validated['phone'];
+
+        $code = $otpService->issue($phone, 'login');
+
+        Notification::route('sms', $phone)->notify(new OtpSms($code));
 
         return response()->json([
             'message' => 'درخواست کد ورود ثبت شد.',
@@ -252,8 +271,8 @@ return response()->json([
         Auth::login($user);
         $request->session()->regenerate();
 
-       return redirect('/')
-    ->with('success', 'با موفقیت وارد حساب کاربری شدید.');
+        return redirect('/')
+            ->with('success', 'با موفقیت وارد حساب کاربری شدید.');
     }
 
     /**
@@ -280,15 +299,24 @@ return response()->json([
             ->first();
 
         if (!$user || !$user->password) {
-            throw ValidationException::withMessages([
-                'phone' => 'حساب فعالی با قابلیت بازیابی رمز عبور پیدا نشد.',
-            ]);
+            return response()->json([
+                'message' => 'برای این شماره حساب کاربری فعالی یافت نشد.',
+                'errors' => [
+                    'phone' => [
+                        'برای این شماره حساب کاربری فعالی یافت نشد.'
+                    ],
+                ],
+            ], 422);
         }
 
-        $otpService->issue($validated['phone'], 'reset_password');
+        $phone = $validated['phone'];
+
+        $code = $otpService->issue($phone, 'reset_password');
+
+        Notification::route('sms', $phone)->notify(new OtpSms($code));
 
         return response()->json([
-            'message' => 'درخواست کد بازیابی ثبت شد.',
+            'message' => 'کد تأیید با موفقیت درخواست شد.',
             'expires_in' => 120,
         ]);
     }
@@ -330,26 +358,27 @@ return response()->json([
             ]);
         }
 
-        $verified = $otpService->verify(
-            $validated['phone'],
-            $validated['code'],
-            'reset_password'
-        );
+        DB::transaction(function () use ($otpService, $validated, $user) {
 
-        if (!$verified) {
-            throw ValidationException::withMessages([
-                'code' => 'کد تأیید نامعتبر یا منقضی شده است.',
+            $verified = $otpService->verify(
+                $validated['phone'],
+                $validated['code'],
+                'reset_password'
+            );
+
+            if (!$verified) {
+                throw ValidationException::withMessages([
+                    'code' => 'کد تأیید نامعتبر یا منقضی شده است.',
+                ]);
+            }
+
+            $user->update([
+                'password' => $validated['password'],
             ]);
-        }
-
-        $user->update([
-            'password' => $validated['password'],
-        ]);
+        });
 
         return response()->json([
             'message' => 'رمز عبور با موفقیت تغییر کرد.',
         ]);
     }
-
-   
 }

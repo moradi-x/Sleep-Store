@@ -28,53 +28,69 @@
 
 
         {{-- جایگاه بنر بالای صفحه --}}
+        {{-- بنرهای بالای صفحه --}}
         <div class="banner-section">
             <div class="banner-section-heading">
                 <div>
-                    <h2><i class="bi bi-layout-text-window"></i> بنر بالای صفحه</h2>
-                    <p>این بنر در قسمت بالایی صفحه اصلی نمایش داده می‌شود.</p>
+                    <h2><i class="bi bi-layout-text-window"></i> بنرهای بالای صفحه</h2>
+                    <p>حداکثر ۳ بنر در قسمت بالایی صفحه اصلی نمایش داده می‌شوند.</p>
                 </div>
-                <span class="banner-position-badge">TOP</span>
+
+                @if ($banners->where('position', 'top')->count() < 3)
+                    <a href="{{ route('admin.banners.create') }}?position=top" class="banner-btn banner-btn-primary">
+                        <i class="bi bi-plus-lg"></i>
+                        افزودن بنر
+                    </a>
+                @else
+                    <span class="banner-position-badge">ظرفیت تکمیل است</span>
+                @endif
             </div>
 
             @php
-                $topBanner = $banners->firstWhere('position', 'top');
+                $topBanners = $banners->where('position', 'top')->values();
             @endphp
 
-            @if ($topBanner)
-                <div class="banner-preview banner-preview-top">
-                    <img src="{{ asset('storage/' . $topBanner->image) }}" alt="بنر بالای صفحه">
-
-                    <div class="banner-preview-overlay">
-                        <span class="banner-status {{ $topBanner->is_active ? 'status-active' : 'status-inactive' }}">
-                            {{ $topBanner->is_active ? 'فعال' : 'غیرفعال' }}
-                        </span>
-
-                        <div class="banner-preview-actions">
-                            <a href="{{ route('admin.banners.edit', $topBanner) }}" class="banner-btn banner-btn-light">
-                                <i class="bi bi-pencil"></i>
-                                ویرایش
-                            </a>
-
-                            <form action="{{ route('admin.banners.destroy', $topBanner) }}" method="POST"
-                                class="delete-banner-form">
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit" class="banner-btn banner-btn-danger">
-                                    <i class="bi bi-trash"></i>
-                                    حذف
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @else
+            @if ($topBanners->isEmpty())
                 <a href="{{ route('admin.banners.create') }}?position=top" class="banner-empty-slot banner-empty-top">
                     <i class="bi bi-plus-circle"></i>
-                    <strong>افزودن بنر بالای صفحه</strong>
-                    <span>برای بارگذاری تصویر کلیک کنید</span>
+                    <strong>هنوز بنری ثبت نشده است</strong>
+                    <span>برای افزودن اولین بنر کلیک کنید</span>
                 </a>
+            @else
+                <div class="banner-top-list">
+                    @foreach ($topBanners as $banner)
+                        <div class="banner-top-item">
+                            <div class="banner-top-image"> <img src="{{ asset('storage/' . $banner->image) }}"
+                                    alt="بنر بالای صفحه">
+
+                                <span class="banner-status {{ $banner->is_active ? 'status-active' : 'status-inactive' }}">
+                                    {{ $banner->is_active ? 'فعال' : 'غیرفعال' }}
+                                </span>
+                            </div>
+
+                            <div class="banner-hero-footer">
+                                <span>بنر #{{ $loop->iteration }}</span>
+
+                                <div class="banner-item-actions">
+                                    <a href="{{ route('admin.banners.edit', $banner) }}" class="banner-icon-btn"
+                                        title="ویرایش">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <form action="{{ route('admin.banners.destroy', $banner) }}" method="POST"
+                                        class="delete-banner-form">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="banner-icon-btn banner-delete-btn" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             @endif
         </div>
 
@@ -139,15 +155,23 @@
             @endif
         </div>
 
-        {{-- دو بنر پایین صفحه --}}
+        
+        {{-- چهار بنر پایین صفحه --}}
         <div class="banner-section">
             <div class="banner-section-heading">
                 <div>
                     <h2><i class="bi bi-columns-gap"></i> بنرهای پایین صفحه</h2>
-                    <p>دو بنر کنار هم در قسمت پایینی صفحه اصلی نمایش داده می‌شوند.</p>
+                    <p>چهار بنر در قسمت پایینی صفحه اصلی نمایش داده می‌شوند.</p>
                 </div>
 
-                <span class="banner-position-badge">BOTTOM</span>
+                @if ($banners->where('position', 'bottom')->count() < 4)
+                    <a href="{{ route('admin.banners.create') }}?position=bottom" class="banner-btn banner-btn-primary">
+                        <i class="bi bi-plus-lg"></i>
+                        افزودن بنر
+                    </a>
+                @else
+                    <span class="banner-position-badge">ظرفیت تکمیل است</span>
+                @endif
             </div>
 
             @php
@@ -155,7 +179,7 @@
             @endphp
 
             <div class="banner-bottom-grid">
-                @for ($i = 0; $i < 2; $i++)
+                @for ($i = 0; $i < 4; $i++)
                     @php
                         $banner = $bottomBanners->get($i);
                     @endphp
@@ -202,6 +226,7 @@
                 @endfor
             </div>
         </div>
+        
 
     </div>
 @endsection

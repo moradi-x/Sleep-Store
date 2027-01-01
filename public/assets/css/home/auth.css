@@ -299,3 +299,72 @@ body.home-page:has(.auth-page) .auth-page {
     text-align: right;
     line-height: 1.8;
 }
+
+/* صفحه فراموشی رمز عبور */
+
+/* مخفی بودن فرم مرحله دوم تا دریافت کد */
+.auth-card form[hidden] {
+    display: none !important;
+}
+
+/* فاصله مناسب فرم‌های چندمرحله‌ای */
+.auth-card form {
+    width: 100%;
+}
+
+/* فاصله فیلدهای فرم تغییر رمز */
+#forgot-password-reset-form label {
+    margin-top: 16px;
+}
+
+#forgot-password-reset-form button {
+    margin-top: 25px;
+}
+
+/* ظاهر مناسب ورودی کد تأیید */
+/* استایل مشترک کد تأیید */
+.auth-card input[name="code"] {
+    letter-spacing: 5px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* فاصله کارت در موبایل برای فرم طولانی‌تر */
+@media (max-width: 480px) {
+    #forgot-password-reset-form label {
+        margin-top: 13px;
+    }
+
+    #forgot-password-reset-form button {
+        margin-top: 22px;
+    }
+}
+
+/* لینک‌های پایین فرم ورود */
+.auth-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    text-align: center;
+}
+
+.auth-links a {
+    font-size: 12px;
+}
+
+.auth-links a:first-child {
+    color: var(--auth-primary);
+}
+
+/* استایل مشترک شمارش معکوس */
+#otp-timer,
+#register-otp-timer,
+#login-otp-timer {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--auth-muted);
+}

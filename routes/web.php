@@ -17,8 +17,7 @@ use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Admin\Auth\AdminAuthController;
 use App\Http\Controllers\Home\AccountController;
 use App\Http\Controllers\Home\AddressController;
-
-
+use App\Http\Controllers\Home\ShopController;
 
 
 
@@ -32,16 +31,22 @@ Route::get('/', function () {
 Route::view('/login', 'home.auth.login')->name('login');
 Route::view('/register', 'home.auth.register')->name('register');
 
+// صفحه فراموشی رمز عبور
+Route::view('/forgot-password', 'home.auth.forgot-password')
+    ->name('password.request');
+
+
+
 // Admin Management
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'role:admin'])
+    // ->middleware(['auth', 'role:admin'])
     ->group(function () {
-
 
         Route::get('/', function () {
             return view('admin.dashboard');
         })->name('dashboard');
+
 
         // مدیریت حراج‌ها و کمپین‌های تخفیف
         Route::resource('discount-campaigns', DiscountCampaignController::class)
@@ -57,13 +62,16 @@ Route::prefix('admin')
         Route::resource('categories', CategoryController::class)
             ->except(['show']);
 
+
         // Brand Management
         Route::resource('brands', BrandController::class)
             ->except(['show']);
 
+
         // Feature Management
         Route::resource('features', FeatureController::class)
             ->except(['show']);
+
 
         // Product Management
         Route::resource('products', ProductController::class)
@@ -71,10 +79,10 @@ Route::prefix('admin')
 
         Route::resource('colors', ColorController::class)->except(['show']);
 
+
         // Product Image Management
         Route::get('products/{product}/images', [ProductImageController::class, 'index'])
             ->name('products.images.index');
-
 
         Route::get('products/{product}', [ProductController::class, 'show'])
             ->name('products.show');
@@ -101,6 +109,7 @@ Route::prefix('admin')
             'index'
         ])->name('store-sales.dashboard');
 
+
         // مدیریت محصولات حضوری
         Route::resource('store-products', StoreProductController::class)
             ->parameters(['store-products' => 'storeProduct'])
@@ -121,8 +130,8 @@ Route::prefix('admin')
             'show'
         ])->name('store-products.show');
 
-        // مدیریت فروش حضوری و فاکتورها
 
+        // مدیریت فروش حضوری و فاکتورها
         Route::get('store-sales', [
             StoreSaleController::class,
             'index'
@@ -138,11 +147,13 @@ Route::prefix('admin')
             'store'
         ])->name('store-sales.store');
 
+
         // جستجوی محصولات برای افزودن به فاکتور
         Route::get('store-sales/search-products', [
             StoreSaleController::class,
             'searchProducts'
         ])->name('store-sales.search-products');
+
 
         // لغو فاکتور
         Route::patch('store-sales/{storeSale}/cancel', [
@@ -150,11 +161,13 @@ Route::prefix('admin')
             'cancel'
         ])->name('store-sales.cancel');
 
+
         // نمایش فاکتور
         Route::get('store-sales/{storeSale}', [
             StoreSaleController::class,
             'show'
         ])->name('store-sales.show');
+
 
         // مدیریت بنرها
         Route::resource('banners', BannerController::class)->except(['show']);
@@ -188,10 +201,7 @@ Route::post('/logout', [CustomerAuthController::class, 'logout'])
     ->name('logout');
 
 
-
-
-
-
+// account
 Route::middleware(['auth', 'role:user'])->group(function () {
 
     Route::get('/account', [AccountController::class, 'dashboard'])
@@ -203,8 +213,6 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::patch('/account/profile', [AccountController::class, 'updateProfile'])
         ->name('account.profile.update');
 
-   
-
     Route::get('/account/address', [AddressController::class, 'index'])
         ->name('account.address');
 
@@ -214,9 +222,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::delete('/account/address', [AddressController::class, 'destroy'])
         ->name('account.address.destroy');
 
-        Route::post('/account/logout', [AccountController::class, 'logout'])
-    ->name('account.logout');
+    Route::post('/account/logout', [AccountController::class, 'logout'])
+        ->name('account.logout');
 });
+
 
 
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])
@@ -228,4 +237,7 @@ Route::post('/admin/login', [AdminAuthController::class, 'login'])
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
     ->name('admin.logout');
 
-Route::view('/products', 'home.products.index');
+
+
+Route::get('/products', [ShopController::class, 'index'])
+    ->name('shop.index');

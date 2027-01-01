@@ -25,137 +25,157 @@
             <form action="{{ route('admin.banners.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
-               {{-- چهار فیلد در یک ردیف --}}
-<div class="banner-fields-grid">
+                {{-- چهار فیلد در یک ردیف --}}
+                <div class="banner-fields-grid">
 
-    {{-- جایگاه نمایش --}}
-    <div class="banner-form-group">
-        <label for="position">جایگاه نمایش</label>
+                    {{-- جایگاه نمایش --}}
+                    <div class="banner-form-group">
+                        <label for="position">جایگاه نمایش</label>
 
-     <input type="hidden" name="position"
-    value="{{ old('position', request('position')) }}">
+                        <input type="hidden" name="position" id="position"
+                            value="{{ old('position', request('position')) }}">
 
-<div class="banner-readonly-field">
-    @php
-        $positionNames = [
-            'top' => 'بالای سایت',
-            'hero' => 'اسلایدر اصلی',
-            'bottom' => 'پایین سایت',
-        ];
+                        <div class="banner-readonly-field">
+                            @php
+                                $positionNames = [
+                                    'top' => 'بالای سایت',
+                                    'hero' => 'اسلایدر اصلی',
+                                    'bottom' => 'پایین سایت',
+                                ];
 
-        $currentPosition = old('position', request('position'));
-    @endphp
+                                $currentPosition = old('position', request('position'));
+                            @endphp
 
-    <span>{{ $positionNames[$currentPosition] ?? 'جایگاه نامشخص' }}</span>
-    <i class="bi bi-lock-fill"></i>
-</div>
+                            <span>{{ $positionNames[$currentPosition] ?? 'جایگاه نامشخص' }}</span>
+                            <i class="bi bi-lock-fill"></i>
+                        </div>
 
-        @error('position')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-    </div>
+                        @error('position')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
 
-    {{-- دسته‌بندی مقصد --}}
-    <div class="banner-form-group">
-        <label>دسته‌بندی مقصد</label>
+                    {{-- نوع مقصد --}}
+                    <div class="banner-form-group">
+                        <label for="destination_type">نوع مقصد</label>
 
-        <div class="banner-multi" id="categoryMulti">
-            <button type="button" class="banner-multi-toggle"
-                onclick="toggleBannerDropdown('categoryMulti')">
-                <span class="banner-multi-label">انتخاب دسته‌بندی</span>
-                <span>⌄</span>
-            </button>
+                        <select name="destination_type" id="destination_type" required>
+                            <option value="all_products"
+                                {{ old('destination_type', 'all_products') == 'all_products' ? 'selected' : '' }}>
+                                همه محصولات
+                            </option>
 
-            <div class="banner-multi-menu">
-                <input type="text" class="banner-multi-search"
-                    placeholder="جستجوی دسته‌بندی..."
-                    oninput="filterBannerOptions(this)">
+                            <option value="discounted" {{ old('destination_type') == 'discounted' ? 'selected' : '' }}>
+                                محصولات تخفیف‌دار
+                            </option>
 
-                <div class="banner-multi-options">
-                    @foreach ($categories as $category)
-                        <label class="banner-multi-option">
-                            <input type="checkbox" name="categories[]" value="{{ $category->id }}"
-                                data-label="{{ ($category->parent ? $category->parent->name . ' / ' : '') . $category->name }}"
-                                {{ in_array($category->id, old('categories', [])) ? 'checked' : '' }}>
+                            <option value="latest" {{ old('destination_type') == 'latest' ? 'selected' : '' }}>
+                                جدیدترین محصولات
+                            </option>
+                        </select>
 
-                            <span>
-                                {{ $category->parent ? $category->parent->name . ' / ' : '' }}{{ $category->name }}
-                            </span>
-                        </label>
-                    @endforeach
+                        @error('destination_type')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
+                    {{-- دسته‌بندی مقصد --}}
+                    <div class="banner-form-group">
+                        <label>دسته‌بندی مقصد</label>
+
+                        <div class="banner-multi" id="categoryMulti">
+                            <button type="button" class="banner-multi-toggle"
+                                onclick="toggleBannerDropdown('categoryMulti')">
+                                <span class="banner-multi-label">انتخاب دسته‌بندی</span>
+                                <span>⌄</span>
+                            </button>
+
+                            <div class="banner-multi-menu">
+                                <input type="text" class="banner-multi-search" placeholder="جستجوی دسته‌بندی..."
+                                    oninput="filterBannerOptions(this)">
+
+                                <div class="banner-multi-options">
+                                    @foreach ($categories as $category)
+                                        <label class="banner-multi-option">
+                                            <input type="checkbox" name="categories[]" value="{{ $category->id }}"
+                                                data-label="{{ ($category->parent ? $category->parent->name . ' / ' : '') . $category->name }}"
+                                                {{ in_array($category->id, old('categories', [])) ? 'checked' : '' }}>
+
+                                            <span>
+                                                {{ $category->parent ? $category->parent->name . ' / ' : '' }}{{ $category->name }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        @error('categories')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+
+                        @error('categories.*')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    {{-- برند مقصد --}}
+                    <div class="banner-form-group">
+                        <label>برند مقصد</label>
+
+                        <div class="banner-multi" id="brandMulti">
+                            <button type="button" class="banner-multi-toggle" onclick="toggleBannerDropdown('brandMulti')">
+                                <span class="banner-multi-label">انتخاب برند</span>
+                                <span>⌄</span>
+                            </button>
+
+                            <div class="banner-multi-menu">
+                                <input type="text" class="banner-multi-search" placeholder="جستجوی برند..."
+                                    oninput="filterBannerOptions(this)">
+
+                                <div class="banner-multi-options">
+                                    @foreach ($brands as $brand)
+                                        <label class="banner-multi-option">
+                                            <input type="checkbox" name="brands[]" value="{{ $brand->id }}"
+                                                data-label="{{ $brand->name }}"
+                                                {{ in_array($brand->id, old('brands', [])) ? 'checked' : '' }}>
+
+                                            <span>{{ $brand->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        @error('brands')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+
+                        @error('brands.*')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    {{-- وضعیت نمایش --}}
+                    <div class="banner-form-group">
+                        <label>وضعیت نمایش</label>
+
+                        <div class="banner-status-control">
+                            <span class="banner-status-text">فعال باشد</span>
+
+                            <label class="banner-ios-switch">
+                                <input type="checkbox" name="is_active" value="1"
+                                    {{ old('is_active', '1') ? 'checked' : '' }}>
+
+                                <span class="switch-track"></span>
+                            </label>
+                        </div>
+
+                        @error('is_active')
+                            <small class="banner-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
+
                 </div>
-            </div>
-        </div>
-
-        @error('categories')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-
-        @error('categories.*')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-    </div>
-
-    {{-- برند مقصد --}}
-    <div class="banner-form-group">
-        <label>برند مقصد</label>
-
-        <div class="banner-multi" id="brandMulti">
-            <button type="button" class="banner-multi-toggle"
-                onclick="toggleBannerDropdown('brandMulti')">
-                <span class="banner-multi-label">انتخاب برند</span>
-                <span>⌄</span>
-            </button>
-
-            <div class="banner-multi-menu">
-                <input type="text" class="banner-multi-search"
-                    placeholder="جستجوی برند..."
-                    oninput="filterBannerOptions(this)">
-
-                <div class="banner-multi-options">
-                    @foreach ($brands as $brand)
-                        <label class="banner-multi-option">
-                            <input type="checkbox" name="brands[]" value="{{ $brand->id }}"
-                                data-label="{{ $brand->name }}"
-                                {{ in_array($brand->id, old('brands', [])) ? 'checked' : '' }}>
-
-                            <span>{{ $brand->name }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        @error('brands')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-
-        @error('brands.*')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-    </div>
-
-    {{-- وضعیت نمایش --}}
-    <div class="banner-form-group">
-        <label>وضعیت نمایش</label>
-
-        <div class="banner-status-control">
-            <span class="banner-status-text">فعال باشد</span>
-
-            <label class="banner-ios-switch">
-                <input type="checkbox" name="is_active" value="1"
-                    {{ old('is_active', '1') ? 'checked' : '' }}>
-
-                <span class="switch-track"></span>
-            </label>
-        </div>
-
-        @error('is_active')
-            <small class="banner-field-error">{{ $message }}</small>
-        @enderror
-    </div>
-
-</div>
 
 
                 {{-- ردیف اول: انتخاب تصویر --}}
@@ -174,20 +194,22 @@
                     @enderror
                 </div>
 
-                {{-- ردیف دوم: پیش‌نمایش راست و راهنما چپ --}}
+                {{-- پیش‌نمایش و راهنمای ابعاد --}}
                 <div class="banner-image-layout">
 
-                    {{-- سمت راست: پیش‌نمایش --}}
+                    {{-- سمت راست: پیش‌نمایش تصویر --}}
                     <div class="banner-live-preview">
                         <strong class="banner-preview-title">پیش‌نمایش بنر</strong>
 
                         <div class="banner-image-preview-large" id="bannerPreviewContainer">
-                            <img id="bannerImagePreview" src="" alt="پیش‌نمایش بنر" style="display:none;">
+
+                            <img id="bannerImagePreview" src="" alt="پیش‌نمایش بنر" style="display: none;">
 
                             <span id="bannerPreviewEmpty">
                                 <i class="bi bi-image"></i>
                                 تصویر انتخاب‌شده اینجا نمایش داده می‌شود
                             </span>
+
                         </div>
                     </div>
 
@@ -196,20 +218,36 @@
                         <strong>راهنمای ابعاد تصویر</strong>
 
                         <div class="banner-size-preview">
+
                             <div id="bannerSizeShape" class="banner-size-shape banner-shape-top">
                                 <span></span>
                             </div>
 
                             <div>
-                                <strong id="bannerSizeText">جایگاه را انتخاب کنید.</strong>
-                                <small>ابعاد پیشنهادی طراحی بنر</small>
+                                <strong id="bannerSizeText">
+                                    جایگاه را انتخاب کنید.
+                                </strong>
+
+                                <small id="bannerSizeDescription">
+                                    ابعاد پیشنهادی طراحی بنر
+                                </small>
                             </div>
+
                         </div>
+
+                        <div class="banner-size-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>
+                                بهتر است تصویر را با ابعاد پیشنهادی طراحی کنید.
+                                در صورت متفاوت بودن نسبت تصویر، ممکن است بخشی از تصویر برش بخورد.
+                            </span>
+                        </div>
+
                     </div>
 
                 </div>
 
-              
+
 
 
                 {{-- دکمه‌ها --}}
@@ -247,38 +285,43 @@
             empty.style.display = 'none';
         }
 
-        // راهنمای ابعاد تصویر بر اساس جایگاه
-        const positionSelect = document.getElementById('position');
+        // راهنمای ابعاد تصویر بر اساس جایگاه بنر
+        const positionInput = document.getElementById('position');
         const sizeText = document.getElementById('bannerSizeText');
+        const sizeDescription = document.getElementById('bannerSizeDescription');
+        const sizeShape = document.getElementById('bannerSizeShape');
 
         function updateBannerSize() {
             const sizes = {
                 top: {
-                    text: 'بالای سایت: ۱۹۲۰ × ۱۲۰ پیکسل',
+                    text: '۱۹۲۰ × ۵۰ پیکسل',
                     shape: 'banner-shape-top'
                 },
                 hero: {
-                    text: 'اسلایدر اصلی: ۱۹۲۰ × ۶۰۰ پیکسل',
+                    text: '۱۹۲۰ × ۳۷۰ پیکسل',
                     shape: 'banner-shape-hero'
                 },
                 bottom: {
-                    text: 'پایین سایت: ۹۰۰ × ۳۰۰ پیکسل',
+                    text: '۱۱۲۰ × ۲۲۰ پیکسل',
+                    description: 'هر بنر پایین سایت؛ موبایل: ارتفاع ۱۴۰ و موبایل کوچک: ۱۲۰ پیکسل',
                     shape: 'banner-shape-bottom'
                 }
             };
 
-            const selected = sizes[positionSelect.value];
-            const shape = document.getElementById('bannerSizeShape');
+            const selected = sizes[positionInput.value];
 
-            sizeText.textContent = selected ?
-                selected.text :
-                'جایگاه را انتخاب کنید.';
+            if (!selected) {
+                sizeText.textContent = 'جایگاه نامشخص';
+                sizeDescription.textContent = 'ابعاد پیشنهادی طراحی بنر';
+                sizeShape.className = 'banner-size-shape';
+                return;
+            }
 
-            shape.className = 'banner-size-shape ' +
-                (selected ? selected.shape : 'banner-shape-top');
+            sizeText.textContent = selected.text;
+            sizeDescription.textContent = selected.description;
+            sizeShape.className = 'banner-size-shape ' + selected.shape;
         }
 
-        positionSelect.addEventListener('change', updateBannerSize);
         updateBannerSize();
 
         // باز و بسته کردن منوی انتخاب چندگانه

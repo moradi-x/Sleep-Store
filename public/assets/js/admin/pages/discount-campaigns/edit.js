@@ -1046,104 +1046,110 @@ function createVariantRow(product, variant) {
         return true;
     }
 
-    function prepareFormData() {
-        const form = el.form;
+   function prepareFormData() {
+    const form = el.form;
 
-        if (!form) return false;
+    if (!form) return false;
 
-        let container = document.getElementById('campaign-generated-fields');
+    let container = document.getElementById('campaign-generated-fields');
 
-        if (!container) {
-            container = document.createElement('div');
-            container.id = 'campaign-generated-fields';
-            form.appendChild(container);
-        }
-
-        container.innerHTML = '';
-
-        function addHidden(name, value) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = name;
-            input.value = value ?? '';
-            container.appendChild(input);
-        }
-
-        const common = getCommonDiscount();
-        const selectedIds = getSelectedProductIds();
-
-        selectedIds.forEach((id, index) => {
-            const discount = state.productOverrides.get(id) || common;
-
-            addHidden(`products[${index}][product_id]`, id);
-            addHidden(`products[${index}][discount_type]`, discount.type);
-            addHidden(`products[${index}][discount_value]`, discount.value);
-
-            if (discount.type === 'percent' && discount.max) {
-                addHidden(
-                    `products[${index}][max_discount_amount]`,
-                    discount.max
-                );
-            }
-        });
-
-        [...state.selectedCategories].forEach((id, index) => {
-            addHidden(`categories[${index}][category_id]`, id);
-            addHidden(`categories[${index}][discount_type]`, common.type);
-            addHidden(`categories[${index}][discount_value]`, common.value);
-
-            if (common.type === 'percent' && common.max) {
-                addHidden(
-                    `categories[${index}][max_discount_amount]`,
-                    common.max
-                );
-            }
-        });
-
-        let variantIndex = 0;
-
-        state.variantOverrides.forEach((discount, variantId) => {
-            const parent = state.products.find(product =>
-                variantsOf(product).some(v => String(v.id) === String(variantId))
-            );
-
-            if (!parent || !selectedIds.includes(productId(parent))) return;
-
-            addHidden(
-                `variant_overrides[${variantIndex}][product_variant_id]`,
-                variantId
-            );
-
-            addHidden(
-                `variant_overrides[${variantIndex}][discount_type]`,
-                discount.type
-            );
-
-            addHidden(
-                `variant_overrides[${variantIndex}][discount_value]`,
-                discount.value
-            );
-
-            if (discount.type === 'percent' && discount.max) {
-                addHidden(
-                    `variant_overrides[${variantIndex}][max_discount_amount]`,
-                    discount.max
-                );
-            }
-
-            variantIndex++;
-        });
-
-        if (el.discountValue) {
-            el.discountValue.value = common.value;
-        }
-
-        if (el.maxDiscount) {
-            el.maxDiscount.value = common.max || '';
-        }
-
-        return true;
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'campaign-generated-fields';
+        form.appendChild(container);
     }
+
+    container.innerHTML = '';
+
+    function addHidden(name, value) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value ?? '';
+        container.appendChild(input);
+    }
+
+    const common = getCommonDiscount();
+
+    // فقط محصولاتی که مدیر مستقیماً انتخاب کرده است.
+    const selectedIds = [...state.manualProducts]
+        .filter(id => findProduct(id));
+
+    // ارسال محصولات انتخاب مستقیم
+    selectedIds.forEach((id, index) => {
+        const discount = state.productOverrides.get(id) || common;
+
+        addHidden(`products[${index}][product_id]`, id);
+        addHidden(`products[${index}][discount_type]`, discount.type);
+        addHidden(`products[${index}][discount_value]`, discount.value);
+
+        if (discount.type === 'percent' && discount.max) {
+            addHidden(
+                `products[${index}][max_discount_amount]`,
+                discount.max
+            );
+        }
+    });
+
+    // ارسال دسته‌بندی‌ها به‌صورت مستقل
+    [...state.selectedCategories].forEach((id, index) => {
+        addHidden(`categories[${index}][category_id]`, id);
+        addHidden(`categories[${index}][discount_type]`, common.type);
+        addHidden(`categories[${index}][discount_value]`, common.value);
+
+        if (common.type === 'percent' && common.max) {
+            addHidden(
+                `categories[${index}][max_discount_amount]`,
+                common.max
+            );
+        }
+    });
+
+    // ارسال تخفیف‌های اختصاصی تنوع‌ها
+    let variantIndex = 0;
+
+    state.variantOverrides.forEach((discount, variantId) => {
+        const parent = state.products.find(product =>
+            variantsOf(product).some(v => String(v.id) === String(variantId))
+        );
+
+        if (!parent || !selectedIds.includes(productId(parent))) return;
+
+        addHidden(
+            `variant_overrides[${variantIndex}][product_variant_id]`,
+            variantId
+        );
+
+        addHidden(
+            `variant_overrides[${variantIndex}][discount_type]`,
+            discount.type
+        );
+
+        addHidden(
+            `variant_overrides[${variantIndex}][discount_value]`,
+            discount.value
+        );
+
+        if (discount.type === 'percent' && discount.max) {
+            addHidden(
+                `variant_overrides[${variantIndex}][max_discount_amount]`,
+                discount.max
+            );
+        }
+
+        variantIndex++;
+    });
+
+    if (el.discountValue) {
+        el.discountValue.value = common.value;
+    }
+
+    if (el.maxDiscount) {
+        el.maxDiscount.value = common.max || '';
+    }
+
+    return true;
+}
 
     // -----------------------------------------
     // رویدادها
